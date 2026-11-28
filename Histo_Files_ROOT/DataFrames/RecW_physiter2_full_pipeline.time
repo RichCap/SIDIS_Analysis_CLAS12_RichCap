@@ -56,3 +56,13 @@ peak_memory: 2.67 GB
 wall_time: 90654.94 s
 peak_memory: 2.67 GB
 
+
+===== Submit_Full_Histogram_Creation_Pipeline.py start 2026-11-26T15:54:02 name=RecW_physiter2 mode=parallel email=runner =====
+=== TASK: RecW_Creation_matrix_recs_spline1 | cut=cut_Complete_SIDIS | mode=parallel | rc=0 ===
+wall_time: 110270.16 s
+peak_memory: 2.68 GB
+
+=== TASK: RecW_Creation_matrix_recs_plain2 | cut=cut_Complete_SIDIS | mode=parallel | rc=0 ===
+wall_time: 110270.16 s
+peak_memory: 2.68 GB
+
