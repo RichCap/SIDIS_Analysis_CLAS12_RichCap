@@ -1,0 +1,6 @@
+
+===== Submit_Full_Histogram_Creation_Pipeline.py start 2026-11-28T16:26:25 name=Sys3D_sys3d_recs3_no_sector_pcal_baseline mode=hybrid email=none =====
+=== TASK: Only_3D-slurm-slurm-submit | cut=cut_Complete_SIDIS_no_sector_pcal | mode=slurm | rc=0 ===
+wall_time: 38.89 s
+peak_memory: 617.07 MB
+
