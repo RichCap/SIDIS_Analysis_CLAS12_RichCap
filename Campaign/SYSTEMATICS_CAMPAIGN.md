@@ -4,7 +4,7 @@ Launcher:
 
 `Campaign/run_sidis_systematics_campaign.py`
 
-The command prepares 28 Phase 1 response-matrix configurations and 7 nominal-only unfolding branches. It does not start work unless `--dry_run` is omitted. A production run still has to be authorized separately.
+A fresh standard run prepares 28 cut configurations as 84 Phase 1 histogram arrays and 36 Phase 2 unfolding groups. It does not start work unless `--dry_run` is omitted. A production run still has to be authorized separately. Recovery, nominal-only, 5D, and the pipS6o batch keep the schedules recorded for those campaigns.
 
 ## Flags
 
@@ -12,25 +12,32 @@ The command prepares 28 Phase 1 response-matrix configurations and 7 nominal-onl
 |---|---|---|
 | `-c` / `--campaign` | `systematics_3d` | Run name used in the work directory, log, and output names |
 | `-droot` / `--data_root` | `work_b` | Analysis data root |
-| `-wm` / `--weight_mode` | `unweighted` | Phase 2 response for the 34 non-nominal configurations: `unweighted`, `weighted` (spline), or `both` |
+| `-wm` / `--weight_mode` | `unweighted` | Kept for recovery and the special campaigns. A fresh run always unfolds the 36-group schedule below |
+| `-psw` / `--physics_spline_weights` | off | One campaign switch. Off skips physics-spline files, spline booking, and spline unfolds. On adds `_(Spline)`, `_(RecS2Spline)`, and `_(RecW2Spline)` and records the physics-spline path |
+| `-pi` / `--physics_iteration` | `iter1` | Physics-spline iteration used when `-psw` is on. Resume keeps the recorded iteration |
+| `-sc2` / `--second_comparison` | `RecW3` | Nominal comparison beside plain `RecS2`. `RecS2Spline` is accepted only with `-psw` and replaces `RecW3`; it does not add a 37th group |
 | `-sac` / `--spline_amplitude_correction` | `auto` | For 3D Spline, apply the generated-column correction and keep each job's original acceptance mask. The output suffix is `_ColGenRatio`. `off` keeps the legacy calculation. `_DivUnw` is not a completed result. AccSpline stays uncorrected. A resumed manifest without this field stays `off` |
-| `-rnh` / `--regenerate_nominal_spline_hpp` | off | Write a new nominal spline HPP file. Do not overwrite the existing HPP products |
-| `-mlw` / `--max_local_workers` | `41` | Local histogram plus unfold workers. Values above 41 are rejected. A lower value staggers local work only |
+| `-rnh` / `--regenerate_nominal_spline_hpp` | off | Recovery and special campaigns can write a new nominal spline HPP file. The fresh standard campaign rejects this flag |
+| `-mlw` / `--max_local_workers` | `56` on a fresh run, `41` otherwise | Shared local histogram and unfold workers. A fresh value above 56 is rejected. Recovery stays at 41, or 43 with `-incn` or `-suo`. A lower value staggers local work only |
 | `-n` / `--dry_run` | off | Print commands and write the manifest. No `sbatch` and no histogram or unfold process |
 | `-rs` / `--resume` | off | Continue a campaign directory. Completed outputs stay. Recorded HPP paths are reused |
 | `-e` / `--email` | off | Configuration-level start, success, and failure mail. No per-bin mail |
 | `-ht` / `--hpp_tag` | `Final_Thesis` | Tag for the existing `noSpline` and `withSpline` HPP files |
 | `-em` / `--email_message` | empty | Extra text printed at startup |
 
-Nominal ordinary Phase 2 reads `Unweighted` and `Spline`. `Acc` is compared with `Unweighted`, and `AccSpline` is compared with `Spline`. `--weight_mode` does not change that.
+`--weight_mode` does not add a fresh comparison. `-psw` does not change the default second comparison. A resumed manifest that has `physics_spline_weights` keeps that recorded value. A manifest written before that field keeps its stored commands and Phase 2 tags.
 
 ## What is scheduled
 
-Phase 1 is one hybrid Only_3D run per stored cut, all with Bank matching. Smearing-off uses `cut_Complete_SIDIS_noSmear` and `--unsmeared`. Each configuration keeps the four MC histogram variants: unweighted, `Acc`, `Spline`, and `AccSpline`.
+The fresh standard cuts are `nominal`, the DC, vertex, calorimeter, and electron-sector pairs, `pip_testdc_loose`, `pip_testdc_tight`, `no_sector_pcal`, `no_valerii_knockout`, and `noSmear`. `chi2_strict_pip`, `pipS1o` through `pipS6o`, and `no_pip_testdc` stay available for historical recovery and are not scheduled.
 
-Phase 2 branches, from the nominal response only: `BayesMinus1`, `BayesPlus1`, `Acc015`, `Acc025`, `Phi12`, `NoRho0`, each as `Unweighted` and `Spline`. Six-bin φₕ merging is not available in the current unfolder, so it is not scheduled.
+Phase 1 submits three hybrid Only_3D arrays for each of the 28 cuts, 84 arrays in one invocation. The streams are `baseline`, `rec2`, and `rec3`. Baseline submits and merges batches 1–171, including the `lundvpk`, `lundrho`, and `rho0_new` batches 169–171. `rec2` and `rec3` submit and merge batches 1–168. The first launch records each stream's batch directory, and resume reuses it. File names include the campaign: `Sys3D_<campaign>_<cut>_<stream>`. After all three succeed, they are merged into that cut's `Sys3D_<campaign>_<cut>` response. The merged file must contain every enabled Phase 1 weight for every cut. With `-psw` off the merged file must contain the untagged baseline and `_(RecS2)`, `_(RecW2)`, `_(RecS3)`, and `_(RecW3)`, each as a response matrix, reconstructed-MC 1D, and generated-MC 1D, plus the untagged measured data and fake background. With `-psw` on it must also contain `_(Spline)`, `_(RecS2Spline)`, and `_(RecW2Spline)`, and the `_(Spline)` fake background. Iteration 3 stays plain. The fresh commands do not generate or book legacy `Acc` or `AccSpline` histograms.
+
+Phase 2 reads that merged response. It unfolds plain `RecS3` for every cut, including `--no_smear` for `noSmear`. On the nominal cut it also runs `BayesMinus1`, `BayesPlus1`, `Acc015`, `Acc025`, `Phi12`, and `NoRho0` with `RecS3`, then plain `RecS2`, then the second comparison (`RecW3` unless `-sc2 RecS2Spline`). That is 36 groups. The output names are `Sys3D_<cut>_inherited_RecS3`, `Sys3D_nominal_<branch>_RecS3`, `Sys3D_nominal_RecS2_RecS2`, and `Sys3D_nominal_RecW3_RecW3` or `Sys3D_nominal_RecS2Spline_RecS2Spline`.
 
 ## HPP regeneration
+
+The fresh standard campaign rejects `-rnh`. The steps below are for a recovery or special campaign that still books acceptance histograms.
 
 Leave `-rnh` off unless the spline weights have changed. When it is on:
 
@@ -77,13 +84,11 @@ The campaign directory is `<data_root>/SIDIS_Campaign/systematics/<campaign>/` w
 - Phase 2 writes one file per Q²–y bin under `unfold_parts/`, then one merged file under `unfolded/`.
 - `final/` receives only complete merged unfolded files.
 
-`--weight_mode unweighted` or `weighted`: 43 SLURM arrays, 731 tasks, 43 final unfolded files.
-
-`--weight_mode both`: 70 SLURM arrays, 1190 tasks, 70 final unfolded files. The two local unfolds for one configuration run one after the other. The local-worker cap stays 41.
+A fresh run writes 84 Phase 1 arrays and 36 Phase 2 arrays, 612 unfold tasks, and 36 final unfolded files. `-wm both` does not change that count. Recovery and the special campaigns still count the rows stored in their own manifests.
 
 ## Local workers
 
-The cap counts one local histogram batch or one local unfold process. Controllers are not counted. Phase 1 still uses its existing hybrid scheduler with `--jobs_3D 1`. Phase 2 waits 60 seconds after the array submission, takes over only a task whose SLURM state is `PD`, and cancels that task only after a local slot is free and a second check still shows `PD`.
+The fresh cap is 56 shared local workers across Phase 1 and Phase 2. Each Phase 1 stream still uses `--jobs_3D 1`. All 84 arrays are submitted even when the local ceiling is full. A Phase 1 takeover reserves one ledger slot before it looks for a pending task. Configuring, running, and completing tasks stay on SLURM. Cancellation uses `scancel --ctld --state=PENDING` on that exact array task when the installed `scancel` supports it; otherwise the task stays on SLURM. The slot is released immediately when the scan finds no eligible pending task, and it is held until a local worker exits, including failure. Phase 2 still waits 60 seconds and cancels a `PD` task only after its own slot is free.
 
 ## Strict χ² definition
 

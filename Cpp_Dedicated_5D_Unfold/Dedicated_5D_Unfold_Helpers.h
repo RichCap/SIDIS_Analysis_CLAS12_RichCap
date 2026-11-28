@@ -721,7 +721,7 @@ inline void print_help(){
         // "  -bgs, --background_source lundvpk|lundrho|None\n"  // 10/25/2026
         "  -bgs, --background_source rho0_new|lundvpk|lundrho|None\n"
         "  -rw, --require_weighed\n"
-        "  -wt, --weight_tag RecS|RecW|RecSSpline|RecWSpline|Unweighted|Spline|SplineOnly|Acc|JSON|AccJSON|AccSpline\n"
+        "  -wt, --weight_tag RecS|RecW|RecS2|RecW2|RecS3|RecW3|RecSSpline|RecWSpline|RecS2Spline|RecW2Spline|Unweighted|Spline|SplineOnly|Acc|JSON|AccJSON|AccSpline\n"
         "  -sac, --spline_amplitude_correction auto|on|off\n"
         "                             3D Spline generated-column correction (default auto)\n"
         "  -um, --unfold_method bayesian|bin\n"
@@ -880,7 +880,7 @@ inline UnfoldArgs parse_args(int argc, char** argv){
         std::cerr << "Invalid --background_source: " << args.background_source << std::endl;
         std::exit(2);
     }
-    const std::vector<std::string> ok_tags = {"", "RecS", "RecW", "RecSSpline", "RecWSpline", "Unweighted", "Spline", "SplineOnly", "Acc", "JSON", "AccJSON", "AccSpline"};
+    const std::vector<std::string> ok_tags = {"", "RecS", "RecW", "RecS2", "RecW2", "RecS3", "RecW3", "RecSSpline", "RecWSpline", "RecS2Spline", "RecW2Spline", "Unweighted", "Spline", "SplineOnly", "Acc", "JSON", "AccJSON", "AccSpline"};
     if(std::find(ok_tags.begin(), ok_tags.end(), args.weight_tag) == ok_tags.end()){
         std::cerr << "Invalid --weight_tag: " << args.weight_tag << std::endl;
         std::exit(2);

@@ -44,12 +44,14 @@ def dry_run_leaves_manifest_bytes():
     manifest = runner.last_manifest
     if(manifest is None):
         raise SystemExit("dry-run did not build a manifest")
-    if(len(manifest["phase1"]) != 28):
+    if(len(manifest["phase1"]) != 84):
         raise SystemExit("dry-run phase1 count")
-    if(len(manifest["phase2"]) != 70):
-        raise SystemExit("dry-run both-mode phase2 count")
-    nominal = [row for row in manifest["phase1"] if(row["id"] == "nominal")][0]
-    other = [row for row in manifest["phase1"] if(row["id"] == "pip_testdc_loose")][0]
+    if(len(manifest["phase2"]) != 36):
+        raise SystemExit("dry-run phase2 count")
+    if(manifest.get("physics_spline_weights") is not False):
+        raise SystemExit("dry-run enabled physics splines")
+    nominal = [row for row in manifest["phase1"] if(row["id"] == "nominal__baseline")][0]
+    other = [row for row in manifest["phase1"] if(row["id"] == "pip_testdc_loose__baseline")][0]
     if("cut_Complete_SIDIS_pip_testdc_loose" not in " ".join(other["command"])):
         raise SystemExit("dry-run dropped the loose pion polygon cut")
     if("-mac" not in other["command"]):
@@ -70,12 +72,12 @@ def dry_run_leaves_manifest_bytes():
     if(open(sentinel, "rb").read() != b"keep"):
         raise SystemExit("resume dry-run changed a batch file")
     again = runner.last_manifest
-    again_nom = [row for row in again["phase1"] if(row["id"] == "nominal")][0]
+    again_nom = [row for row in again["phase1"] if(row["id"] == "nominal__baseline")][0]
     if(again_nom["hpp_nospline"] != nominal["hpp_nospline"]):
         raise SystemExit("resume dry-run replaced the recorded HPP path")
-    refused = runner.main(["-n", "-c", "systematics_cap_reject", "-droot", "work_b", "-mlw", "42"])
+    refused = runner.main(["-n", "-c", "systematics_cap_reject", "-droot", "work_b", "-mlw", "57"])
     if(refused == 0):
-        raise SystemExit("cap 42 was accepted")
+        raise SystemExit("cap 57 was accepted")
 
 
 def bag(**overrides):

@@ -180,6 +180,10 @@ def parse_args():
     parser.add_argument('-brw', '--book_recw',
                         action='store_true',
                         help='Also fill the RecW lookup histograms in a pass that defaults to RecS.\n')
+    parser.add_argument('-cs', '--campaign_stream',
+                        default=None,
+                        choices=['baseline', 'rec2', 'rec3'],
+                        help='Fresh Sys3D stream. baseline writes shared histograms. rec2 and rec3 write that reconstruction iteration.\n')
     parser.add_argument('-wh', '--weight_half',
                         choices=['A', 'B'],
                         default=None,
@@ -895,6 +899,9 @@ def run_delta_phi_diagnostic(args, all_root_files):
 
 if(__name__ == "__main__"):
     args = parse_args()
+    if(getattr(args, "campaign_stream", None) == "rec3"):
+        args.spline_weights = False
+        args.use_hpp = False
     apply_input_if_default(args, "json_file", ["-jsf", "--json_file"], args.data_root)
     apply_input_if_default(args, "spline_file", ["-spf", "--spline_file"], args.data_root)
     apply_input_if_default(args, "hpp_input_file", ["-hpp_in", "--hpp_input_file"], args.data_root)
@@ -1529,9 +1536,13 @@ if(__name__ == "__main__"):
         weight_specs_bg  = weight_half_specs(weight_specs_bg, half)
         weight_specs_gdf = weight_half_specs(weight_specs_gdf, half)
         data_weight_specs = [("", None)] if(half != "B") else []
+        from helper_functions_for_using_RDataFrames_python import campaign_stream_booking
+        campaign_specs = campaign_stream_booking(args, exclude_reconstruction)
         recw_task = getattr(args, "recw_task", None)
         matrix_specs = recw_matrix_weight_specs(recw_task, exclude_reconstruction)
-        if(matrix_specs is not None):
+        if(campaign_specs is not None):
+            weight_specs_mdf, weight_specs_gdf, weight_specs_bg, data_weight_specs = campaign_specs
+        elif(matrix_specs is not None):
             weight_specs_mdf = matrix_specs
             weight_specs_gdf = list(matrix_specs)
             weight_specs_bg = []

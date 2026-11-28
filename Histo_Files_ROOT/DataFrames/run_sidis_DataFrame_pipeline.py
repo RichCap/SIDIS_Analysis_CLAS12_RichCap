@@ -176,6 +176,9 @@ def parse_args():
     parser.add_argument('-st', '--slurm_time',
                         default="12:00:00",
                         help="SLURM time limit per array task.\n")
+    parser.add_argument('-lbc', '--listed_batches_complete',
+                        action='store_true',
+                        help="The --batch_ids list is this stream's whole merge. Unlisted batches are not required, and a valid listed file is not reproduced.\n")
     parser.add_argument('-bids', '--batch_ids',
                         default=None,
                         help="Comma list or ranges of batch indices allowed to run, such as 113 or 110-112. The merge still requires every batch file. Omitted runs 1 through the full set.\n")
@@ -972,10 +975,114 @@ def release_local_slot(args, token):
     release(args.data_root, token)
 
 
+def batch_output_valid(args, batch_output_dir, batch_index):
+    path = expected_batch_root_path(args, batch_output_dir, batch_index)
+    return batch_root_is_valid(path, required_batch_piece(args))
+
+
+def launch_reserved_batch(args, batch_index, batch_output_dir, log_dir, token):
+    cmd = build_main_command(args, batch_index, batch_output_dir)
+    name_for_log = f"{args.name}_{name_in_label(args.name_in)}_batch_{batch_index:03d}" if(args.name) else f"{name_in_label(args.name_in)}_batch_{batch_index:03d}"
+    name_for_log = str(name_for_log.replace("*", "")).replace(".root", "")
+    log_path = os.path.join(log_dir, f"{name_for_log}.log")
+    err_path = os.path.join(log_dir, f"{name_for_log}.err")
+    Update_Email(args, update_message=f"{color.BCYAN}START{color.END}: Batch {batch_index:>3} of {args.num_batches}", verbose_override=True, no_time=False)
+    if(args.verbose):
+        print(f"        CMD: {' '.join(cmd)}")
+        print(f"        LOG: {log_path}")
+        print(f"        ERR: {err_path}")
+    log_handle = open(log_path, "w")
+    err_handle = open(err_path, "w")
+    log_handle.write("# %s\n" % " ".join(cmd))
+    log_handle.flush()
+    try:
+        if(args.mode == "parallel"):
+            process = subprocess.Popen(cmd, stdout=log_handle, stderr=err_handle, cwd=batch_output_dir)
+        else:
+            process = subprocess.run(cmd, stdout=log_handle, stderr=err_handle, cwd=batch_output_dir)
+    except Exception:
+        release_local_slot(args, token)
+        raise
+    if((args.mode == "parallel") and (token not in [None, ""])):
+        if(using_campaign_ledger(args)):
+            from Campaign.systematics_worker_ledger import bind_worker
+            bind_worker(args.data_root, args.campaign_worker_name, token, process.pid)
+        else:
+            from Campaign.local_resource_gate import bind_worker
+            bind_worker(args.data_root, token, process.pid)
+    return {"process": process, "log_handle": log_handle, "err_handle": err_handle, "batch_index": batch_index, "slot_token": token}
+
+
+def ledger_local_decision(args, batch_index, batch_output_dir):
+    # The caller already holds a local slot. Pending work uses cancel_slurm_array_task.
+    if(batch_output_valid(args, batch_output_dir, batch_index)):
+        return "skip"
+    array_id = getattr(args, "slurm_array_jobid", None)
+    if(array_id in [None, ""]):
+        return "launch"
+    state = query_slurm_array_task_state(array_id, batch_index)
+    if(state in ["R", "CG", "CF", "IGNORE"]):
+        return "skip"
+    if(state == "PD"):
+        if(cancel_slurm_array_task(array_id, batch_index)):
+            return "launch"
+        return "skip"
+    return "launch"
+
+
+def ledger_scan_for_batch(args, batch_output_dir, log_dir, num_batches, token):
+    # The slot is already reserved. Release it when this scan does not start a worker.
+    selected = parse_batch_id_spec(getattr(args, "batch_ids", None), num_batches)
+    for batch_index in range(1, int(num_batches) + 1):
+        if((selected is not None) and (int(batch_index) not in selected)):
+            continue
+        if(ledger_local_decision(args, batch_index, batch_output_dir) != "launch"):
+            continue
+        return launch_reserved_batch(args, batch_index, batch_output_dir, log_dir, token)
+    release_local_slot(args, token)
+    return None
+
+
+def run_ledger_parallel_batches(args, batch_output_dir, log_dir, num_batches, results):
+    # Reserve one slot, then scan. A full ceiling never cancels. No eligible work releases the slot.
+    running_jobs = []
+    scan_finished = False
+    max_jobs = args.jobs if(args.jobs > 0) else 1
+    while((len(running_jobs) > 0) or (not scan_finished)):
+        finished_index = None
+        for index, job_item in enumerate(running_jobs):
+            if(finish_job(job_item, results, args)):
+                finished_index = index
+                break
+        if(finished_index is not None):
+            running_jobs.pop(finished_index)
+            continue
+        if(scan_finished or (len(running_jobs) >= max_jobs)):
+            time.sleep(1.0)
+            continue
+        token = reserve_local_slot(args, False)
+        if(token == LOCAL_SLOT_WAIT):
+            time.sleep(1.0)
+            continue
+        job = ledger_scan_for_batch(args, batch_output_dir, log_dir, num_batches, token)
+        if(job is None):
+            scan_finished = True
+            continue
+        running_jobs.append(job)
+
+
 def start_job(args, batch_index, batch_output_dir, log_dir, block_for_slot=False):
     selected = parse_batch_id_spec(getattr(args, "batch_ids", None), args.num_batches)
     if((selected is not None) and (int(batch_index) not in selected)):
         return None
+    if(using_campaign_ledger(args)):
+        token = reserve_local_slot(args, block_for_slot)
+        if(token == LOCAL_SLOT_WAIT):
+            return LOCAL_SLOT_WAIT
+        if(ledger_local_decision(args, batch_index, batch_output_dir) != "launch"):
+            release_local_slot(args, token)
+            return None
+        return launch_reserved_batch(args, batch_index, batch_output_dir, log_dir, token)
     if(should_skip_batch_due_to_slurm(args, batch_index, batch_output_dir)):
         return None
     existing = expected_batch_root_path(args, batch_output_dir, batch_index)
@@ -1134,6 +1241,14 @@ def slurm_array_script_text(args, batch_output_dir, num_batches, selected):
     ]
     if(getattr(args, "replace_listed_batches", False)):
         lines.append(listed_batch_remove_line(args, batch_output_dir))
+    if(getattr(args, "listed_batches_complete", False)):
+        sample = expected_batch_root_path(args, batch_output_dir, 1)
+        batch_root = sample.replace("Batch001.root", "Batch${BATCH_PAD}.root")
+        checker_dir = os.path.dirname(os.path.abspath(__file__))
+        lines.append('BATCH_ROOT="%s"' % batch_root)
+        lines.append('if "%s" -c \'import sys; sys.path.insert(0, "%s"); import run_sidis_DataFrame_pipeline as pipe; raise SystemExit(0 if pipe.batch_root_is_valid(sys.argv[1], "MultiDim") else 1)\' "$BATCH_ROOT"; then' % (sys.executable, checker_dir))
+        lines.append("  exit 0")
+        lines.append("fi")
     cmd_parts = build_main_command(args, 1, batch_output_dir, slurm_placeholders=True)
     lines.append(" ".join(cmd_parts))
     return "\n".join(lines) + "\n"
@@ -1194,14 +1309,19 @@ def hadd_response_batches(args, batch_output_dir, num_batches):
     name_for_merge = name_for_merge.replace("*",     "")
     name_for_merge = name_for_merge.replace(".root", "")
     merged_file    = os.path.join(args.work_dir, f"SIDIS_epip_Response_Matrices_from_RDataFrames_{name_for_merge}.root")
-    batch_files    = [expected_batch_root_path(args, batch_output_dir, i) for i in range(1, num_batches + 1)]
+    if(getattr(args, "listed_batches_complete", False)):
+        selected_batches = parse_batch_id_spec(getattr(args, "batch_ids", None), num_batches)
+        batch_indexes = selected_batches if(selected_batches is not None) else list(range(1, num_batches + 1))
+    else:
+        batch_indexes = list(range(1, num_batches + 1))
+    batch_files    = [expected_batch_root_path(args, batch_output_dir, i) for i in batch_indexes]
     piece = required_batch_piece(args) if(getattr(args, "batch_ids", None) not in [None, ""]) else None
     if(piece in [None, ""]):
         missing_files = [bf for bf in batch_files if((not os.path.isfile(bf)) or (os.path.getsize(bf) <= 0))]
     else:
         missing_files = [bf for bf in batch_files if(not batch_root_is_valid(bf, piece))]
     if(missing_files):
-        print("hadd was not run. The merge still requires all %d batch files. Missing or invalid:" % num_batches)
+        print("hadd was not run. The merge still requires all %d batch files. Missing or invalid:" % len(batch_files))
         for path in missing_files:
             print(path)
         record_missing_batch_files(args, missing_files)
@@ -1284,7 +1404,7 @@ def outside_batch_problems(args, output_dir, num_batches):
 
 def stop_if_outside_batches_missing(args, output_dir, num_batches):
     # Listed recovery tasks are an execution set. Do not ROOT-check unlisted files before submit.
-    if(getattr(args, "replace_listed_batches", False)):
+    if(getattr(args, "replace_listed_batches", False) or getattr(args, "listed_batches_complete", False)):
         return parse_batch_id_spec(getattr(args, "batch_ids", None), num_batches)
     selected, problems = outside_batch_problems(args, output_dir, num_batches)
     if(selected is None):
@@ -1385,7 +1505,9 @@ def run_local_batches(args):
     stop_if_outside_batches_missing(args, batch_output_dir, num_batches)
     Update_Email(args, update_message=f"{color.BBLUE}Starting {args.mode} run with {color.END_B}{num_batches}{color.BBLUE} batches → output dir: {color.BCYAN}{batch_output_dir}{color.END}\n", verbose_override=True, no_time=True)
     results = []
-    if(args.mode == "parallel"):
+    if((args.mode == "parallel") and using_campaign_ledger(args)):
+        run_ledger_parallel_batches(args, batch_output_dir, log_dir, num_batches, results)
+    elif(args.mode == "parallel"):
         running_jobs = []
         next_index   = 0
         max_jobs     = args.jobs if(args.jobs > 0) else 1
@@ -1409,7 +1531,7 @@ def run_local_batches(args):
     else:  # sequential mode
         for b in range(1, num_batches + 1):
             job = start_job(args, b, batch_output_dir, log_dir, block_for_slot=True)
-            if(job is None):
+            if(job in [None, LOCAL_SLOT_WAIT]):
                 continue
             ret = job["process"].returncode
             release_local_slot(args, job.get("slot_token"))

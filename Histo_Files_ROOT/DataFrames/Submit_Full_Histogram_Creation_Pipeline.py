@@ -252,6 +252,15 @@ def parse_args():
                    type=str,
                    default=None,
                    help="SLURM time forwarded to pipeline children. Omitted keeps the pipeline default of 12:00:00.\n")
+    p.add_argument("-lbc", "--listed_batches_complete",
+                   action="store_true",
+                   help="Forward --listed_batches_complete. The listed batches are the whole stream merge.\n")
+    p.add_argument("-bod", "--batch_output_dir",
+                   default=None,
+                   help="Recorded hybrid batch directory. Resume uses this instead of today's date.\n")
+    p.add_argument("-rsn", "--run_subdir_name",
+                   default=None,
+                   help="Recorded hybrid run subdirectory name paired with --batch_output_dir.\n")
     p.add_argument("-bids", "--batch_ids",
                    type=str,
                    default=None,
@@ -354,6 +363,13 @@ def parse_args():
     p.add_argument("-old3D", "--old_3D_unfold",
                    action="store_true",
                    help="Forward --old_3D_unfold to the pipeline (legacy sparse 3D MultiDim / fixed 915-bin axes).\n")
+    p.add_argument("-cs", "--campaign_stream",
+                   default=None,
+                   choices=["baseline", "rec2", "rec3"],
+                   help="Fresh Sys3D histogram stream. Skips legacy acceptance and books only that stream's weights.\n")
+    p.add_argument("-csw", "--campaign_spline_weights",
+                   action="store_true",
+                   help="With -cs baseline or -cs rec2, load the selected physics spline. Rec3 ignores this flag.\n")
     p.add_argument("-ci", "--cumulative_iteration",
                    type=int,
                    default=1,
@@ -900,6 +916,12 @@ def build_pipeline_cmd(args, cut_name, product, pure_hpp, comb_hpp, mode=None, s
     attach_physics_spline = bool(use_hpp) or (product.get("key") == "Iter1_AllWeights") or bool(getattr(args, "physics_spline_only", False))
     if((product.get("key") == "RecW_Creation") and (getattr(args, "recw_task", None) in RECW_SPLINE_STREAMS)):
         attach_physics_spline = True
+    campaign_stream = getattr(args, "campaign_stream", None)
+    if(campaign_stream in ["baseline", "rec2", "rec3"]):
+        use_hpp = False
+        attach_physics_spline = False
+        if((campaign_stream in ["baseline", "rec2"]) and bool(getattr(args, "campaign_spline_weights", False))):
+            attach_physics_spline = True
     if(use_hpp):
         cmd.append("--use_hpp")
     if(attach_physics_spline):
@@ -973,6 +995,8 @@ def build_pipeline_cmd(args, cut_name, product, pure_hpp, comb_hpp, mode=None, s
         cmd.extend(["--batch_ids", recovery_ids, "--hadd_richcap"])
     elif(getattr(args, "batch_ids", None) not in [None, ""]):
         cmd.extend(["--batch_ids", str(args.batch_ids)])
+    if(getattr(args, "listed_batches_complete", False)):
+        cmd.append("--listed_batches_complete")
     if(getattr(args, "replace_listed_batches", False)):
         cmd.append("--replace_listed_batches")
     if(getattr(args, "defer_merge", False)):
@@ -1021,6 +1045,8 @@ def build_pipeline_cmd(args, cut_name, product, pure_hpp, comb_hpp, mode=None, s
         if(source in [None, ""]):
             source = "rho0_new"
         extra.extend(["--rho0_source", str(source)])
+    if(campaign_stream in ["baseline", "rec2", "rec3"] and ("--campaign_stream" not in extra)):
+        extra.extend(["--campaign_stream", str(campaign_stream)])
     if(extra):
         cmd.append("--extra")
         cmd.extend(extra)
@@ -1293,6 +1319,14 @@ def submit_slurm_capture_array_id(args, cmd, task_label, cut_name):
         raise RuntimeError(f"Could not parse SLURM array job id from pipeline output for {task_label}")
     array_id = match.group(1).split(";")[0]
     log_print(args, f"{color.BGREEN}Captured SLURM array job id {array_id} for {task_label}{color.END}")
+    if(getattr(args, "campaign_stream", None) in ["baseline", "rec2", "rec3"]):
+        safe_name = re.sub(r"[^\w.\-]+", "_", str(args.name))
+        side_path = os.path.join(DATAFRAMES_DIR, "%s_slurm_array_id.txt" % safe_name)
+        side = open(side_path, "w")
+        try:
+            side.write("%s\n" % array_id)
+        finally:
+            side.close()
     return array_id
 
 HYBRID_SQUEUE_SETTLE_S = 1.0
@@ -1410,7 +1444,10 @@ def run_products_for_cut(args, cut_name, pure_hpp, comb_hpp):
                 for product, jobs, half in rows:
                     apply_launch_token(args, base_name, half)
                     task = product["key"] if(half is None) else "%s_%s" % (product["key"], half)
-                    batch_dir, run_subdir = hybrid_batch_paths(args, cut_name, product)
+                    if((getattr(args, "batch_output_dir", None) not in [None, ""]) and (getattr(args, "run_subdir_name", None) not in [None, ""])):
+                        batch_dir, run_subdir = str(args.batch_output_dir), str(args.run_subdir_name)
+                    else:
+                        batch_dir, run_subdir = hybrid_batch_paths(args, cut_name, product)
                     hybrid_dirs[task] = (batch_dir, run_subdir)
                     slurm_cmd = build_pipeline_cmd(args, cut_name, product, pure_hpp, comb_hpp, mode="slurm", auto_yes=True, jobs=jobs, batch_output_dir=batch_dir, run_subdir_name=run_subdir, skip_slurm_hadd=True)
                     array_ids[task] = submit_slurm_capture_array_id(args, slurm_cmd, f"{task}-slurm", cut_name)
@@ -1515,7 +1552,15 @@ def main():
     # Preserve the user-provided email body separately from the runner log.
     args.user_email_message = args.email_message if(args.email_message not in [None]) else ""
     args.email_message = args.user_email_message
-    resolve_physics_header(args)
+    if(getattr(args, "campaign_stream", None) in ["baseline", "rec2", "rec3"]):
+        args.skip_acceptance = True
+        if((args.campaign_stream == "rec3") or (not bool(getattr(args, "campaign_spline_weights", False)))):
+            args.campaign_spline_weights = False
+            args.physics_iteration_resolved = ""
+        else:
+            resolve_physics_header(args)
+    else:
+        resolve_physics_header(args)
 
     safe_name = re.sub(r"[^\w.\-]+", "_", str(args.name))
     args.master_log_path = os.path.join(DATAFRAMES_DIR, f"{safe_name}_full_pipeline.log")

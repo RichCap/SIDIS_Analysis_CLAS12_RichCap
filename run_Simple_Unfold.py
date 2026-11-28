@@ -93,7 +93,7 @@ def parse_args():
     p.add_argument('-rw', '--require_weighed', action='store_true',
                    help="Require a weight tag on mdf/gdf/slice keys.\n")
     p.add_argument('-wt', '--weight_tag', type=str, default="",
-                   choices=["RecS", "RecW", "RecSSpline", "RecWSpline", "Unweighted", "Spline", "SplineOnly", "", "Acc", "JSON", "AccJSON", "AccSpline"],
+                   choices=["RecS", "RecW", "RecS2", "RecW2", "RecS3", "RecW3", "RecSSpline", "RecWSpline", "RecS2Spline", "RecW2Spline", "Unweighted", "Spline", "SplineOnly", "", "Acc", "JSON", "AccJSON", "AccSpline"],
                    help="Histogram tag to unfold. Omitted selects the untagged response. Spline stays the pure Spline histogram. Unweighted selects the untagged histograms. No weight file is read here.\n")
     p.add_argument('-sac', '--spline_amplitude_correction', type=str, default="auto",
                    choices=["auto", "on", "off"],

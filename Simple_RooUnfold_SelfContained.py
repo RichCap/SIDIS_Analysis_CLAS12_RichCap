@@ -2299,7 +2299,7 @@ def divide_loaded_spline(weighted, source_file, args):
 def strip_weight_tag_suffixes(name_in):
     # Remove known multi-weight and legacy _(Weighed) suffixes from histogram names
     name_out = str(name_in)
-    for tag_str in ["_(RecSSpline)", "_(RecWSpline)", "_(RecS)", "_(RecW)", "_(AccSpline)", "_(AccJSON)", "_(Spline)", "_(JSON)", "_(Acc)", "_(Weighed)"]:
+    for tag_str in ["_(RecS2Spline)", "_(RecW2Spline)", "_(RecS3)", "_(RecW3)", "_(RecS2)", "_(RecW2)", "_(RecSSpline)", "_(RecWSpline)", "_(RecS)", "_(RecW)", "_(AccSpline)", "_(AccJSON)", "_(Spline)", "_(JSON)", "_(Acc)", "_(Weighed)"]:
         name_out = name_out.replace(tag_str, "")
     return name_out
 
@@ -2307,7 +2307,7 @@ def unweighted_mc_background_name(signal_1d_name, weight_tag=""):
     name_out = strip_weight_tag_suffixes(signal_1d_name)
     name_out = name_out.replace("'Response_Matrix_1D'", "'Background_Response_Matrix_1D'")
     name_out = name_out.replace("'Response_Matrix_Normal_1D'", "'Background_Response_Matrix_1D'")
-    if(weight_tag in ["RecSSpline", "RecWSpline"]):
+    if(weight_tag in ["RecSSpline", "RecWSpline", "RecS2Spline", "RecW2Spline"]):
         return name_out + "_(Spline)"
     return name_out
 

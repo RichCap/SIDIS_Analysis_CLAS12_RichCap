@@ -26,7 +26,7 @@ AXIS_MAX   = 10848.5
 N_APPROVED = 10848
 XB_FACTOR  = 0.0502731
 MDF_KEY    = "((Histo-Group='Response_Matrix_Normal_1D'), (Data-Type='mdf'), (Data-Cut='cut_Complete_SIDIS'), (Smear-Type='smear'), (Binning-Type='Y_bin'-[Q2-y-Bin=All, z-PT-Bin=All]), (Var-D1='MultiDim_Q2_y_z_pT_phi_h'-[NumBins=10850, MinBin=-1.5, MaxBin=10848.5]))"
-WEIGHT_TAGS = ("_(RecSSpline)", "_(RecWSpline)", "_(AccSpline)", "_(AccJSON)", "_(RecS)", "_(RecW)", "_(Spline)", "_(JSON)", "_(Acc)", "_(Weighed)")
+WEIGHT_TAGS = ("_(RecS2Spline)", "_(RecW2Spline)", "_(RecS3)", "_(RecW3)", "_(RecS2)", "_(RecW2)", "_(RecSSpline)", "_(RecWSpline)", "_(AccSpline)", "_(AccJSON)", "_(RecS)", "_(RecW)", "_(Spline)", "_(JSON)", "_(Acc)", "_(Weighed)")
 VARIABLES = (
     ("Q2",    "Q2",    120, 0.0,  12.0),
     ("y",     "y",     120, 0.05,  1.05),

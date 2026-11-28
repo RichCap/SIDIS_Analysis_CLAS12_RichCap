@@ -607,6 +607,43 @@ def enabled_weight_specs(args, histo_data="mdf", allow_reconstruction=True):
     return weight_specs
 
 
+def campaign_iteration_tag(base, iteration):
+    if((int(iteration) < 2) or (base in ["", "Spline"])):
+        return base
+    if(str(base).endswith("Spline")):
+        return str(base)[:-6] + str(int(iteration)) + "Spline"
+    return str(base) + str(int(iteration))
+
+
+def campaign_stream_booking(args, exclude_reconstruction):
+    # None means this is not a fresh campaign stream. Rec3 stays plain. Shared keys stay on baseline.
+    stream = getattr(args, "campaign_stream", None)
+    if(stream not in ["baseline", "rec2", "rec3"]):
+        return None
+    spline = bool(getattr(args, "spline_weights", False)) and (stream == "baseline" or stream == "rec2")
+    iteration = int(getattr(args, "cumulative_iteration", 1))
+    if(stream == "baseline"):
+        mdf = [("", None)]
+        gdf = [("", None)]
+        bg = [("", None)]
+        data = [("", None)]
+        if(spline):
+            mdf.append(("Spline", "Event_Weight_Spline"))
+            gdf.append(("Spline", "Event_Weight_Spline"))
+            bg.append(("Spline", "Event_Weight_Spline"))
+        return mdf, gdf, bg, data
+    if(exclude_reconstruction or (stream == "rec3" and spline)):
+        spline = False
+    if(exclude_reconstruction):
+        return [], [], [], []
+    weights = ["RecS", "RecW"]
+    if(spline and (stream == "rec2")):
+        weights.extend(["RecSSpline", "RecWSpline"])
+    columns = {"RecS": "Event_Weight_RecS", "RecW": "Event_Weight_RecW", "RecSSpline": "Event_Weight_RecSSpline", "RecWSpline": "Event_Weight_RecWSpline"}
+    specs = [(campaign_iteration_tag(name, iteration), columns[name]) for name in weights]
+    return specs, list(specs), [], []
+
+
 def weight_half_of(args):
     half = getattr(args, "weight_half", None)
     if(half in [None, ""]):

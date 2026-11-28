@@ -16,6 +16,7 @@ DEFAULT_CUT = "cut_Complete_SIDIS"
 NAME_IN_LABEL = "Final_Thesis_Files"
 LINEAGE_COUNT = 41
 COMPLETE_LINEAGE_COUNT = 43
+FRESH_LINEAGE_COUNT = 56
 NOMINAL_COMPLETE_ID = "nominal_complete_20261029"
 NOMINAL_ONLY_ID = "nominal_only_20261030"
 FIVE_D_ID = "nominal_spline_20261030"
@@ -28,7 +29,9 @@ USED_CAMPAIGN_IDS = [
     "systematics_3d_both_recovery_20261029",
 ]
 Q2Y_BINS = list(range(1, 18))
-WEIGHT_SUFFIXES = ["_(RecSSpline)", "_(RecWSpline)", "_(RecS)", "_(RecW)", "_(AccSpline)", "_(AccJSON)", "_(Spline)", "_(JSON)", "_(Acc)"]
+WEIGHT_SUFFIXES = ["_(RecS2Spline)", "_(RecW2Spline)", "_(RecS3)", "_(RecW3)", "_(RecS2)", "_(RecW2)", "_(RecSSpline)", "_(RecWSpline)", "_(RecS)", "_(RecW)", "_(AccSpline)", "_(AccJSON)", "_(Spline)", "_(JSON)", "_(Acc)"]
+FRESH_STREAMS = ["baseline", "rec2", "rec3"]
+FRESH_SECOND_CHOICES = ["RecW3", "RecS2Spline"]
 EMAIL_TO = "richard.capobianco@uconn.edu"
 SLURM_MEM = "15000"
 SLURM_TIME = "1:40:00"
@@ -193,6 +196,163 @@ def phase1_command(python, submit_script, data_root, campaign, cap, config, hpp_
     if(config["unsmeared"]):
         cmd.append("-us")
     return cmd
+
+
+def resolve_second_comparison(choice, physics_spline_weights):
+    # RecW3 is the default second comparison. RecS2Spline replaces it only when physics splines are on.
+    if(choice in [None, ""]):
+        choice = "RecW3"
+    choice = str(choice)
+    if(choice not in FRESH_SECOND_CHOICES):
+        raise ValueError("second comparison must be RecW3 or RecS2Spline")
+    if((choice == "RecS2Spline") and (not physics_spline_weights)):
+        raise ValueError("RecS2Spline requires physics_spline_weights")
+    return choice
+
+
+def physics_spline_campaign_path(data_root, iteration):
+    # Planning records the path. Histogram workers open it and name a missing file.
+    if(str(iteration) == "iter2"):
+        name = "acc020_3D_BC_RC_normGenA_iter2_4D_xB_Fit_Pars_from_3D_BC_RC_Bayesian_Compute_SplineWeight.txt"
+    else:
+        name = "acc020_3D_BC_RC_normGenA_iter1_4D_xB_Fit_Pars_from_3D_BC_RC_Bayesian_Compute_SplineWeight.txt"
+    return os.path.join(data_root_path(data_root), "Prepare_Next_Iteration", name)
+
+
+def fresh_stream_name(campaign, config_id, stream):
+    return "Sys3D_%s_%s_%s" % (campaign, config_id, stream)
+
+
+def fresh_batch_spec(stream):
+    # Rho tails stay 169-171. Reconstruction streams do not own them.
+    if(stream == "baseline"):
+        return "1-171"
+    return "1-168"
+
+
+def fresh_batch_location(stream_name, cut, hybrid_date):
+    # Same directory hybrid_batch_paths builds for Bank Only_3D. The date is fixed by the caller.
+    from jlab_work_paths import VOLATILE_BASE
+    shared = "%s_Bank" % stream_name
+    if(cut != DEFAULT_CUT):
+        shared = "%s_%s" % (shared, cut)
+    name_tag = "Only_3D_%s_Response_Matrices" % shared
+    run_subdir = "%s_Final_Thesis_Files_%s" % (name_tag, hybrid_date)
+    return os.path.join(VOLATILE_BASE, run_subdir), run_subdir
+
+
+def fresh_worker_batch_path(stream_name, cut, batch_output_dir, batch_index):
+    # The histogram worker names the file from the Only_3D product. The stream label alone is shorter.
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    df = os.path.join(root, "Histo_Files_ROOT", "DataFrames")
+    if(df not in sys.path):
+        sys.path.insert(0, df)
+    import Submit_Full_Histogram_Creation_Pipeline as submit_full
+    import run_sidis_DataFrame_pipeline as pipeline
+    stub = type("Stub", (), {})()
+    stub.name = stream_name
+    stub.matching_criteria = "Bank"
+    product = None
+    for item in submit_full.PRODUCTS:
+        if(item["key"] == "Only_3D"):
+            product = item
+    if(product is None):
+        raise RuntimeError("Only_3D product is missing")
+    shared = submit_full.product_shared_name(stub, cut)
+    pipe = type("Pipe", (), {})()
+    pipe.name = submit_full.product_output_name(product, shared)
+    pipe.name_in = list(submit_full.PIPELINE_NAME_IN_GLOBS)
+    pipe.root = "SIDIS_epip_Response_Matrices_from_RDataFrames.root"
+    return pipeline.expected_batch_root_path(pipe, batch_output_dir, batch_index)
+
+
+def phase1_stream_command(python, submit_script, data_root, campaign, cap, config, stream, physics_spline_weights, spline_file, physics_iteration, stream_name, batch_ids, batch_output_dir, run_subdir_name):
+    # One hybrid array. -sa skips legacy HPP generation. The persisted spline switch adds -csw only on baseline and rec2.
+    cmd = [
+        python, submit_script,
+        "-droot", data_root,
+        "-m", "hybrid",
+        "-mac", "Bank",
+        "-cn", config["cut"],
+        "-n", stream_name,
+        "-sa",
+        "-j", "1",
+        "-j3D", "1",
+        "-j2D", "0",
+        "-j5D", "0",
+        "-jBin", "0",
+        "-jch4", "0",
+        "-jdph", "0",
+        "-j1D", "0",
+        "-jdiag", "0",
+        "-cwc", str(cap),
+        "-cwn", campaign,
+        "-e", "none",
+        "-cs", stream,
+        "-lbc",
+        "-bids", str(batch_ids),
+        "-bod", str(batch_output_dir),
+        "-rsn", str(run_subdir_name),
+    ]
+    if(config["unsmeared"]):
+        cmd.append("-us")
+    if(stream == "rec2"):
+        cmd.extend(["-rwgt", "recs", "-brw", "-ci", "2"])
+    elif(stream == "rec3"):
+        cmd.extend(["-rwgt", "recs", "-brw", "-ci", "3"])
+    if(bool(physics_spline_weights) and (stream in ["baseline", "rec2"])):
+        cmd.append("-csw")
+        cmd.extend(["-spf", spline_file, "-pi", str(physics_iteration)])
+    return cmd
+
+
+def fresh_phase2_jobs(config, second_comparison):
+    # 28 inherited RecS3 unfolds, six nominal RecS3 branches, nominal RecS2, and one second comparison.
+    jobs = []
+    def add(branch, weight_tag, unsmeared):
+        jobs.append({
+            "config_id": config["id"],
+            "branch": branch,
+            "weight_tag": weight_tag,
+            "local_order": 0,
+            "lineage": "%s__%s__%s" % (config["id"], branch, weight_tag),
+            "unsmeared": bool(unsmeared),
+        })
+    add("inherited", "RecS3", config.get("unsmeared"))
+    if(config["nominal"]):
+        for branch in phase2_branches():
+            add(branch, "RecS3", False)
+        add("RecS2", "RecS2", False)
+        add(second_comparison, second_comparison, False)
+    return jobs
+
+
+def fresh_output_counts():
+    arrays = 36
+    return arrays, arrays * len(Q2Y_BINS), arrays
+
+
+def legacy_schedule(previous, recovery, nominal_only, only_5d, pips6o_batch111):
+    # A manifest written before the spline switch keeps its stored weight tags and commands.
+    if(not isinstance(previous, dict)):
+        return False
+    if("physics_spline_weights" in previous):
+        return False
+    if(recovery is not None):
+        return False
+    if(nominal_only or only_5d or pips6o_batch111):
+        return False
+    return True
+
+
+def fresh_schedule(previous, recovery, nominal_only, only_5d, pips6o_batch111):
+    if(recovery is not None):
+        return False
+    if(nominal_only or only_5d or pips6o_batch111):
+        return False
+    if(legacy_schedule(previous, recovery, nominal_only, only_5d, pips6o_batch111)):
+        return False
+    return True
 
 
 def expand_batch_spec(text, num_batches=171):
@@ -522,7 +682,7 @@ def branch_settings(branch, q2y, weight_tag):
         settings["background"] = "None"
     elif(branch == "BinByBin"):
         settings["method"] = "Bin"
-    elif(branch != "inherited"):
+    elif(branch not in ["inherited", "RecS2", "RecW3", "RecS2Spline"]):
         raise ValueError("unknown Phase 2 branch %s" % branch)
     return settings
 
@@ -880,13 +1040,10 @@ def sbatch_script(job_name, log_dir, python, script, data_root, response, parts_
 
 
 def output_counts(weight_mode):
-    if(weight_mode == "both"):
-        arrays = 70
-    elif(weight_mode in ["unweighted", "weighted"]):
-        arrays = 43
-    else:
+    # Fresh standard schedule. Recovery and the special campaigns count their own rows.
+    if(weight_mode not in ["unweighted", "weighted", "both"]):
         raise ValueError("unknown weight mode %s" % weight_mode)
-    return arrays, arrays * 17, arrays
+    return fresh_output_counts()
 
 
 def campaign_directory(data_root, campaign):
@@ -935,7 +1092,122 @@ def keep_recorded_hpp(previous, assigned):
 SHARED_RESULT_CAMPAIGN = "systematics_3d_complete_20261029"
 
 
-def build_manifest(data_root, campaign, weight_mode, cap, tag, regenerate, stamp, previous=None, recovery=None, include_nominal=False, shared_unfold=False, nominal_only=False, only_5d=False, pips6o_batch111=False, phase1_local_jobs=None, spline_amplitude_correction="auto"):
+def append_phase2_row(phase2, job, response, parts, unfold, old_phase2, spline_amplitude_correction, defer_merge=False):
+    key = job_key(job)
+    bins = {}
+    for q2y in Q2Y_BINS:
+        bins[str(q2y)] = {"status": "pending", "root": bin_root(parts, job, q2y), "slurm_state": "", "where": ""}
+    job_correction = resolved_spline_correction(job["weight_tag"], spline_amplitude_correction)
+    final_path = final_root(unfold, job)
+    if(job_correction == "on"):
+        final_path = written_output_path(final_path, job["weight_tag"], "on")
+    prow = {
+        "key": key,
+        "config_id": job["config_id"],
+        "branch": job["branch"],
+        "weight_tag": job["weight_tag"],
+        "weight_label": weight_label(job["weight_tag"]),
+        "lineage": job["lineage"],
+        "local_order": job["local_order"],
+        "response": response,
+        "final": final_path,
+        "spline_amplitude_correction": job_correction,
+        "array_id": "",
+        "submit_time": None,
+        "status": "waiting_phase1",
+        "bins": bins,
+        "reason": "",
+        "unsmeared": bool(job.get("unsmeared")),
+    }
+    if(defer_merge):
+        prow["status"] = "deferred"
+        prow["reason"] = "merge deferred"
+    old = old_phase2.get(key)
+    if(isinstance(old, dict)):
+        prow["status"] = old.get("status") or prow["status"]
+        prow["array_id"] = old.get("array_id") or ""
+        prow["submit_time"] = old.get("submit_time")
+        prow["reason"] = old.get("reason") or ""
+        if(old.get("response") not in [None, ""]):
+            prow["response"] = old.get("response")
+        if(old.get("final") not in [None, ""]):
+            prow["final"] = old.get("final")
+        old_bins = old.get("bins") or {}
+        for q2y in Q2Y_BINS:
+            if(str(q2y) in old_bins):
+                prow["bins"][str(q2y)]["status"] = old_bins[str(q2y)].get("status") or "pending"
+                prow["bins"][str(q2y)]["where"] = old_bins[str(q2y)].get("where") or ""
+                prow["bins"][str(q2y)]["slurm_state"] = old_bins[str(q2y)].get("slurm_state") or ""
+                if(old_bins[str(q2y)].get("root") not in [None, ""]):
+                    prow["bins"][str(q2y)]["root"] = old_bins[str(q2y)].get("root")
+                if(old_bins[str(q2y)].get("written") not in [None, ""]):
+                    prow["bins"][str(q2y)]["written"] = old_bins[str(q2y)].get("written")
+    phase2.append(prow)
+
+
+def build_fresh_phase_rows(data_root, campaign, cap, configs, assigned, parts, unfold, old_phase1, old_phase2, physics_spline_weights, second_comparison, spline_file, physics_iteration, spline_amplitude_correction):
+    phase1 = []
+    phase2 = []
+    for config in configs:
+        paths = assigned[config["id"]]
+        response = response_path(data_root, "%s_%s" % (campaign, config["id"]), config["cut"])
+        for stream in FRESH_STREAMS:
+            stream_id = "%s__%s" % (config["id"], stream)
+            stream_name = fresh_stream_name(campaign, config["id"], stream)
+            part = response_path(data_root, "%s_%s_%s" % (campaign, config["id"], stream), config["cut"])
+            batch_ids = fresh_batch_spec(stream)
+            batch_dir, run_subdir = fresh_batch_location(stream_name, config["cut"], time.strftime("%m_%d_%Y"))
+            cmd = phase1_stream_command("PYTHON", "SUBMIT", data_root, campaign, cap, config, stream, physics_spline_weights, spline_file, physics_iteration, stream_name, batch_ids, batch_dir, run_subdir)
+            row = {
+                "id": stream_id,
+                "config_id": config["id"],
+                "stream": stream,
+                "cut": config["cut"],
+                "nominal": config["nominal"],
+                "nominal_complete": False,
+                "nominal_only": False,
+                "only_5d": False,
+                "pips6o_batch111": False,
+                "unsmeared": config["unsmeared"],
+                "hpp_nospline": paths["hpp_nospline"],
+                "hpp_spline": paths["hpp_spline"],
+                "stream_name": stream_name,
+                "batch_ids": batch_ids,
+                "batch_output_dir": batch_dir,
+                "run_subdir_name": run_subdir,
+                "response": response,
+                "response_part": part,
+                "command": cmd,
+                "status": "planned",
+                "pid": None,
+                "reason": "",
+                "array_id": "",
+                "external_merge": False,
+                "auto_merge": False,
+            }
+            old = old_phase1.get(stream_id)
+            if(isinstance(old, dict)):
+                if(old.get("hpp_nospline") not in [None, ""]):
+                    row["hpp_nospline"] = old.get("hpp_nospline")
+                if(old.get("hpp_spline") not in [None, ""]):
+                    row["hpp_spline"] = old.get("hpp_spline")
+                for kept in ["stream_name", "batch_ids", "batch_output_dir", "run_subdir_name", "response_part", "response"]:
+                    if(old.get(kept) not in [None, ""]):
+                        row[kept] = old.get(kept)
+                if(old.get("status") in ["success", "failed", "running", "stream_ready", "merging", "blocked"]):
+                    row["status"] = old.get("status")
+                    row["pid"] = old.get("pid")
+                    row["reason"] = old.get("reason") or ""
+                    row["array_id"] = old.get("array_id") or ""
+            row["command"] = phase1_stream_command("PYTHON", "SUBMIT", data_root, campaign, cap, config, stream, physics_spline_weights, spline_file, physics_iteration, row["stream_name"], row["batch_ids"], row["batch_output_dir"], row["run_subdir_name"])
+            phase1.append(row)
+        merged_response = phase1[-1]["response"]
+        for job in fresh_phase2_jobs(config, second_comparison):
+            append_phase2_row(phase2, job, merged_response, parts, unfold, old_phase2, spline_amplitude_correction, False)
+    return phase1, phase2
+
+
+def build_manifest(data_root, campaign, weight_mode, cap, tag, regenerate, stamp, previous=None, recovery=None, include_nominal=False, shared_unfold=False, nominal_only=False, only_5d=False, pips6o_batch111=False, phase1_local_jobs=None, spline_amplitude_correction="auto", physics_spline_weights=False, second_comparison="RecW3", physics_iteration="iter1"):
     batch_by_id = None
     job_by_id = None
     defer_by_id = None
@@ -1038,6 +1310,29 @@ def build_manifest(data_root, campaign, weight_mode, cap, tag, regenerate, stamp
             old_phase1[row["id"]] = row
         for row in previous.get("phase2", []):
             old_phase2[row["key"]] = row
+    use_fresh = fresh_schedule(previous, recovery, nominal_only, only_5d, pips6o_batch111)
+    fresh_spline = False
+    fresh_second = "RecW3"
+    fresh_iteration = "iter1" if(physics_iteration in [None, ""]) else str(physics_iteration)
+    fresh_spline_file = ""
+    if(isinstance(previous, dict) and ("physics_spline_weights" in previous)):
+        fresh_spline = bool(previous.get("physics_spline_weights"))
+        fresh_second = previous.get("second_comparison") or "RecW3"
+        if(previous.get("physics_iteration") not in [None, ""]):
+            fresh_iteration = str(previous.get("physics_iteration"))
+        fresh_spline_file = previous.get("physics_spline_file") or ""
+    elif(use_fresh):
+        fresh_spline = bool(physics_spline_weights)
+        fresh_second = second_comparison
+    if(use_fresh):
+        fresh_second = resolve_second_comparison(fresh_second, fresh_spline)
+        if(fresh_spline and (fresh_spline_file in [None, ""])):
+            fresh_spline_file = physics_spline_campaign_path(data_root, fresh_iteration)
+        if(not fresh_spline):
+            fresh_spline_file = ""
+            fresh_iteration = ""
+        phase1, phase2 = build_fresh_phase_rows(data_root, campaign, cap, configs, assigned, parts, unfold, old_phase1, old_phase2, fresh_spline, fresh_second, fresh_spline_file, fresh_iteration, spline_amplitude_correction)
+        configs = []
     for config in configs:
         paths = assigned[config["id"]]
         if(config.get("only_5d")):
@@ -1217,6 +1512,12 @@ def build_manifest(data_root, campaign, weight_mode, cap, tag, regenerate, stamp
         "phase1": phase1,
         "phase2": phase2,
     }
+    if(use_fresh):
+        payload["fresh_streams"] = True
+        payload["physics_spline_weights"] = bool(fresh_spline)
+        payload["second_comparison"] = fresh_second
+        payload["physics_iteration"] = fresh_iteration
+        payload["physics_spline_file"] = fresh_spline_file
     if(recovery is not None):
         task_count = 0
         for row in phase1:
@@ -1378,11 +1679,132 @@ def unfold_bin_ok(path, q2y, require_method=None):
 def weight_name_ok(name, tag):
     text = str(name)
     if(tag == "_(Spline)"):
-        return text.endswith("_(Spline)")
+        if(not text.endswith("_(Spline)")):
+            return False
+        for suffix in WEIGHT_SUFFIXES:
+            if((suffix != "_(Spline)") and text.endswith(suffix)):
+                return False
+        return True
     for suffix in WEIGHT_SUFFIXES:
         if(text.endswith(suffix)):
             return False
     return True
+
+
+def fresh_weight_tags(physics_spline_weights):
+    tags = ["", "RecS2", "RecW2", "RecS3", "RecW3"]
+    if(physics_spline_weights):
+        tags.extend(["Spline", "RecS2Spline", "RecW2Spline"])
+    return tags
+
+
+def fresh_name_has_tag(name, tag):
+    text = str(name)
+    if(tag in [None, ""]):
+        for suffix in WEIGHT_SUFFIXES:
+            if(text.endswith(suffix)):
+                return False
+        return True
+    return text.endswith("_(%s)" % tag)
+
+
+def fresh_trio_ready(names, cut, tag, bin_token):
+    # Matrix, reconstructed-MC 1D, and generated-MC 1D. A matrix suffix alone is not enough.
+    cut_token = "(Data-Cut='%s')" % cut
+    generated = "(Data-Type='gdf'), (Data-Cut='no_cut')"
+    matrix = False
+    reconstructed = False
+    generated_ok = False
+    for name in names:
+        text = str(name)
+        if((bin_token not in text) or (not fresh_name_has_tag(text, tag))):
+            continue
+        if(("Response_Matrix_Normal_1D" in text) and ("(Data-Type='mdf')" in text) and (cut_token in text)):
+            reconstructed = True
+        elif(("Response_Matrix_Normal_1D" in text) and (generated in text)):
+            generated_ok = True
+        elif(("(Histo-Group='Response_Matrix_Normal')" in text) and ("(Data-Type='mdf')" in text) and (cut_token in text)):
+            matrix = True
+    return matrix and reconstructed and generated_ok
+
+
+def fresh_shared_ready(names, cut, bin_token, physics_spline_weights):
+    cut_token = "(Data-Cut='%s')" % cut
+    data_ok = False
+    background_ok = False
+    spline_background_ok = (not physics_spline_weights)
+    for name in names:
+        text = str(name)
+        if(bin_token not in text):
+            continue
+        if(("(Data-Type='rdf')" in text) and fresh_name_has_tag(text, "") and ("Response_Matrix_Normal_1D" in text) and (cut_token in text)):
+            data_ok = True
+        if(("Background_Response_Matrix_1D" in text) and ("(Data-Type='mdf')" in text) and (cut_token in text)):
+            if(fresh_name_has_tag(text, "")):
+                background_ok = True
+            if(physics_spline_weights and fresh_name_has_tag(text, "Spline")):
+                spline_background_ok = True
+    return data_ok and background_ok and spline_background_ok
+
+
+def fresh_rho_ready(names, cut, bin_token):
+    # Simple_Unfold accepts _(rho0_new) on the measured-data 1D or the reconstructed-MC 1D.
+    cut_token = "(Data-Cut='%s')" % cut
+    for name in names:
+        text = str(name)
+        if((bin_token not in text) or (not text.endswith("_(rho0_new)")) or (cut_token not in text)):
+            continue
+        if(("Response_Matrix_Normal_1D" in text) and (("(Data-Type='rdf')" in text) or ("(Data-Type='mdf')" in text))):
+            return True
+    return False
+
+
+def fresh_response_names_ready(names, cut, physics_spline_weights):
+    if(not isinstance(names, (list, tuple))):
+        return False
+    tags = fresh_weight_tags(bool(physics_spline_weights))
+    for q2y in Q2Y_BINS:
+        bin_token = "Q2-y-Bin=%d," % int(q2y)
+        if(not fresh_shared_ready(names, cut, bin_token, bool(physics_spline_weights))):
+            return False
+        if(not fresh_rho_ready(names, cut, bin_token)):
+            return False
+        for tag in tags:
+            if(not fresh_trio_ready(names, cut, tag, bin_token)):
+                return False
+    return True
+
+
+def fresh_response_matrix_ready(path, cut, physics_spline_weights):
+    if(not file_nonempty(path)):
+        return False
+    try:
+        names = root_key_names(path)
+    except Exception:
+        return False
+    if(names is None):
+        return False
+    return fresh_response_names_ready(names, cut, physics_spline_weights)
+
+
+def phase1_rows_for_cut(phase1, config_id):
+    streamed = [row for row in phase1 if(row.get("config_id") == config_id)]
+    if(len(streamed) > 0):
+        return streamed
+    return [row for row in phase1 if(row.get("id") == config_id)]
+
+
+def cut_phase1_status(phase1, config_id):
+    rows = phase1_rows_for_cut(phase1, config_id)
+    if(len(rows) == 0):
+        return "failed"
+    if(any(row.get("status") == "failed" for row in rows)):
+        return "failed"
+    if(any(row.get("status") == "deferred" for row in rows)):
+        return "deferred"
+    if(all(row.get("status") == "success" for row in rows)):
+        return "success"
+    return "open"
 
 
 def response_names_ready(names, cut):
@@ -1776,11 +2198,11 @@ def self_test():
         raise SystemExit("both-mode order is not weighted then unweighted")
     if(len(set(job["lineage"] for job in both)) != 1):
         raise SystemExit("both mode split the lineage")
-    if(output_counts("unweighted") != (43, 731, 43)):
+    if(output_counts("unweighted") != (36, 612, 36)):
         raise SystemExit("unweighted counts")
-    if(output_counts("weighted") != (43, 731, 43)):
+    if(output_counts("weighted") != (36, 612, 36)):
         raise SystemExit("weighted counts")
-    if(output_counts("both") != (70, 1190, 70)):
+    if(output_counts("both") != (36, 612, 36)):
         raise SystemExit("both counts")
     cmd = phase1_command("python", "Submit_Full_Histogram_Creation_Pipeline.py", "work_b", "demo", 41, other, "/hpp/a_noSpline.hpp", "/hpp/a_withSpline.hpp")
     text = command_text(cmd)
@@ -1821,21 +2243,89 @@ def self_test():
     if(os.path.basename(regen) == os.path.basename(comb)):
         raise SystemExit("regen path overwrites the existing file")
     manifest = build_manifest("work_b", "demo", "unweighted", 41, "Final_Thesis", True, "20261027_010203")
-    nominal_row = [row for row in manifest["phase1"] if(row["id"] == "nominal")][0]
-    other_row = [row for row in manifest["phase1"] if(row["id"] == "dcfid_loose_el")][0]
+    if((not manifest.get("fresh_streams")) or (manifest.get("physics_spline_weights") is not False) or (manifest.get("second_comparison") != "RecW3")):
+        raise SystemExit("fresh manifest did not record physics splines off and RecW3")
+    if((len(manifest["phase1"]) != 84) or (len(manifest["phase2"]) != 36)):
+        raise SystemExit("fresh schedule is %s phase1 and %s phase2" % (len(manifest["phase1"]), len(manifest["phase2"])))
+    fresh_finals = [os.path.basename(row["final"]) for row in manifest["phase2"]]
+    if("Sys3D_nominal_inherited_RecS3.root" not in fresh_finals):
+        raise SystemExit("nominal RecS3 output identity is missing")
+    if("Sys3D_nominal_RecS2_RecS2.root" not in fresh_finals) or ("Sys3D_nominal_RecW3_RecW3.root" not in fresh_finals):
+        raise SystemExit("nominal comparison output identity is missing")
+    if("Sys3D_noSmear_inherited_RecS3.root" not in fresh_finals):
+        raise SystemExit("noSmear RecS3 output identity is missing")
+    nosmear_job = [row for row in manifest["phase2"] if(row["config_id"] == "noSmear")][0]
+    if(not nosmear_job.get("unsmeared")):
+        raise SystemExit("noSmear unfold lost --no_smear")
+    nominal_row = [row for row in manifest["phase1"] if(row["id"] == "nominal__baseline")][0]
+    other_row = [row for row in manifest["phase1"] if(row["id"] == "dcfid_loose_el__baseline")][0]
     if(nominal_row["hpp_spline"] == other_row["hpp_spline"]):
         raise SystemExit("nominal regen path was shared")
     if(nominal_row["hpp_nospline"] != other_row["hpp_nospline"]):
         raise SystemExit("noSpline path diverged")
-    resumed = build_manifest("work_b", "demo", "unweighted", 41, "OtherTag", True, "19990101_000000", previous=manifest)
-    resumed_nom = [row for row in resumed["phase1"] if(row["id"] == "nominal")][0]
+    if(nominal_row["response"] == nominal_row["response_part"]):
+        raise SystemExit("baseline stream file is the merged destination")
+    stream_cmds = {}
+    for stream in FRESH_STREAMS:
+        stream_row = [row for row in manifest["phase1"] if(row["id"] == "nominal__%s" % stream)][0]
+        stream_cmds[stream] = command_text(stream_row["command"])
+        if(stream_row["response"] != nominal_row["response"]):
+            raise SystemExit("%s does not merge into the nominal response" % stream)
+        if("Sys3D_demo_nominal_%s" % stream not in stream_row["command"]):
+            raise SystemExit("%s command is missing the campaign stream name" % stream)
+        if(stream_row.get("stream_name") != "Sys3D_demo_nominal_%s" % stream):
+            raise SystemExit("%s identity was not stored" % stream)
+        if(stream == "baseline"):
+            if(stream_row.get("batch_ids") != "1-171"):
+                raise SystemExit("baseline batch list is not 1-171")
+        elif(stream_row.get("batch_ids") != "1-168"):
+            raise SystemExit("%s batch list is not 1-168" % stream)
+        if((stream_row.get("batch_output_dir") in [None, ""]) or (stream_row.get("run_subdir_name") in [None, ""])):
+            raise SystemExit("%s did not record its batch directory" % stream)
+        for banned in ["-hpf", "-hps", "-lacc", "--use_hpp", "-csw", "-spf"]:
+            if(banned in stream_row["command"]):
+                raise SystemExit("splines-off %s command contains %s" % (stream, banned))
+    if("-cs baseline" not in stream_cmds["baseline"]) or ("-ci" in stream_cmds["baseline"]):
+        raise SystemExit("baseline stream command is not the untagged stream")
+    if("-cs rec2" not in stream_cmds["rec2"]) or ("-ci 2" not in stream_cmds["rec2"]) or ("-rwgt recs" not in stream_cmds["rec2"]):
+        raise SystemExit("rec2 stream command is not plain iteration 2")
+    if("-cs rec3" not in stream_cmds["rec3"]) or ("-ci 3" not in stream_cmds["rec3"]) or ("-brw" not in stream_cmds["rec3"]):
+        raise SystemExit("rec3 stream command is not plain iteration 3")
+    resumed = build_manifest("work_b", "demo", "unweighted", 56, "OtherTag", True, "19990101_000000", previous=manifest, physics_spline_weights=True, second_comparison="RecS2Spline")
+    resumed_nom = [row for row in resumed["phase1"] if(row["id"] == "nominal__baseline")][0]
     if(resumed_nom["hpp_spline"] != nominal_row["hpp_spline"]):
         raise SystemExit("resume replaced the recorded HPP path")
-    if(len(manifest["phase2"]) != 43):
-        raise SystemExit("unweighted Phase 2 rows %s" % len(manifest["phase2"]))
-    both_manifest = build_manifest("work_b", "demo", "both", 41, "Final_Thesis", False, "stamp")
-    if(len(both_manifest["phase2"]) != 70):
-        raise SystemExit("both Phase 2 rows %s" % len(both_manifest["phase2"]))
+    if(resumed.get("physics_spline_weights") is not False) or ("-csw" in resumed_nom["command"]):
+        raise SystemExit("resume turned physics splines on")
+    spline_on = build_manifest("work_b", "demo_spline", "both", 56, "Final_Thesis", False, "stamp", physics_spline_weights=True, physics_iteration="iter1")
+    if((len(spline_on["phase1"]) != 84) or (len(spline_on["phase2"]) != 36) or (spline_on.get("second_comparison") != "RecW3")):
+        raise SystemExit("enabling physics splines changed the 36-group schedule")
+    spline_cmds = {}
+    for stream in FRESH_STREAMS:
+        spline_cmds[stream] = command_text([row for row in spline_on["phase1"] if(row["id"] == "nominal__%s" % stream)][0]["command"])
+    if(("-csw" not in spline_cmds["baseline"]) or ("-spf" not in spline_cmds["baseline"]) or ("-pi iter1" not in spline_cmds["baseline"])):
+        raise SystemExit("spline baseline command does not pass the physics spline")
+    if(("-csw" not in spline_cmds["rec2"]) or ("-ci 2" not in spline_cmds["rec2"])):
+        raise SystemExit("spline rec2 command does not pass the physics spline")
+    if(("-csw" in spline_cmds["rec3"]) or ("-spf" in spline_cmds["rec3"]) or ("-ci 3" not in spline_cmds["rec3"])):
+        raise SystemExit("iteration 3 gained a spline weight")
+    replaced = build_manifest("work_b", "demo_spline_cmp", "unweighted", 56, "Final_Thesis", False, "stamp", physics_spline_weights=True, second_comparison="RecS2Spline")
+    replaced_tags = [row["weight_tag"] for row in replaced["phase2"] if(row["config_id"] == "nominal")]
+    if((replaced_tags.count("RecS2Spline") != 1) or ("RecW3" in replaced_tags) or (len(replaced["phase2"]) != 36)):
+        raise SystemExit("RecS2Spline did not replace RecW3")
+    try:
+        build_manifest("work_b", "demo_bad", "unweighted", 56, "Final_Thesis", False, "stamp", second_comparison="RecS2Spline")
+        raise SystemExit("RecS2Spline was accepted with physics splines off")
+    except ValueError:
+        pass
+    legacy_previous = {"phase1": [{"id": "nominal", "status": "success", "pid": None, "reason": "", "hpp_nospline": "/old/a.hpp", "hpp_spline": "/old/b.hpp"}], "phase2": []}
+    legacy = build_manifest("work_b", "demo_legacy", "unweighted", 41, "Final_Thesis", False, "stamp", previous=legacy_previous)
+    if(("physics_spline_weights" in legacy) or (len(legacy["phase1"]) != 28) or (len(legacy["phase2"]) != 43)):
+        raise SystemExit("historical manifest was rebuilt as the fresh schedule")
+    if([row for row in legacy["phase1"] if(row["id"] == "nominal")][0]["status"] != "success"):
+        raise SystemExit("historical nominal status was dropped")
+    if("-hpf" not in command_text(legacy["phase1"][0]["command"])):
+        raise SystemExit("historical command lost its HPP inputs")
     script = sbatch_script("SysUnfold_nominal", "/logs", "python3", "run_Simple_Unfold.py", "work_b", "/in.root", "/parts", "Sys3D_nominal_inherited_AccSpline", "inherited", "AccSpline")
     bayes_script = sbatch_script("SysUnfold_bayes", "/logs", "python3", "run_Simple_Unfold.py", "work_b", "/in.root", "/parts", "Sys3D_nominal_BayesMinus1_AccSpline", "BayesMinus1", "AccSpline")
     if("1|5) BI=5" not in bayes_script) or ("BI=4" not in bayes_script):
@@ -1878,6 +2368,25 @@ def self_test():
     no_gdf = [name for name in five if("Response_Matrix_Normal_1D" not in name)]
     if(response_names_ready(no_gdf, DEFAULT_CUT)):
         raise SystemExit("a 5D file without the gdf 1D was accepted")
+    fresh_names = []
+    for q2y in Q2Y_BINS:
+        token = "%d" % q2y
+        for weight in ["", "RecS2", "RecW2", "RecS3", "RecW3"]:
+            fresh_names.append(matrix_name("Response_Matrix_Normal", "mdf", DEFAULT_CUT, "MultiDim_z_pT_Bin_Y_bin_phi_t", token, weight, "smear"))
+            fresh_names.append(matrix_name("Response_Matrix_Normal_1D", "mdf", DEFAULT_CUT, "MultiDim_z_pT_Bin_Y_bin_phi_t", token, weight, "smear"))
+            fresh_names.append(matrix_name("Response_Matrix_Normal_1D", "gdf", "no_cut", "MultiDim_z_pT_Bin_Y_bin_phi_t", token, weight, ""))
+        fresh_names.append(matrix_name("Response_Matrix_Normal_1D", "rdf", DEFAULT_CUT, "MultiDim_z_pT_Bin_Y_bin_phi_t", token, "", ""))
+        fresh_names.append(matrix_name("Response_Matrix_Normal_1D", "rdf", DEFAULT_CUT, "MultiDim_z_pT_Bin_Y_bin_phi_t", token, "rho0_new", ""))
+        fresh_names.append(matrix_name("Background_Response_Matrix_1D", "mdf", DEFAULT_CUT, "MultiDim_z_pT_Bin_Y_bin_phi_t", token, "", "smear"))
+    if(not fresh_response_names_ready(fresh_names, DEFAULT_CUT, False)):
+        raise SystemExit("plain fresh response names were rejected")
+    if(fresh_response_names_ready(fresh_names, DEFAULT_CUT, True)):
+        raise SystemExit("plain names satisfied the spline requirement")
+    if(fresh_response_names_ready([name for name in fresh_names if("_(RecS3)" not in name)], DEFAULT_CUT, False)):
+        raise SystemExit("a merge without RecS3 was accepted")
+    matrix_only = [name for name in fresh_names if("Response_Matrix_Normal_1D" not in name)]
+    if(fresh_response_names_ready(matrix_only, DEFAULT_CUT, False)):
+        raise SystemExit("a matrix without its 1D partners was accepted")
     only = build_manifest("work_b", "systematics_3d_nominal_only_20261030", "both", 11, "Final_Thesis", False, "stamp", nominal_only=True, shared_unfold=True)
     if(len(only["phase1"]) != 1) or (len(only["phase2"]) != 18):
         raise SystemExit("nominal-only schedule is %s phase1 and %s phase2" % (len(only["phase1"]), len(only["phase2"])))

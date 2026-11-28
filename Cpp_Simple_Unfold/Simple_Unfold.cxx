@@ -143,14 +143,19 @@ int Extract_Q2y(const std::string& name){
     return -1;
 }
 
+bool Name_Ends_With_Weight(const std::string& name, const std::string& suffix){
+    if(name.size() < suffix.size()){ return false; }
+    return name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0;
+}
+
 bool Passes_Weighed_Filter(const std::string& name, const UnfoldArgs& args){
-    const std::vector<std::string> known_tags = {"_(RecSSpline)", "_(RecWSpline)", "_(RecS)", "_(RecW)", "_(Acc)", "_(JSON)", "_(Spline)", "_(AccJSON)", "_(AccSpline)", "_(Weighed)"};
+    const std::vector<std::string> known_tags = {"_(RecS2Spline)", "_(RecW2Spline)", "_(RecS3)", "_(RecW3)", "_(RecS2)", "_(RecW2)", "_(RecSSpline)", "_(RecWSpline)", "_(RecS)", "_(RecW)", "_(Acc)", "_(JSON)", "_(Spline)", "_(AccJSON)", "_(AccSpline)", "_(Weighed)"};
     bool has_weight_tag = false;
     for(const auto& tag_str : known_tags){
-        if(contains(name, tag_str)){ has_weight_tag = true; break; }
+        if(Name_Ends_With_Weight(name, tag_str)){ has_weight_tag = true; break; }
     }
     if(!args.weight_tag.empty()){
-        return contains(name, "_(" + args.weight_tag + ")");
+        return Name_Ends_With_Weight(name, "_(" + args.weight_tag + ")");
     }
     if(args.require_weighed){ return has_weight_tag; }
     return !has_weight_tag;
@@ -169,7 +174,7 @@ std::string Apply_Background_1D_Replacements(std::string name){
 }
 
 std::string Strip_Weight_Tags(std::string name){
-    for(const char* tag_str : {"_(RecSSpline)", "_(RecWSpline)", "_(RecS)", "_(RecW)", "_(AccSpline)", "_(AccJSON)", "_(Spline)", "_(JSON)", "_(Acc)", "_(Weighed)"}){
+    for(const char* tag_str : {"_(RecS2Spline)", "_(RecW2Spline)", "_(RecS3)", "_(RecW3)", "_(RecS2)", "_(RecW2)", "_(RecSSpline)", "_(RecWSpline)", "_(RecS)", "_(RecW)", "_(AccSpline)", "_(AccJSON)", "_(Spline)", "_(JSON)", "_(Acc)", "_(Weighed)"}){
         name = replace_all(name, tag_str, "");
     }
     return name;
@@ -1020,7 +1025,7 @@ int Unfold_One_Matrix(TFile* input_file, const std::string& out_print_main, Unfo
     }
     const std::string bdf_unweighted = Unweighted_MC_Background_Name(mdf_1d);
     std::string bdf_1d = bdf_unweighted;
-    if((args.weight_tag == "RecSSpline") || (args.weight_tag == "RecWSpline")){
+    if((args.weight_tag == "RecSSpline") || (args.weight_tag == "RecWSpline") || (args.weight_tag == "RecS2Spline") || (args.weight_tag == "RecW2Spline")){
         bdf_1d = bdf_unweighted + "_(Spline)";
     }
     TH1* MC_BGS_1D = nullptr;
