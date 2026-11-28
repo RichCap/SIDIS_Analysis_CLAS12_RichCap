@@ -666,6 +666,10 @@ def expected_recs_fit_set(iteration, spline, physics_iteration=""):
 def default_recs_header(iteration, spline, physics_iteration=""):
     if((not spline) and (int(iteration) == 2)):
         return os.path.join(recw_output_dir(), "RecS_plain_iter2_product.txt")
+    if((not spline) and (int(iteration) == 3)):
+        return os.path.join(recw_output_dir(), "RecS_plain_iter3_product.txt")
+    if(spline and (int(iteration) == 2) and (physics_iteration == "iter1")):
+        return os.path.join(recw_output_dir(), "RecS_spline_physiter1_iter2_product.txt")
     if(spline and (int(iteration) == 1) and (physics_iteration in ("iter1", "iter2"))):
         fit_set = expected_recs_fit_set(iteration, spline, physics_iteration)
     elif(spline):
