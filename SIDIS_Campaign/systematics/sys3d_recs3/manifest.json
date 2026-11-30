@@ -75,9 +75,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_nominal_baseline_Bank_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "stream_ready",
       "pid": 170936,
-      "reason": "",
+      "reason": "waiting for the other streams",
       "array_id": "15630235",
       "external_merge": false,
       "auto_merge": false
@@ -307,9 +307,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_dcfid_loose_el_baseline_Bank_cut_Complete_SIDIS_dcfid_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "stream_ready",
       "pid": 170956,
-      "reason": "",
+      "reason": "waiting for the other streams",
       "array_id": "15630243",
       "external_merge": false,
       "auto_merge": false
@@ -539,9 +539,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_dcfid_tight_el_baseline_Bank_cut_Complete_SIDIS_dcfid_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "stream_ready",
       "pid": 170991,
-      "reason": "",
+      "reason": "waiting for the other streams",
       "array_id": "15630241",
       "external_merge": false,
       "auto_merge": false
@@ -771,9 +771,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_dcfid_loose_pip_baseline_Bank_cut_Complete_SIDIS_dcfid_loose_pip_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "stream_ready",
       "pid": 171027,
-      "reason": "",
+      "reason": "waiting for the other streams",
       "array_id": "15630252",
       "external_merge": false,
       "auto_merge": false
@@ -1003,9 +1003,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_dcfid_tight_pip_baseline_Bank_cut_Complete_SIDIS_dcfid_tight_pip_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "stream_ready",
       "pid": 171063,
-      "reason": "",
+      "reason": "waiting for the other streams",
       "array_id": "15630247",
       "external_merge": false,
       "auto_merge": false
@@ -1235,9 +1235,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_pip_testdc_loose_baseline_Bank_cut_Complete_SIDIS_pip_testdc_loose_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "stream_ready",
       "pid": 171101,
-      "reason": "",
+      "reason": "waiting for the other streams",
       "array_id": "15630268",
       "external_merge": false,
       "auto_merge": false
@@ -1467,9 +1467,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_pip_testdc_tight_baseline_Bank_cut_Complete_SIDIS_pip_testdc_tight_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "stream_ready",
       "pid": 171140,
-      "reason": "",
+      "reason": "waiting for the other streams",
       "array_id": "15630264",
       "external_merge": false,
       "auto_merge": false
@@ -1699,9 +1699,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_dcv_loose_el_baseline_Bank_cut_Complete_SIDIS_dcv_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "stream_ready",
       "pid": 171180,
-      "reason": "",
+      "reason": "waiting for the other streams",
       "array_id": "15630255",
       "external_merge": false,
       "auto_merge": false
@@ -1931,9 +1931,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_dcv_tight_el_baseline_Bank_cut_Complete_SIDIS_dcv_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "stream_ready",
       "pid": 171224,
-      "reason": "",
+      "reason": "waiting for the other streams",
       "array_id": "15630257",
       "external_merge": false,
       "auto_merge": false
@@ -2163,9 +2163,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_dvz_loose_pip_baseline_Bank_cut_Complete_SIDIS_dvz_loose_pip_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "stream_ready",
       "pid": 171269,
-      "reason": "",
+      "reason": "waiting for the other streams",
       "array_id": "15630271",
       "external_merge": false,
       "auto_merge": false
@@ -2395,9 +2395,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_dvz_tight_pip_baseline_Bank_cut_Complete_SIDIS_dvz_tight_pip_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "blocked",
       "pid": 171313,
-      "reason": "",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630275",
       "external_merge": false,
       "auto_merge": false
@@ -2859,9 +2859,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_pcalvol_tight_baseline_Bank_cut_Complete_SIDIS_pcalvol_tight_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "stream_ready",
       "pid": 171404,
-      "reason": "",
+      "reason": "waiting for the other streams",
       "array_id": "15630277",
       "external_merge": false,
       "auto_merge": false
@@ -3323,9 +3323,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_ecband_tight_el_baseline_Bank_cut_Complete_SIDIS_ecband_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "blocked",
       "pid": 171487,
-      "reason": "",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630288",
       "external_merge": false,
       "auto_merge": false
@@ -4483,9 +4483,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_eS1o_baseline_Bank_cut_Complete_SIDIS_eS1o_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "blocked",
       "pid": 171748,
-      "reason": "",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630295",
       "external_merge": false,
       "auto_merge": false

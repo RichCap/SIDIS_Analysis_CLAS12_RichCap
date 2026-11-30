@@ -162,3 +162,568 @@ The total time the code took to run is:
 Captured SLURM array job id 15630307 for Only_3D-slurm
 Waiting 1s for SLURM to register array job before local squeue checks.
 CMD [Only_3D-parallel]: ./run_sidis_DataFrame_pipeline.py --data_root work_b -m parallel -cn cut_Complete_SIDIS_ecband_loose_el -n Only_3D_Sys3D_sys3d_recs3_ecband_loose_el_baseline_Bank_cut_Complete_SIDIS_ecband_loose_el_Response_Matrices --name_in *Final_Thesis_Files*.root *lundvpk*.root *lundrho*.root --matching_criteria Bank --run_rho_weight --no_make_2D_rho --no_make_2D --no_unfold_5D --slurm_array_jobid 15630307 --jobs 1 --batch_output_dir /lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_ecband_loose_el_baseline_Bank_cut_Complete_SIDIS_ecband_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026 --run_subdir_name Only_3D_Sys3D_sys3d_recs3_ecband_loose_el_baseline_Bank_cut_Complete_SIDIS_ecband_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026 --slurm_mem 4GB --slurm_cpus 1 -crm Only_3D --campaign_worker_cap 56 --campaign_worker_name sys3d_recs3 --batch_ids 1-171 --listed_batches_complete -scf sys3d_recs3_ecband_loose_el_baseline --extra --run_rho_weight --recw_header /w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/RecW_Output/RecW_Tables.hpp --campaign_stream baseline
+[Only_3D-parallel] 
+[Only_3D-parallel] Started running on 11-28-2026 at 04:27 p.m.
+[Only_3D-parallel] 
+[Only_3D-parallel] Execution repository: work_b (/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap)
+[Only_3D-parallel] Data root: work_b (/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap)
+[Only_3D-parallel] Loaded File_Batches from /w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/File_Batches.py
+[Only_3D-parallel] Starting parallel run with 171 batches → output dir: /lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_ecband_loose_el_baseline_Bank_cut_Complete_SIDIS_ecband_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026
+[Only_3D-parallel] 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_1
+[Only_3D-parallel] START: Batch   1 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 0 Hour(s), 0 Minute(s), and 14 Second(s). 
+[Only_3D-parallel] DONE : Batch   1 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 0 Hour(s), 37 Minute(s), and 6 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_2
+[Only_3D-parallel] START: Batch   2 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 0 Hour(s), 37 Minute(s), and 8 Second(s). 
+[Only_3D-parallel] DONE : Batch   2 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 1 Hour(s), 1 Minute(s), and 19 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_3
+[Only_3D-parallel] START: Batch   3 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 1 Hour(s), 1 Minute(s), and 45 Second(s). 
+[Only_3D-parallel] DONE : Batch   3 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 1 Hour(s), 25 Minute(s), and 16 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_4
+[Only_3D-parallel] START: Batch   4 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 1 Hour(s), 25 Minute(s), and 36 Second(s). 
+[Only_3D-parallel] DONE : Batch   4 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 1 Hour(s), 41 Minute(s), and 36 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_5
+[Only_3D-parallel] START: Batch   5 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 1 Hour(s), 41 Minute(s), and 38 Second(s). 
+[Only_3D-parallel] DONE : Batch   5 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 1 Hour(s), 57 Minute(s), and 54 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_6
+[Only_3D-parallel] START: Batch   6 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 1 Hour(s), 57 Minute(s), and 55 Second(s). 
+[Only_3D-parallel] DONE : Batch   6 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 2 Hour(s), 10 Minute(s), and 39 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_7
+[Only_3D-parallel] START: Batch   7 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 2 Hour(s), 11 Minute(s), and 11 Second(s). 
+[Only_3D-parallel] DONE : Batch   7 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 2 Hour(s), 22 Minute(s), and 14 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_8
+[Only_3D-parallel] START: Batch   8 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 2 Hour(s), 22 Minute(s), and 36 Second(s). 
+[Only_3D-parallel] DONE : Batch   8 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 2 Hour(s), 34 Minute(s), and 17 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_9
+[Only_3D-parallel] START: Batch   9 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 2 Hour(s), 34 Minute(s), and 42 Second(s). 
+[Only_3D-parallel] DONE : Batch   9 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 2 Hour(s), 51 Minute(s), and 45 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_10
+[Only_3D-parallel] START: Batch  10 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 2 Hour(s), 52 Minute(s), and 7 Second(s). 
+[Only_3D-parallel] DONE : Batch  10 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 3 Hour(s), 7 Minute(s), and 43 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_11
+[Only_3D-parallel] START: Batch  11 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 3 Hour(s), 8 Minute(s), and 10 Second(s). 
+[Only_3D-parallel] DONE : Batch  11 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 3 Hour(s), 23 Minute(s), and 33 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_12
+[Only_3D-parallel] START: Batch  12 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 3 Hour(s), 23 Minute(s), and 34 Second(s). 
+[Only_3D-parallel] DONE : Batch  12 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 3 Hour(s), 39 Minute(s), and 58 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_13
+[Only_3D-parallel] START: Batch  13 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 3 Hour(s), 40 Minute(s), and 24 Second(s). 
+[Only_3D-parallel] DONE : Batch  13 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 3 Hour(s), 56 Minute(s), and 13 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_14
+[Only_3D-parallel] START: Batch  14 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 3 Hour(s), 56 Minute(s), and 33 Second(s). 
+[Only_3D-parallel] DONE : Batch  14 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 4 Hour(s), 8 Minute(s), and 12 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_15
+[Only_3D-parallel] START: Batch  15 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 4 Hour(s), 8 Minute(s), and 30 Second(s). 
+[Only_3D-parallel] DONE : Batch  15 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 4 Hour(s), 16 Minute(s), and 34 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_16
+[Only_3D-parallel] START: Batch  16 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 4 Hour(s), 16 Minute(s), and 58 Second(s). 
+[Only_3D-parallel] DONE : Batch  16 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 4 Hour(s), 24 Minute(s), and 57 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_17
+[Only_3D-parallel] START: Batch  17 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 4 Hour(s), 25 Minute(s), and 26 Second(s). 
+[Only_3D-parallel] DONE : Batch  17 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 4 Hour(s), 33 Minute(s), and 23 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_18
+[Only_3D-parallel] START: Batch  18 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 4 Hour(s), 33 Minute(s), and 46 Second(s). 
+[Only_3D-parallel] DONE : Batch  18 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 4 Hour(s), 42 Minute(s), and 2 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_19
+[Only_3D-parallel] START: Batch  19 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 4 Hour(s), 42 Minute(s), and 3 Second(s). 
+[Only_3D-parallel] DONE : Batch  19 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 4 Hour(s), 50 Minute(s), and 35 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_20
+[Only_3D-parallel] START: Batch  20 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 6 Hour(s), 34 Minute(s), and 33 Second(s). 
+[Only_3D-parallel] DONE : Batch  20 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 6 Hour(s), 43 Minute(s), and 51 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_21
+[Only_3D-parallel] START: Batch  21 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 6 Hour(s), 43 Minute(s), and 53 Second(s). 
+[Only_3D-parallel] DONE : Batch  21 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 6 Hour(s), 52 Minute(s), and 46 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_22
+[Only_3D-parallel] START: Batch  22 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 6 Hour(s), 52 Minute(s), and 49 Second(s). 
+[Only_3D-parallel] DONE : Batch  22 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 7 Hour(s), 1 Minute(s), and 53 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_23
+[Only_3D-parallel] START: Batch  23 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 7 Hour(s), 1 Minute(s), and 56 Second(s). 
+[Only_3D-parallel] DONE : Batch  23 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 7 Hour(s), 10 Minute(s), and 48 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_24
+[Only_3D-parallel] START: Batch  24 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 7 Hour(s), 10 Minute(s), and 52 Second(s). 
+[Only_3D-parallel] DONE : Batch  24 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 7 Hour(s), 19 Minute(s), and 46 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_25
+[Only_3D-parallel] START: Batch  25 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 7 Hour(s), 19 Minute(s), and 49 Second(s). 
+[Only_3D-parallel] DONE : Batch  25 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 7 Hour(s), 29 Minute(s), and 12 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_26
+[Only_3D-parallel] START: Batch  26 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 7 Hour(s), 29 Minute(s), and 15 Second(s). 
+[Only_3D-parallel] DONE : Batch  26 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 7 Hour(s), 39 Minute(s), and 2 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_27
+[Only_3D-parallel] START: Batch  27 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 7 Hour(s), 39 Minute(s), and 6 Second(s). 
+[Only_3D-parallel] DONE : Batch  27 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 7 Hour(s), 49 Minute(s), and 52 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_28
+[Only_3D-parallel] START: Batch  28 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 7 Hour(s), 49 Minute(s), and 56 Second(s). 
+[Only_3D-parallel] DONE : Batch  28 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 8 Hour(s), 0 Minute(s), and 36 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_29
+[Only_3D-parallel] START: Batch  29 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 8 Hour(s), 0 Minute(s), and 39 Second(s). 
+[Only_3D-parallel] DONE : Batch  29 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 8 Hour(s), 10 Minute(s), and 57 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_30
+[Only_3D-parallel] START: Batch  30 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 8 Hour(s), 11 Minute(s), and 1 Second(s). 
+[Only_3D-parallel] DONE : Batch  30 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 8 Hour(s), 21 Minute(s), and 27 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_31
+[Only_3D-parallel] START: Batch  31 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 8 Hour(s), 21 Minute(s), and 31 Second(s). 
+[Only_3D-parallel] DONE : Batch  31 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 8 Hour(s), 32 Minute(s), and 16 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_32
+[Only_3D-parallel] START: Batch  32 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 8 Hour(s), 32 Minute(s), and 20 Second(s). 
+[Only_3D-parallel] DONE : Batch  32 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 8 Hour(s), 42 Minute(s), and 17 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_33
+[Only_3D-parallel] START: Batch  33 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 8 Hour(s), 42 Minute(s), and 21 Second(s). 
+[Only_3D-parallel] DONE : Batch  33 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 8 Hour(s), 52 Minute(s), and 41 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_34
+[Only_3D-parallel] START: Batch  34 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 8 Hour(s), 52 Minute(s), and 46 Second(s). 
+[Only_3D-parallel] DONE : Batch  34 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 9 Hour(s), 3 Minute(s), and 3 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_35
+[Only_3D-parallel] START: Batch  35 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 9 Hour(s), 3 Minute(s), and 9 Second(s). 
+[Only_3D-parallel] DONE : Batch  35 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 9 Hour(s), 49 Minute(s), and 2 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_36
+[Only_3D-parallel] START: Batch  36 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 9 Hour(s), 49 Minute(s), and 8 Second(s). 
+[Only_3D-parallel] DONE : Batch  36 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 10 Hour(s), 36 Minute(s), and 19 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_37
+[Only_3D-parallel] START: Batch  37 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 10 Hour(s), 36 Minute(s), and 27 Second(s). 
+[Only_3D-parallel] DONE : Batch  37 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 10 Hour(s), 45 Minute(s), and 48 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_38
+[Only_3D-parallel] START: Batch  38 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 10 Hour(s), 45 Minute(s), and 51 Second(s). 
+[Only_3D-parallel] DONE : Batch  38 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 10 Hour(s), 53 Minute(s), and 56 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_39
+[Only_3D-parallel] START: Batch  39 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 10 Hour(s), 54 Minute(s), and 0 Second(s). 
+[Only_3D-parallel] DONE : Batch  39 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 11 Hour(s), 2 Minute(s), and 19 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_40
+[Only_3D-parallel] START: Batch  40 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 11 Hour(s), 2 Minute(s), and 23 Second(s). 
+[Only_3D-parallel] DONE : Batch  40 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 11 Hour(s), 10 Minute(s), and 41 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_41
+[Only_3D-parallel] START: Batch  41 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 11 Hour(s), 10 Minute(s), and 45 Second(s). 
+[Only_3D-parallel] DONE : Batch  41 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 11 Hour(s), 18 Minute(s), and 48 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_42
+[Only_3D-parallel] START: Batch  42 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 11 Hour(s), 18 Minute(s), and 52 Second(s). 
+[Only_3D-parallel] DONE : Batch  42 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 11 Hour(s), 26 Minute(s), and 54 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_43
+[Only_3D-parallel] START: Batch  43 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 11 Hour(s), 26 Minute(s), and 58 Second(s). 
+[Only_3D-parallel] DONE : Batch  43 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 11 Hour(s), 35 Minute(s), and 3 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_44
+[Only_3D-parallel] START: Batch  44 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 11 Hour(s), 35 Minute(s), and 7 Second(s). 
+[Only_3D-parallel] DONE : Batch  44 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 11 Hour(s), 43 Minute(s), and 16 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_45
+[Only_3D-parallel] START: Batch  45 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 11 Hour(s), 43 Minute(s), and 21 Second(s). 
+[Only_3D-parallel] DONE : Batch  45 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 11 Hour(s), 51 Minute(s), and 36 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_46
+[Only_3D-parallel] START: Batch  46 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 11 Hour(s), 51 Minute(s), and 40 Second(s). 
+[Only_3D-parallel] DONE : Batch  46 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 11 Hour(s), 59 Minute(s), and 43 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_47
+[Only_3D-parallel] START: Batch  47 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 11 Hour(s), 59 Minute(s), and 47 Second(s). 
+[Only_3D-parallel] DONE : Batch  47 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 12 Hour(s), 7 Minute(s), and 21 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_48
+[Only_3D-parallel] START: Batch  48 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 12 Hour(s), 7 Minute(s), and 26 Second(s). 
+[Only_3D-parallel] DONE : Batch  48 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 12 Hour(s), 14 Minute(s), and 45 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_49
+[Only_3D-parallel] START: Batch  49 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 12 Hour(s), 14 Minute(s), and 49 Second(s). 
+[Only_3D-parallel] DONE : Batch  49 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 12 Hour(s), 22 Minute(s), and 6 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_50
+[Only_3D-parallel] START: Batch  50 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 12 Hour(s), 22 Minute(s), and 10 Second(s). 
+[Only_3D-parallel] DONE : Batch  50 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 12 Hour(s), 30 Minute(s), and 8 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_51
+[Only_3D-parallel] START: Batch  51 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 12 Hour(s), 30 Minute(s), and 12 Second(s). 
+[Only_3D-parallel] DONE : Batch  51 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 12 Hour(s), 37 Minute(s), and 34 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_52
+[Only_3D-parallel] START: Batch  52 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 12 Hour(s), 37 Minute(s), and 38 Second(s). 
+[Only_3D-parallel] DONE : Batch  52 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 12 Hour(s), 45 Minute(s), and 26 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_53
+[Only_3D-parallel] START: Batch  53 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 12 Hour(s), 45 Minute(s), and 32 Second(s). 
+[Only_3D-parallel] DONE : Batch  53 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 12 Hour(s), 53 Minute(s), and 14 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_54
+[Only_3D-parallel] START: Batch  54 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 12 Hour(s), 53 Minute(s), and 18 Second(s). 
+[Only_3D-parallel] DONE : Batch  54 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 13 Hour(s), 0 Minute(s), and 49 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_55
+[Only_3D-parallel] START: Batch  55 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 13 Hour(s), 0 Minute(s), and 54 Second(s). 
+[Only_3D-parallel] DONE : Batch  55 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 13 Hour(s), 8 Minute(s), and 56 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_56
+[Only_3D-parallel] START: Batch  56 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 13 Hour(s), 9 Minute(s), and 3 Second(s). 
+[Only_3D-parallel] DONE : Batch  56 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 13 Hour(s), 17 Minute(s), and 7 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_57
+[Only_3D-parallel] START: Batch  57 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 13 Hour(s), 17 Minute(s), and 12 Second(s). 
+[Only_3D-parallel] DONE : Batch  57 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 13 Hour(s), 25 Minute(s), and 8 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_58
+[Only_3D-parallel] START: Batch  58 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 13 Hour(s), 25 Minute(s), and 13 Second(s). 
+[Only_3D-parallel] DONE : Batch  58 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 13 Hour(s), 33 Minute(s), and 6 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_59
+[Only_3D-parallel] START: Batch  59 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 13 Hour(s), 33 Minute(s), and 12 Second(s). 
+[Only_3D-parallel] DONE : Batch  59 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 13 Hour(s), 41 Minute(s), and 14 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_60
+[Only_3D-parallel] START: Batch  60 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 13 Hour(s), 41 Minute(s), and 19 Second(s). 
+[Only_3D-parallel] DONE : Batch  60 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 13 Hour(s), 49 Minute(s), and 17 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_61
+[Only_3D-parallel] START: Batch  61 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 13 Hour(s), 49 Minute(s), and 22 Second(s). 
+[Only_3D-parallel] DONE : Batch  61 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 13 Hour(s), 57 Minute(s), and 16 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_62
+[Only_3D-parallel] START: Batch  62 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 13 Hour(s), 57 Minute(s), and 21 Second(s). 
+[Only_3D-parallel] DONE : Batch  62 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 14 Hour(s), 5 Minute(s), and 20 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_63
+[Only_3D-parallel] START: Batch  63 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 14 Hour(s), 5 Minute(s), and 26 Second(s). 
+[Only_3D-parallel] DONE : Batch  63 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 14 Hour(s), 13 Minute(s), and 15 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_64
+[Only_3D-parallel] START: Batch  64 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 14 Hour(s), 13 Minute(s), and 20 Second(s). 
+[Only_3D-parallel] DONE : Batch  64 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 14 Hour(s), 21 Minute(s), and 18 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_65
+[Only_3D-parallel] START: Batch  65 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 14 Hour(s), 21 Minute(s), and 23 Second(s). 
+[Only_3D-parallel] DONE : Batch  65 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 14 Hour(s), 29 Minute(s), and 33 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_66
+[Only_3D-parallel] START: Batch  66 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 14 Hour(s), 29 Minute(s), and 39 Second(s). 
+[Only_3D-parallel] DONE : Batch  66 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 14 Hour(s), 38 Minute(s), and 3 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_67
+[Only_3D-parallel] START: Batch  67 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 14 Hour(s), 38 Minute(s), and 10 Second(s). 
+[Only_3D-parallel] DONE : Batch  67 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 14 Hour(s), 46 Minute(s), and 17 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_68
+[Only_3D-parallel] START: Batch  68 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 14 Hour(s), 46 Minute(s), and 24 Second(s). 
+[Only_3D-parallel] DONE : Batch  68 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 14 Hour(s), 54 Minute(s), and 38 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_69
+[Only_3D-parallel] START: Batch  69 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 14 Hour(s), 54 Minute(s), and 45 Second(s). 
+[Only_3D-parallel] DONE : Batch  69 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 15 Hour(s), 2 Minute(s), and 48 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_70
+[Only_3D-parallel] START: Batch  70 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 15 Hour(s), 2 Minute(s), and 55 Second(s). 
+[Only_3D-parallel] DONE : Batch  70 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 15 Hour(s), 11 Minute(s), and 1 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_71
+[Only_3D-parallel] START: Batch  71 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 15 Hour(s), 11 Minute(s), and 9 Second(s). 
+[Only_3D-parallel] DONE : Batch  71 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 15 Hour(s), 19 Minute(s), and 10 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_72
+[Only_3D-parallel] START: Batch  72 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 15 Hour(s), 19 Minute(s), and 16 Second(s). 
+[Only_3D-parallel] DONE : Batch  72 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 15 Hour(s), 27 Minute(s), and 30 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_73
+[Only_3D-parallel] START: Batch  73 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 15 Hour(s), 27 Minute(s), and 36 Second(s). 
+[Only_3D-parallel] DONE : Batch  73 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 15 Hour(s), 35 Minute(s), and 47 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_74
+[Only_3D-parallel] START: Batch  74 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 15 Hour(s), 35 Minute(s), and 54 Second(s). 
+[Only_3D-parallel] DONE : Batch  74 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 15 Hour(s), 43 Minute(s), and 59 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_75
+[Only_3D-parallel] START: Batch  75 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 15 Hour(s), 44 Minute(s), and 8 Second(s). 
+[Only_3D-parallel] DONE : Batch  75 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 15 Hour(s), 52 Minute(s), and 22 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_76
+[Only_3D-parallel] START: Batch  76 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 15 Hour(s), 52 Minute(s), and 29 Second(s). 
+[Only_3D-parallel] DONE : Batch  76 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 16 Hour(s), 0 Minute(s), and 47 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_77
+[Only_3D-parallel] START: Batch  77 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 16 Hour(s), 0 Minute(s), and 55 Second(s). 
+[Only_3D-parallel] DONE : Batch  77 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 16 Hour(s), 8 Minute(s), and 57 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_78
+[Only_3D-parallel] START: Batch  78 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 16 Hour(s), 9 Minute(s), and 4 Second(s). 
+[Only_3D-parallel] DONE : Batch  78 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 16 Hour(s), 17 Minute(s), and 4 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_79
+[Only_3D-parallel] START: Batch  79 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 16 Hour(s), 17 Minute(s), and 12 Second(s). 
+[Only_3D-parallel] DONE : Batch  79 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 16 Hour(s), 25 Minute(s), and 9 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_80
+[Only_3D-parallel] START: Batch  80 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 16 Hour(s), 25 Minute(s), and 16 Second(s). 
+[Only_3D-parallel] DONE : Batch  80 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 16 Hour(s), 33 Minute(s), and 20 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_81
+[Only_3D-parallel] START: Batch  81 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 16 Hour(s), 33 Minute(s), and 29 Second(s). 
+[Only_3D-parallel] DONE : Batch  81 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 16 Hour(s), 40 Minute(s), and 40 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_82
+[Only_3D-parallel] START: Batch  82 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 16 Hour(s), 40 Minute(s), and 48 Second(s). 
+[Only_3D-parallel] DONE : Batch  82 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 16 Hour(s), 48 Minute(s), and 8 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_83
+[Only_3D-parallel] START: Batch  83 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 16 Hour(s), 48 Minute(s), and 16 Second(s). 
+[Only_3D-parallel] DONE : Batch  83 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 16 Hour(s), 55 Minute(s), and 40 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_84
+[Only_3D-parallel] START: Batch  84 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 16 Hour(s), 55 Minute(s), and 47 Second(s). 
+[Only_3D-parallel] DONE : Batch  84 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 17 Hour(s), 3 Minute(s), and 47 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_85
+[Only_3D-parallel] START: Batch  85 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 17 Hour(s), 3 Minute(s), and 58 Second(s). 
+[Only_3D-parallel] DONE : Batch  85 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 19 Hour(s), 55 Minute(s), and 3 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_86
+[Only_3D-parallel] START: Batch  86 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 20 Hour(s), 0 Minute(s), and 57 Second(s). 
+[Only_3D-parallel] DONE : Batch  86 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 20 Hour(s), 24 Minute(s), and 9 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_87
+[Only_3D-parallel] START: Batch  87 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 20 Hour(s), 24 Minute(s), and 20 Second(s). 
+[Only_3D-parallel] DONE : Batch  87 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 20 Hour(s), 31 Minute(s), and 14 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_88
+[Only_3D-parallel] START: Batch  88 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 20 Hour(s), 31 Minute(s), and 22 Second(s). 
+[Only_3D-parallel] DONE : Batch  88 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 20 Hour(s), 38 Minute(s), and 21 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_89
+[Only_3D-parallel] START: Batch  89 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 20 Hour(s), 38 Minute(s), and 28 Second(s). 
+[Only_3D-parallel] DONE : Batch  89 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 20 Hour(s), 45 Minute(s), and 9 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_90
+[Only_3D-parallel] START: Batch  90 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 20 Hour(s), 45 Minute(s), and 17 Second(s). 
+[Only_3D-parallel] DONE : Batch  90 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 20 Hour(s), 51 Minute(s), and 48 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_91
+[Only_3D-parallel] START: Batch  91 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 20 Hour(s), 51 Minute(s), and 56 Second(s). 
+[Only_3D-parallel] DONE : Batch  91 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 20 Hour(s), 58 Minute(s), and 21 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_92
+[Only_3D-parallel] START: Batch  92 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 20 Hour(s), 58 Minute(s), and 30 Second(s). 
+[Only_3D-parallel] DONE : Batch  92 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 21 Hour(s), 4 Minute(s), and 41 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_93
+[Only_3D-parallel] START: Batch  93 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 21 Hour(s), 4 Minute(s), and 45 Second(s). 
+[Only_3D-parallel] DONE : Batch  93 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 21 Hour(s), 15 Minute(s), and 39 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_94
+[Only_3D-parallel] START: Batch  94 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 21 Hour(s), 15 Minute(s), and 47 Second(s). 
+[Only_3D-parallel] DONE : Batch  94 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 21 Hour(s), 26 Minute(s), and 32 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_95
+[Only_3D-parallel] START: Batch  95 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 21 Hour(s), 26 Minute(s), and 38 Second(s). 
+[Only_3D-parallel] DONE : Batch  95 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 21 Hour(s), 37 Minute(s), and 45 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_96
+[Only_3D-parallel] START: Batch  96 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 21 Hour(s), 37 Minute(s), and 52 Second(s). 
+[Only_3D-parallel] DONE : Batch  96 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 21 Hour(s), 48 Minute(s), and 58 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_97
+[Only_3D-parallel] START: Batch  97 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 21 Hour(s), 49 Minute(s), and 5 Second(s). 
+[Only_3D-parallel] DONE : Batch  97 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 22 Hour(s), 0 Minute(s), and 7 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_98
+[Only_3D-parallel] START: Batch  98 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 22 Hour(s), 0 Minute(s), and 14 Second(s). 
+[Only_3D-parallel] DONE : Batch  98 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 22 Hour(s), 11 Minute(s), and 11 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_99
+[Only_3D-parallel] START: Batch  99 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 22 Hour(s), 11 Minute(s), and 19 Second(s). 
+[Only_3D-parallel] DONE : Batch  99 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 22 Hour(s), 22 Minute(s), and 9 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_100
+[Only_3D-parallel] START: Batch 100 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 22 Hour(s), 22 Minute(s), and 13 Second(s). 
+[Only_3D-parallel] DONE : Batch 100 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 22 Hour(s), 33 Minute(s), and 7 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_101
+[Only_3D-parallel] START: Batch 101 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 22 Hour(s), 33 Minute(s), and 12 Second(s). 
+[Only_3D-parallel] DONE : Batch 101 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 22 Hour(s), 44 Minute(s), and 59 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_102
+[Only_3D-parallel] START: Batch 102 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 22 Hour(s), 45 Minute(s), and 2 Second(s). 
+[Only_3D-parallel] DONE : Batch 102 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 22 Hour(s), 55 Minute(s), and 55 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_103
+[Only_3D-parallel] START: Batch 103 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 22 Hour(s), 56 Minute(s), and 0 Second(s). 
+[Only_3D-parallel] DONE : Batch 103 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 23 Hour(s), 6 Minute(s), and 57 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_104
+[Only_3D-parallel] START: Batch 104 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 23 Hour(s), 7 Minute(s), and 2 Second(s). 
+[Only_3D-parallel] DONE : Batch 104 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 23 Hour(s), 17 Minute(s), and 52 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_105
+[Only_3D-parallel] START: Batch 105 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 23 Hour(s), 17 Minute(s), and 56 Second(s). 
+[Only_3D-parallel] DONE : Batch 105 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 23 Hour(s), 30 Minute(s), and 22 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_106
+[Only_3D-parallel] START: Batch 106 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 23 Hour(s), 30 Minute(s), and 27 Second(s). 
+[Only_3D-parallel] DONE : Batch 106 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 23 Hour(s), 41 Minute(s), and 20 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_107
+[Only_3D-parallel] START: Batch 107 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 23 Hour(s), 41 Minute(s), and 25 Second(s). 
+[Only_3D-parallel] DONE : Batch 107 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 23 Hour(s), 51 Minute(s), and 56 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_108
+[Only_3D-parallel] START: Batch 108 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 0 Day(s), 23 Hour(s), 52 Minute(s), and 1 Second(s). 
+[Only_3D-parallel] DONE : Batch 108 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 1 Day(s), 0 Hour(s), 5 Minute(s), and 28 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_109
+[Only_3D-parallel] START: Batch 109 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 1 Day(s), 0 Hour(s), 5 Minute(s), and 44 Second(s). 
+[Only_3D-parallel] DONE : Batch 109 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 1 Day(s), 0 Hour(s), 26 Minute(s), and 1 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_110
+[Only_3D-parallel] START: Batch 110 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 1 Day(s), 0 Hour(s), 26 Minute(s), and 17 Second(s). 
+[Only_3D-parallel] DONE : Batch 110 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 1 Day(s), 0 Hour(s), 36 Minute(s), and 55 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_111
+[Only_3D-parallel] START: Batch 111 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 1 Day(s), 0 Hour(s), 37 Minute(s), and 5 Second(s). 
+[Only_3D-parallel] DONE : Batch 111 of 171
+[Only_3D-parallel] Time Elapsed Up To Now: 1 Day(s), 1 Hour(s), 4 Minute(s), and 52 Second(s). 
+[Only_3D-parallel] [INFO] Cancelled SLURM array task 15630307_112
+[Only_3D-parallel] START: Batch 112 of 171
