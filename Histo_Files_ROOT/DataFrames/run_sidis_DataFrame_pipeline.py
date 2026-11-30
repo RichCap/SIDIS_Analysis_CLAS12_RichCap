@@ -1308,11 +1308,13 @@ def slurm_array_script_text(args, batch_output_dir, num_batches, selected):
     lines.append('BATCH_ROOT="%s"' % batch_root)
     if(getattr(args, "replace_timeout_batches", False)):
         lines.append("export BATCH_ID")
-        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         config_key = getattr(args, "submission_config", None) or ""
         campaign = getattr(args, "campaign_worker_name", None) or ""
-        lines.append('if "%s" -c \'import os,sys; sys.path.insert(0, "%s"); from Campaign.systematics_campaign import completed_retry_ids, campaign_directory; raise SystemExit(0 if int(os.environ["BATCH_ID"]) in completed_retry_ids(campaign_directory("%s", "%s"), "%s") else 1)\' ; then' % (sys.executable, repo_root, args.data_root, campaign, config_key))
+        lines.append('if "%s" -c \'import os,sys; sys.path.insert(0, "%s"); from Campaign.systematics_campaign import completed_retry_ids, campaign_directory; raise SystemExit(0 if int(os.environ["BATCH_ID"]) in completed_retry_ids(campaign_directory("%s", "%s"), "%s") else 3)\' ; then' % (sys.executable, _BOOT, args.data_root, campaign, config_key))
         lines.append("  exit 0")
+        lines.append("else")
+        lines.append("  status=$?")
+        lines.append('  [ "$status" -eq 3 ] || exit "$status"')
         lines.append("fi")
         lines.append('rm -f "$BATCH_ROOT"')
     elif(getattr(args, "listed_batches_complete", False)):
@@ -1323,14 +1325,11 @@ def slurm_array_script_text(args, batch_output_dir, num_batches, selected):
     cmd_parts = build_main_command(args, 1, batch_output_dir, slurm_placeholders=True)
     lines.append(" ".join(cmd_parts))
     if(getattr(args, "replace_timeout_batches", False)):
-        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         config_key = getattr(args, "submission_config", None) or ""
         campaign = getattr(args, "campaign_worker_name", None) or ""
         lines.append("status=$?")
-        lines.append('if [ "$status" -eq 0 ]; then')
-        lines.append('"%s" -c \'import os,sys; sys.path.insert(0, "%s"); from Campaign.systematics_campaign import append_log, campaign_directory; append_log(campaign_directory("%s", "%s"), "phase1", "%s", "", "", os.environ["BATCH_ID"], "slurm", "", "batch_done", "", "")\'' % (sys.executable, repo_root, args.data_root, campaign, config_key))
-        lines.append("fi")
-        lines.append('exit "$status"')
+        lines.append('[ "$status" -eq 0 ] || exit "$status"')
+        lines.append('"%s" -c \'import os,sys; sys.path.insert(0, "%s"); from Campaign.systematics_campaign import append_log, campaign_directory; append_log(campaign_directory("%s", "%s"), "phase1", "%s", "", "", os.environ["BATCH_ID"], "slurm", "", "batch_done", "", "")\'' % (sys.executable, _BOOT, args.data_root, campaign, config_key))
     return "\n".join(lines) + "\n"
 
 
