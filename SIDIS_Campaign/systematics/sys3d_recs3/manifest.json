@@ -75,9 +75,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_nominal_baseline_Bank_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 170936,
-      "reason": "waiting for the other streams",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630235",
       "external_merge": false,
       "auto_merge": false
@@ -154,9 +154,9 @@
         "-ci",
         "2"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 170941,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630242",
       "external_merge": false,
       "auto_merge": false
@@ -233,9 +233,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 170948,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630244",
       "external_merge": false,
       "auto_merge": false
@@ -307,9 +307,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_dcfid_loose_el_baseline_Bank_cut_Complete_SIDIS_dcfid_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 170956,
-      "reason": "waiting for the other streams",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630243",
       "external_merge": false,
       "auto_merge": false
@@ -386,9 +386,9 @@
         "-ci",
         "2"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 170966,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630233",
       "external_merge": false,
       "auto_merge": false
@@ -465,9 +465,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 170979,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630237",
       "external_merge": false,
       "auto_merge": false
@@ -539,9 +539,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_dcfid_tight_el_baseline_Bank_cut_Complete_SIDIS_dcfid_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 170991,
-      "reason": "waiting for the other streams",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630241",
       "external_merge": false,
       "auto_merge": false
@@ -618,9 +618,9 @@
         "-ci",
         "2"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171003,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630240",
       "external_merge": false,
       "auto_merge": false
@@ -697,9 +697,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171015,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630251",
       "external_merge": false,
       "auto_merge": false
@@ -771,9 +771,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_dcfid_loose_pip_baseline_Bank_cut_Complete_SIDIS_dcfid_loose_pip_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 171027,
-      "reason": "waiting for the other streams",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630252",
       "external_merge": false,
       "auto_merge": false
@@ -850,9 +850,9 @@
         "-ci",
         "2"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171039,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630246",
       "external_merge": false,
       "auto_merge": false
@@ -929,9 +929,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171051,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630260",
       "external_merge": false,
       "auto_merge": false
@@ -1003,9 +1003,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_dcfid_tight_pip_baseline_Bank_cut_Complete_SIDIS_dcfid_tight_pip_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 171063,
-      "reason": "waiting for the other streams",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630247",
       "external_merge": false,
       "auto_merge": false
@@ -1082,9 +1082,9 @@
         "-ci",
         "2"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171075,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630248",
       "external_merge": false,
       "auto_merge": false
@@ -1161,9 +1161,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171086,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630249",
       "external_merge": false,
       "auto_merge": false
@@ -1235,9 +1235,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_pip_testdc_loose_baseline_Bank_cut_Complete_SIDIS_pip_testdc_loose_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 171101,
-      "reason": "waiting for the other streams",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630268",
       "external_merge": false,
       "auto_merge": false
@@ -1314,9 +1314,9 @@
         "-ci",
         "2"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171113,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630265",
       "external_merge": false,
       "auto_merge": false
@@ -1393,9 +1393,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171126,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630258",
       "external_merge": false,
       "auto_merge": false
@@ -1467,9 +1467,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_pip_testdc_tight_baseline_Bank_cut_Complete_SIDIS_pip_testdc_tight_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 171140,
-      "reason": "waiting for the other streams",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630264",
       "external_merge": false,
       "auto_merge": false
@@ -1546,9 +1546,9 @@
         "-ci",
         "2"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171152,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630253",
       "external_merge": false,
       "auto_merge": false
@@ -1625,9 +1625,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171167,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630266",
       "external_merge": false,
       "auto_merge": false
@@ -1699,9 +1699,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_dcv_loose_el_baseline_Bank_cut_Complete_SIDIS_dcv_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 171180,
-      "reason": "waiting for the other streams",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630255",
       "external_merge": false,
       "auto_merge": false
@@ -1778,9 +1778,9 @@
         "-ci",
         "2"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171197,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630259",
       "external_merge": false,
       "auto_merge": false
@@ -1857,9 +1857,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171208,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630267",
       "external_merge": false,
       "auto_merge": false
@@ -1931,9 +1931,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_dcv_tight_el_baseline_Bank_cut_Complete_SIDIS_dcv_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 171224,
-      "reason": "waiting for the other streams",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630257",
       "external_merge": false,
       "auto_merge": false
@@ -2010,9 +2010,9 @@
         "-ci",
         "2"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171237,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630261",
       "external_merge": false,
       "auto_merge": false
@@ -2089,9 +2089,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171253,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630263",
       "external_merge": false,
       "auto_merge": false
@@ -2163,9 +2163,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_dvz_loose_pip_baseline_Bank_cut_Complete_SIDIS_dvz_loose_pip_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 171269,
-      "reason": "waiting for the other streams",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630271",
       "external_merge": false,
       "auto_merge": false
@@ -2242,9 +2242,9 @@
         "-ci",
         "2"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171283,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630262",
       "external_merge": false,
       "auto_merge": false
@@ -2321,9 +2321,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171298,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630276",
       "external_merge": false,
       "auto_merge": false
@@ -2553,9 +2553,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171346,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630272",
       "external_merge": false,
       "auto_merge": false
@@ -2627,9 +2627,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_pcalvol_loose_baseline_Bank_cut_Complete_SIDIS_pcalvol_loose_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 171360,
-      "reason": "waiting for the other streams",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630323",
       "external_merge": false,
       "auto_merge": false
@@ -2706,9 +2706,9 @@
         "-ci",
         "2"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171374,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630290",
       "external_merge": false,
       "auto_merge": false
@@ -2785,9 +2785,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171392,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630287",
       "external_merge": false,
       "auto_merge": false
@@ -2859,9 +2859,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_pcalvol_tight_baseline_Bank_cut_Complete_SIDIS_pcalvol_tight_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 171404,
-      "reason": "waiting for the other streams",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630277",
       "external_merge": false,
       "auto_merge": false
@@ -2938,9 +2938,9 @@
         "-ci",
         "2"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171417,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630279",
       "external_merge": false,
       "auto_merge": false
@@ -3017,9 +3017,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171432,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630278",
       "external_merge": false,
       "auto_merge": false
@@ -3249,9 +3249,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171474,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630289",
       "external_merge": false,
       "auto_merge": false
@@ -3481,9 +3481,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171518,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630293",
       "external_merge": false,
       "auto_merge": false
@@ -3713,9 +3713,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171558,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630294",
       "external_merge": false,
       "auto_merge": false
@@ -3945,9 +3945,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171594,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630291",
       "external_merge": false,
       "auto_merge": false
@@ -4177,9 +4177,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171641,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630317",
       "external_merge": false,
       "auto_merge": false
@@ -4409,9 +4409,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171717,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630305",
       "external_merge": false,
       "auto_merge": false
@@ -4873,9 +4873,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171871,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630314",
       "external_merge": false,
       "auto_merge": false
@@ -5026,9 +5026,9 @@
         "-ci",
         "2"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171934,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630318",
       "external_merge": false,
       "auto_merge": false
@@ -5105,9 +5105,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 171961,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630315",
       "external_merge": false,
       "auto_merge": false
@@ -5258,9 +5258,9 @@
         "-ci",
         "2"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 172002,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630300",
       "external_merge": false,
       "auto_merge": false
@@ -5337,9 +5337,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 172028,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630296",
       "external_merge": false,
       "auto_merge": false
@@ -5569,9 +5569,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 172142,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630308",
       "external_merge": false,
       "auto_merge": false
@@ -5643,9 +5643,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_eS6o_baseline_Bank_cut_Complete_SIDIS_eS6o_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 172223,
-      "reason": "waiting for the other streams",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630299",
       "external_merge": false,
       "auto_merge": false
@@ -5722,9 +5722,9 @@
         "-ci",
         "2"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 172280,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630316",
       "external_merge": false,
       "auto_merge": false
@@ -5801,9 +5801,9 @@
         "-ci",
         "3"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 172332,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630297",
       "external_merge": false,
       "auto_merge": false
@@ -6522,7 +6522,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -6627,7 +6627,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -6643,7 +6643,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -6748,7 +6748,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -6764,7 +6764,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -6869,7 +6869,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -6885,7 +6885,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -6990,7 +6990,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -7006,7 +7006,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -7111,7 +7111,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -7127,7 +7127,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -7232,7 +7232,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -7248,7 +7248,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -7353,7 +7353,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -7369,7 +7369,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -7474,7 +7474,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -7490,7 +7490,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -7595,7 +7595,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -7611,7 +7611,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -7716,7 +7716,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -7732,7 +7732,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -7837,7 +7837,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -7853,7 +7853,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -7958,7 +7958,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -7974,7 +7974,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -8079,7 +8079,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -8095,7 +8095,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -8200,7 +8200,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -8216,7 +8216,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -8321,7 +8321,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -8337,7 +8337,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -8442,7 +8442,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -8458,7 +8458,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -8563,7 +8563,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -8579,7 +8579,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -8684,7 +8684,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -8821,7 +8821,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -8926,7 +8926,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -8942,7 +8942,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -9047,7 +9047,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -10394,7 +10394,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -10499,7 +10499,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
