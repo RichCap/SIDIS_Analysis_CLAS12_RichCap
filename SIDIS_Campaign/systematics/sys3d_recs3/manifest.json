@@ -2627,9 +2627,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_pcalvol_loose_baseline_Bank_cut_Complete_SIDIS_pcalvol_loose_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "stream_ready",
       "pid": 171360,
-      "reason": "",
+      "reason": "waiting for the other streams",
       "array_id": "15630323",
       "external_merge": false,
       "auto_merge": false
@@ -3091,9 +3091,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_ecband_loose_el_baseline_Bank_cut_Complete_SIDIS_ecband_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "blocked",
       "pid": 171446,
-      "reason": "",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630307",
       "external_merge": false,
       "auto_merge": false
@@ -3787,9 +3787,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_ecthr_tight_el_baseline_Bank_cut_Complete_SIDIS_ecthr_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "blocked",
       "pid": 171572,
-      "reason": "",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630298",
       "external_merge": false,
       "auto_merge": false
@@ -4019,9 +4019,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_dcfidref_loose_el_baseline_Bank_cut_Complete_SIDIS_dcfidref_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "blocked",
       "pid": 171611,
-      "reason": "",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630313",
       "external_merge": false,
       "auto_merge": false
@@ -5643,9 +5643,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_eS6o_baseline_Bank_cut_Complete_SIDIS_eS6o_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "stream_ready",
       "pid": 172223,
-      "reason": "",
+      "reason": "waiting for the other streams",
       "array_id": "15630299",
       "external_merge": false,
       "auto_merge": false
@@ -5875,9 +5875,9 @@
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_no_sector_pcal_baseline_Bank_cut_Complete_SIDIS_no_sector_pcal_Response_Matrices_Final_Thesis_Files_11_28_2026"
       ],
-      "status": "running",
+      "status": "blocked",
       "pid": 172355,
-      "reason": "",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630306",
       "external_merge": false,
       "auto_merge": false

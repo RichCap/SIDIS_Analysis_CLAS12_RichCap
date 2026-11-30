@@ -21,3 +21,9 @@ mode=Only_3D reserved_gb=4 max_child_rss=1.21 GB memavailable=yes
 mode=Only_3D reserved_gb=4 max_child_rss=1.21 GB memavailable=yes
 mode=Only_3D reserved_gb=4 max_child_rss=1.21 GB memavailable=yes
 mode=Only_3D reserved_gb=4 max_child_rss=1.21 GB memavailable=yes
+mode=Only_3D reserved_gb=4 max_child_rss=1.21 GB memavailable=yes
+mode=Only_3D reserved_gb=4 max_child_rss=1.22 GB memavailable=yes
+mode=Only_3D reserved_gb=4 max_child_rss=1.21 GB memavailable=yes
+mode=Only_3D reserved_gb=4 max_child_rss=1.21 GB memavailable=yes
+mode=Only_3D reserved_gb=4 max_child_rss=1.21 GB memavailable=yes
+mode=Only_3D reserved_gb=4 max_child_rss=1.20 GB memavailable=yes
