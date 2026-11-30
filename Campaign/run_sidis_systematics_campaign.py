@@ -13,7 +13,7 @@ if(_BOOT not in sys.path):
 
 from Campaign.systematics_campaign import (
     COMPLETE_LINEAGE_COUNT, DEFAULT_CUT, EMAIL_TO, FRESH_LINEAGE_COUNT, FRESH_STREAMS, LOCAL_DELAY_S, NOMINAL_ONLY_ID, Q2Y_BINS, USED_CAMPAIGN_IDS, append_log, append_submission_history,
-    bin_root, branch_settings, build_manifest, campaign_directory, command_text, cut_phase1_status, file_nonempty, fresh_response_matrix_ready, fresh_schedule, fresh_worker_batch_path, job_stem, load_recovery_batches,
+    assign_fresh_retry, bin_root, branch_settings, build_manifest, campaign_directory, command_text, compact_batch_spec, completed_retry_ids, cut_phase1_status, file_nonempty, fresh_merge_only_command, fresh_response_matrix_ready, fresh_schedule, fresh_worker_batch_path, job_stem, load_recovery_batches, retry_config_key, summarize_fresh_retry,
     classify_saved_batches, dedicated_5d_command, manifest_path, nominal_batch_file_valid,
     nominal_complete_command, nominal_only_command, nominal_resume_command, only_5d_spline_command,
     phase1_rows_for_cut, phase1_stream_command, pips6o_batch111_command, remove_named_batch_file,
@@ -104,19 +104,43 @@ def fill_commands(manifest, python):
                     manifest["slurm_time"], manifest["only3d_slurm_mem"], row.get("defer_merge", False),
                 )
         elif(row.get("stream") in FRESH_STREAMS):
-            row["command"] = phase1_stream_command(
-                python, SUBMIT_SCRIPT, manifest["data_root"], manifest["campaign"], manifest["max_local_workers"],
-                {"id": row["config_id"], "cut": row["cut"], "unsmeared": row["unsmeared"]},
-                row["stream"], bool(manifest.get("physics_spline_weights")),
-                manifest.get("physics_spline_file") or "", manifest.get("physics_iteration") or "iter1",
-                row.get("stream_name") or "", row.get("batch_ids") or "",
-                row.get("batch_output_dir") or "", row.get("run_subdir_name") or "",
-            )
+            if(row.get("merge_only")):
+                row["command"] = fresh_merge_only_command(
+                    python, os.path.join(DATAFRAMES_DIR, "run_sidis_DataFrame_pipeline.py"), manifest["data_root"],
+                    row.get("stream_name") or "", row["cut"], row.get("batch_output_dir") or "",
+                    row.get("run_subdir_name") or "", row.get("merge_batch_ids") or row.get("batch_ids") or "",
+                )
+            else:
+                execute_ids = row.get("retry_batch_ids")
+                if(execute_ids in [None, ""]):
+                    execute_ids = row.get("batch_ids") or ""
+                row["command"] = phase1_stream_command(
+                    python, SUBMIT_SCRIPT, manifest["data_root"], manifest["campaign"], manifest["max_local_workers"],
+                    {"id": row["config_id"], "cut": row["cut"], "unsmeared": row["unsmeared"]},
+                    row["stream"], bool(manifest.get("physics_spline_weights")),
+                    manifest.get("physics_spline_file") or "", manifest.get("physics_iteration") or "iter1",
+                    row.get("stream_name") or "", execute_ids,
+                    row.get("batch_output_dir") or "", row.get("run_subdir_name") or "",
+                    slurm_time=manifest.get("phase1_slurm_time"),
+                    merge_batch_ids=row.get("merge_batch_ids"),
+                    replace_timeout_batches=bool(row.get("replace_timeout_batches")),
+                )
         else:
             row["command"] = phase1_command(
                 python, SUBMIT_SCRIPT, manifest["data_root"], manifest["campaign"],
                 manifest["max_local_workers"], config, row["hpp_nospline"], row["hpp_spline"],
             )
+
+
+def print_fresh_retry(rows, slurm_time):
+    summary = summarize_fresh_retry(rows)
+    print("phase1 slurm time %s" % slurm_time)
+    print("reused %s scheduled %s streams %s timeouts %s no_submission_id %s completed_baselines %s" % (summary["reused"], summary["scheduled"], summary["streams"], summary["timeouts"], summary["no_id"], summary["baselines"]))
+    for item in rows:
+        reused = len(item["merge"]) - len(item["retry"])
+        print("RETRY %s %s %s reused %s scheduled %s merge %s" % (item.get("config_id"), item.get("stream"), item.get("kind"), reused, len(item["retry"]), compact_batch_spec(item["merge"])))
+        if(len(item["retry"]) > 0):
+            print("  ids %s" % compact_batch_spec(item["retry"]))
 
 
 def print_plan(manifest, regen_cmd):
@@ -611,7 +635,7 @@ def run_live(args, manifest):
                 row["status"] = "deferred"
                 row["reason"] = "histogram array submitted; merge deferred"
                 append_log(camp, "phase1", row["id"], "", "", "", "slurm", "", "deferred", row["reason"], row["response"])
-            elif((rc == 0) and (row.get("stream") in FRESH_STREAMS) and fresh_stream_files_ready(row)):
+            elif((rc == 0) and (row.get("stream") in FRESH_STREAMS) and fresh_stream_files_ready(row, camp)):
                 row["status"] = "stream_ready"
                 row["reason"] = "waiting for the other streams"
                 note_stream_array_id(row)
@@ -641,7 +665,7 @@ def run_live(args, manifest):
             if(pid_alive(watched_row.get("pid"))):
                 continue
             finished_watch.append(stream_id)
-            settle_watched_stream(watched_row)
+            settle_watched_stream(watched_row, camp)
         for stream_id in finished_watch:
             del watched_streams[stream_id]
         block_failed_fresh_cuts(manifest)
@@ -954,7 +978,7 @@ def reconcile_fresh_streams(manifest):
                     row["reason"] = "recorded success has no complete merged response"
         for row in rows:
             if((row["status"] == "running") and (not pid_alive(row.get("pid")))):
-                if(fresh_stream_files_ready(row)):
+                if(fresh_stream_files_ready(row, campaign_directory(manifest["data_root"], manifest["campaign"]))):
                     row["status"] = "stream_ready"
                     row["pid"] = None
                     row["reason"] = "coordinator stopped after its batch files were valid"
@@ -964,8 +988,9 @@ def reconcile_fresh_streams(manifest):
                     row["reason"] = "coordinator stopped before every required batch file was valid"
 
 
-def fresh_stream_files_ready(row):
+def fresh_stream_files_ready(row, camp_dir=None):
     # The stream merge counts only after every batch file in that stream's recorded directory is valid.
+    # A timeout retry also needs its batch_done record. A readable leftover is not that record.
     if(not file_nonempty(row.get("response_part"))):
         return False
     if(DATAFRAMES_DIR not in sys.path):
@@ -974,6 +999,12 @@ def fresh_stream_files_ready(row):
     indexes = pipeline.parse_batch_id_spec(row.get("batch_ids"), 171)
     if(not indexes):
         return False
+    if(row.get("replace_timeout_batches") and (camp_dir not in [None, ""])):
+        retry_indexes = pipeline.parse_batch_id_spec(row.get("retry_batch_ids"), 171) or []
+        done = completed_retry_ids(camp_dir, retry_config_key(row.get("stream_name") or ""))
+        for index in retry_indexes:
+            if(index not in done):
+                return False
     for index in indexes:
         path = fresh_worker_batch_path(row.get("stream_name") or "", row.get("cut"), row.get("batch_output_dir"), index)
         if(not pipeline.batch_root_is_valid(path, "MultiDim")):
@@ -1013,8 +1044,8 @@ def live_stream_watch(manifest):
     return watched
 
 
-def settle_watched_stream(row):
-    if(fresh_stream_files_ready(row)):
+def settle_watched_stream(row, camp_dir=None):
+    if(fresh_stream_files_ready(row, camp_dir)):
         row["status"] = "stream_ready"
         row["pid"] = None
         row["reason"] = "stream controller exited after its batch files were valid"
@@ -1121,6 +1152,8 @@ def parse_args(argv):
     parser.add_argument("-ht", "--hpp_tag", default="Final_Thesis")
     parser.add_argument("-em", "--email_message", default="")
     parser.add_argument("-rb", "--recovery_batches", default=None)
+    parser.add_argument("-rmb", "--retry-missing-batches", "--retry_missing_batches", dest="retry_missing_batches", action="store_true")
+    parser.add_argument("-p1t", "--phase1-time", "--phase1_time", dest="phase1_time", default=None)
     parser.add_argument("-incn", "--include_nominal", action="store_true")
     parser.add_argument("-suo", "--shared_unfold_output", action="store_true")
     parser.add_argument("-nmo", "--nominal_only", action="store_true")
@@ -1178,6 +1211,12 @@ def main(argv=None):
     if((args.recovery_batches not in [None, ""]) and args.regenerate_nominal_spline_hpp):
         print("recovery does not regenerate the nominal spline HPP", file=sys.stderr)
         return 1
+    if(args.retry_missing_batches and (not args.resume)):
+        print("retry-missing-batches requires --resume", file=sys.stderr)
+        return 1
+    if(args.retry_missing_batches and (args.recovery_batches not in [None, ""])):
+        print("retry-missing-batches does not use a recovery batch file", file=sys.stderr)
+        return 1
     recovery = None
     if(args.recovery_batches not in [None, ""]):
         try:
@@ -1222,6 +1261,13 @@ def main(argv=None):
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 1
+    retry_rows = None
+    if(args.retry_missing_batches):
+        if(not manifest.get("fresh_streams")):
+            print("retry-missing-batches requires a fresh three-stream campaign", file=sys.stderr)
+            return 1
+        manifest["phase1_slurm_time"] = args.phase1_time if(args.phase1_time not in [None, ""]) else "24:00:00"
+        retry_rows = assign_fresh_retry(manifest)
     fill_commands(manifest, sys.executable)
     regen_cmd = None
     if(args.regenerate_nominal_spline_hpp):
@@ -1229,6 +1275,8 @@ def main(argv=None):
         regen_cmd = regen_command(sys.executable, SUBMIT_SCRIPT, args.data_root, nominal["hpp_spline"])
     last_manifest = manifest
     if(args.dry_run):
+        if(retry_rows is not None):
+            print_fresh_retry(retry_rows, manifest.get("phase1_slurm_time"))
         print_plan(manifest, regen_cmd)
         return 0
     write_manifest(camp, manifest)

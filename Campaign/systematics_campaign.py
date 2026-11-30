@@ -2,6 +2,7 @@
 # This module builds commands and the manifest. It does not submit jobs.
 import json
 import os
+import re
 import sys
 import time
 
@@ -241,14 +242,13 @@ def fresh_batch_location(stream_name, cut, hybrid_date):
     return os.path.join(VOLATILE_BASE, run_subdir), run_subdir
 
 
-def fresh_worker_batch_path(stream_name, cut, batch_output_dir, batch_index):
-    # The histogram worker names the file from the Only_3D product. The stream label alone is shorter.
+def fresh_pipeline_name(stream_name, cut):
+    # Same -n the Only_3D worker receives. The stream label alone is shorter.
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     df = os.path.join(root, "Histo_Files_ROOT", "DataFrames")
     if(df not in sys.path):
         sys.path.insert(0, df)
     import Submit_Full_Histogram_Creation_Pipeline as submit_full
-    import run_sidis_DataFrame_pipeline as pipeline
     stub = type("Stub", (), {})()
     stub.name = stream_name
     stub.matching_criteria = "Bank"
@@ -258,15 +258,239 @@ def fresh_worker_batch_path(stream_name, cut, batch_output_dir, batch_index):
             product = item
     if(product is None):
         raise RuntimeError("Only_3D product is missing")
-    shared = submit_full.product_shared_name(stub, cut)
+    return submit_full.product_output_name(product, submit_full.product_shared_name(stub, cut))
+
+
+def fresh_worker_batch_path(stream_name, cut, batch_output_dir, batch_index):
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    df = os.path.join(root, "Histo_Files_ROOT", "DataFrames")
+    if(df not in sys.path):
+        sys.path.insert(0, df)
+    import Submit_Full_Histogram_Creation_Pipeline as submit_full
+    import run_sidis_DataFrame_pipeline as pipeline
     pipe = type("Pipe", (), {})()
-    pipe.name = submit_full.product_output_name(product, shared)
+    pipe.name = fresh_pipeline_name(stream_name, cut)
     pipe.name_in = list(submit_full.PIPELINE_NAME_IN_GLOBS)
     pipe.root = "SIDIS_epip_Response_Matrices_from_RDataFrames.root"
     return pipeline.expected_batch_root_path(pipe, batch_output_dir, batch_index)
 
 
-def phase1_stream_command(python, submit_script, data_root, campaign, cap, config, stream, physics_spline_weights, spline_file, physics_iteration, stream_name, batch_ids, batch_output_dir, run_subdir_name):
+def retry_config_key(stream_name):
+    text = str(stream_name or "")
+    if(text.startswith("Sys3D_")):
+        return text[len("Sys3D_"):]
+    return text
+
+
+def stream_pipeline_log(data_root, stream_name, log_dir=None):
+    folder = log_dir if(log_dir not in [None, ""]) else os.path.join(data_root_path(data_root), "Histo_Files_ROOT", "DataFrames")
+    return os.path.join(folder, "%s_full_pipeline.log" % stream_name)
+
+
+def stream_array_id_path(data_root, stream_name, log_dir=None):
+    folder = log_dir if(log_dir not in [None, ""]) else os.path.join(data_root_path(data_root), "Histo_Files_ROOT", "DataFrames")
+    return os.path.join(folder, "%s_slurm_array_id.txt" % stream_name)
+
+
+def parse_pipeline_log_recovery(text):
+    # The final merge block lists every missing path. Later lines repeat some of them.
+    body = "" if(text in [None]) else str(text)
+    captured = re.findall(r"Captured SLURM array job id (\d+)", body)
+    submitted = re.findall(r"Submitted SLURM array job\s+(\d+)", body)
+    array_id = ""
+    if(len(captured) > 0):
+        array_id = captured[-1]
+    elif(len(submitted) > 0):
+        array_id = submitted[-1]
+    missing = []
+    if("Missing or invalid:" in body):
+        tail = body.rsplit("Missing or invalid:", 1)[1]
+        missing = sorted(set(int(item) for item in re.findall(r"Batch(\d+)\.root", tail)))
+    return {"has_array_id": array_id not in ["", None], "array_id": array_id, "missing": missing, "merged": "Merged file created" in body}
+
+
+def completed_retry_ids(camp_dir, config_key):
+    found = set()
+    path = log_path(camp_dir) if(camp_dir not in [None, ""]) else ""
+    if((path in ["", None]) or (not os.path.isfile(path))):
+        return found
+    handle = open(path)
+    try:
+        for line in handle:
+            fields = line.rstrip("\n").split("\t")
+            if(len(fields) < 9):
+                continue
+            if((fields[1] != "phase1") or (fields[2] != str(config_key)) or (fields[8] != "batch_done")):
+                continue
+            if(str(fields[5]).isdigit()):
+                found.add(int(fields[5]))
+    finally:
+        handle.close()
+    return found
+
+
+def latest_batch_done_stamp(camp_dir, config_key, indexes):
+    # Lexical YYYY-MM-DDTHH:MM:SS stamps. The stream file is complete only after every replacement.
+    wanted = set(int(item) for item in (indexes or []))
+    if(len(wanted) == 0):
+        return None
+    path = log_path(camp_dir) if(camp_dir not in [None, ""]) else ""
+    if((path in ["", None]) or (not os.path.isfile(path))):
+        return None
+    latest = None
+    handle = open(path)
+    try:
+        for line in handle:
+            fields = line.rstrip("\n").split("\t")
+            if(len(fields) < 9):
+                continue
+            if((fields[1] != "phase1") or (fields[2] != str(config_key)) or (fields[8] != "batch_done")):
+                continue
+            if(not str(fields[5]).isdigit()):
+                continue
+            if(int(fields[5]) not in wanted):
+                continue
+            if((latest is None) or (fields[0] > latest)):
+                latest = fields[0]
+    finally:
+        handle.close()
+    return latest
+
+
+def fresh_retry_selection(stream, has_array_id, merged, missing_ids, done_ids):
+    # Timeouts stay outstanding until a replacement is recorded. No array means the whole range.
+    original = []
+    spec = fresh_batch_spec(stream)
+    for part in str(spec).split(","):
+        if("-" in part):
+            left, right = part.split("-", 1)
+            for index in range(int(left), int(right) + 1):
+                original.append(index)
+        elif(part not in ["", None]):
+            original.append(int(part))
+    done = set(int(item) for item in (done_ids or []))
+    if(merged):
+        return {"retry": [], "merge": original, "kind": "reused", "timeouts": 0, "no_id": 0}
+    if(not has_array_id):
+        retry = [index for index in original if(index not in done)]
+        return {"retry": retry, "merge": original, "kind": "no_id", "timeouts": 0, "no_id": len(retry)}
+    retry = [index for index in missing_ids if((index in original) and (index not in done))]
+    kind = "merge_only" if(len(retry) == 0) else "timeout"
+    return {"retry": retry, "merge": original, "kind": kind, "timeouts": len(retry) if(kind == "timeout") else 0, "no_id": 0}
+
+
+def read_stream_recovery(row, data_root, log_dir=None, camp_dir=None):
+    stream_name = row.get("stream_name") or ""
+    log_file = stream_pipeline_log(data_root, stream_name, log_dir)
+    body = ""
+    if(os.path.isfile(log_file)):
+        handle = open(log_file)
+        try:
+            body = handle.read()
+        finally:
+            handle.close()
+    info = parse_pipeline_log_recovery(body)
+    side = stream_array_id_path(data_root, stream_name, log_dir)
+    side_id = ""
+    if(os.path.isfile(side)):
+        handle = open(side)
+        try:
+            side_id = handle.read().strip()
+        finally:
+            handle.close()
+    has_array = bool(info["has_array_id"]) or str(row.get("array_id") or "").strip().isdigit() or side_id.isdigit()
+    done = completed_retry_ids(camp_dir, retry_config_key(stream_name))
+    # A partial stream file does not retire logged timeouts. It is reused only after the replacements.
+    outstanding = fresh_retry_selection(row.get("stream"), has_array, False, info["missing"], done)
+    part_path = row.get("response_part")
+    merged = bool(info["merged"])
+    if((not merged) and file_nonempty(part_path) and (len(outstanding["retry"]) == 0)):
+        replaced = [index for index in info["missing"] if(index in outstanding["merge"])]
+        if(len(replaced) == 0):
+            merged = True
+        else:
+            latest = latest_batch_done_stamp(camp_dir, retry_config_key(stream_name), replaced)
+            part_stamp = time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(os.path.getmtime(part_path)))
+            merged = (latest not in [None, ""]) and (part_stamp > latest)
+    chosen = fresh_retry_selection(row.get("stream"), has_array, merged, info["missing"], done)
+    chosen["stream_name"] = stream_name
+    chosen["config_id"] = row.get("config_id")
+    chosen["stream"] = row.get("stream")
+    return chosen
+
+
+def fresh_merge_only_command(python, pipeline_script, data_root, stream_name, cut, batch_dir, run_subdir, merge_ids):
+    return [
+        python, pipeline_script,
+        "--data_root", str(data_root),
+        "-m", "parallel",
+        "-cn", str(cut),
+        "-n", fresh_pipeline_name(stream_name, cut),
+        "--batch_output_dir", str(batch_dir),
+        "--run_subdir_name", str(run_subdir),
+        "--no_make_2D",
+        "--no_unfold_5D",
+        "-mbids", str(merge_ids),
+        "-mo",
+    ]
+
+
+def assign_fresh_retry(manifest, log_dir=None):
+    # Outstanding IDs come from the recorded logs. Completed replacements are already in campaign.log.
+    from Campaign.systematics_worker_ledger import pid_alive
+    camp = campaign_directory(manifest["data_root"], manifest["campaign"])
+    chosen_rows = []
+    for row in manifest["phase1"]:
+        if(row.get("stream") not in FRESH_STREAMS):
+            continue
+        if(pid_alive(row.get("pid"))):
+            row["status"] = "running"
+            continue
+        chosen = read_stream_recovery(row, manifest["data_root"], log_dir, camp)
+        chosen_rows.append(chosen)
+        row["merge_batch_ids"] = compact_batch_spec(chosen["merge"])
+        row["retry_batch_ids"] = compact_batch_spec(chosen["retry"]) if(len(chosen["retry"]) > 0) else ""
+        row["replace_timeout_batches"] = chosen["kind"] == "timeout"
+        row["merge_only"] = chosen["kind"] == "merge_only"
+        if(chosen["kind"] == "reused"):
+            if(row.get("status") != "success"):
+                row["status"] = "stream_ready"
+                row["reason"] = ""
+        elif(chosen["kind"] == "merge_only"):
+            row["status"] = "planned"
+            row["reason"] = "merge the original batch range"
+        else:
+            row["status"] = "planned"
+            row["reason"] = ""
+    for item in manifest.get("phase2") or []:
+        if((item.get("status") == "failed") and (item.get("reason") == "phase1 failed")):
+            item["status"] = "waiting_phase1"
+            item["reason"] = ""
+    manifest["retry_missing_batches"] = True
+    return chosen_rows
+
+
+def summarize_fresh_retry(rows):
+    reused = 0
+    scheduled = 0
+    timeouts = 0
+    no_id = 0
+    streams = 0
+    baselines = 0
+    for item in rows:
+        span = len(item["merge"])
+        reused += span - len(item["retry"])
+        scheduled += len(item["retry"])
+        timeouts += int(item.get("timeouts") or 0)
+        no_id += int(item.get("no_id") or 0)
+        if(len(item["retry"]) > 0):
+            streams += 1
+        if((item.get("stream") == "baseline") and (item.get("kind") == "reused")):
+            baselines += 1
+    return {"reused": reused, "scheduled": scheduled, "streams": streams, "timeouts": timeouts, "no_id": no_id, "baselines": baselines}
+
+
+def phase1_stream_command(python, submit_script, data_root, campaign, cap, config, stream, physics_spline_weights, spline_file, physics_iteration, stream_name, batch_ids, batch_output_dir, run_subdir_name, slurm_time=None, merge_batch_ids=None, replace_timeout_batches=False):
     # One hybrid array. -sa skips legacy HPP generation. The persisted spline switch adds -csw only on baseline and rec2.
     cmd = [
         python, submit_script,
@@ -303,6 +527,12 @@ def phase1_stream_command(python, submit_script, data_root, campaign, cap, confi
     if(bool(physics_spline_weights) and (stream in ["baseline", "rec2"])):
         cmd.append("-csw")
         cmd.extend(["-spf", spline_file, "-pi", str(physics_iteration)])
+    if(slurm_time not in [None, ""]):
+        cmd.extend(["-st", str(slurm_time)])
+    if(merge_batch_ids not in [None, ""]):
+        cmd.extend(["-mbids", str(merge_batch_ids)])
+    if(replace_timeout_batches):
+        cmd.append("-rtb")
     return cmd
 
 
@@ -1191,9 +1421,13 @@ def build_fresh_phase_rows(data_root, campaign, cap, configs, assigned, parts, u
                     row["hpp_nospline"] = old.get("hpp_nospline")
                 if(old.get("hpp_spline") not in [None, ""]):
                     row["hpp_spline"] = old.get("hpp_spline")
-                for kept in ["stream_name", "batch_ids", "batch_output_dir", "run_subdir_name", "response_part", "response"]:
+                for kept in ["stream_name", "batch_ids", "batch_output_dir", "run_subdir_name", "response_part", "response", "merge_batch_ids", "retry_batch_ids"]:
                     if(old.get(kept) not in [None, ""]):
                         row[kept] = old.get(kept)
+                if("replace_timeout_batches" in old):
+                    row["replace_timeout_batches"] = bool(old.get("replace_timeout_batches"))
+                if("merge_only" in old):
+                    row["merge_only"] = bool(old.get("merge_only"))
                 if(old.get("status") in ["success", "failed", "running", "stream_ready", "merging", "blocked"]):
                     row["status"] = old.get("status")
                     row["pid"] = old.get("pid")
@@ -1518,6 +1752,10 @@ def build_manifest(data_root, campaign, weight_mode, cap, tag, regenerate, stamp
         payload["second_comparison"] = fresh_second
         payload["physics_iteration"] = fresh_iteration
         payload["physics_spline_file"] = fresh_spline_file
+    if(isinstance(previous, dict) and (previous.get("phase1_slurm_time") not in [None, ""])):
+        payload["phase1_slurm_time"] = previous.get("phase1_slurm_time")
+    if(isinstance(previous, dict) and previous.get("retry_missing_batches")):
+        payload["retry_missing_batches"] = True
     if(recovery is not None):
         task_count = 0
         for row in phase1:

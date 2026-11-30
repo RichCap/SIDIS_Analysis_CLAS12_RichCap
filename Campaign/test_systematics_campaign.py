@@ -12,6 +12,212 @@ from Campaign.systematics_worker_ledger import ledger_self_test
 from Campaign import run_sidis_systematics_campaign as runner
 
 
+def fresh_retry_snapshot_and_workers():
+    import glob
+    import tempfile
+    from Campaign.systematics_campaign import fresh_retry_selection, parse_pipeline_log_recovery, phase1_stream_command, read_stream_recovery, summarize_fresh_retry
+    df = os.path.join(_BOOT, "Histo_Files_ROOT", "DataFrames")
+    logs = sorted(glob.glob(os.path.join(df, "Sys3D_sys3d_recs3_*_full_pipeline.log")))
+    if(len(logs) != 84):
+        raise SystemExit("sys3d_recs3 snapshot has %s logs" % len(logs))
+    chosen_rows = []
+    for path in logs:
+        stream_name = os.path.basename(path).replace("_full_pipeline.log", "")
+        if(stream_name.endswith("_baseline")):
+            stream = "baseline"
+            config_id = stream_name[len("Sys3D_sys3d_recs3_"):-len("_baseline")]
+        elif(stream_name.endswith("_rec2")):
+            stream = "rec2"
+            config_id = stream_name[len("Sys3D_sys3d_recs3_"):-len("_rec2")]
+        else:
+            stream = "rec3"
+            config_id = stream_name[len("Sys3D_sys3d_recs3_"):-len("_rec3")]
+        row = {"stream_name": stream_name, "stream": stream, "config_id": config_id, "response_part": "", "array_id": ""}
+        chosen_rows.append(read_stream_recovery(row, "work_b", df, None))
+    summary = summarize_fresh_retry(chosen_rows)
+    if(summary != {"reused": 7422, "scheduled": 6774, "streams": 64, "timeouts": 2550, "no_id": 4224, "baselines": 20}):
+        raise SystemExit("snapshot selection %s" % summary)
+    partial = [item for item in chosen_rows if((item["kind"] == "timeout") and (len(item["retry"]) > 0))][0]
+    if(sorted(partial["retry"]) != sorted(set(partial["retry"]))):
+        raise SystemExit("retry ids repeat")
+    expected_merge = list(range(1, 172 if(partial["stream"] == "baseline") else 169))
+    if((partial["merge"] != expected_merge) or (len(partial["merge"]) != len(set(partial["merge"])))):
+        raise SystemExit("merge list is not the original range exactly once")
+    for index in partial["retry"]:
+        if(partial["merge"].count(index) != 1):
+            raise SystemExit("retry id is missing from the merge or repeated")
+    baseline_span = fresh_retry_selection("baseline", False, False, [], [])
+    rec3_span = fresh_retry_selection("rec3", False, False, [], [])
+    if((baseline_span["retry"] != list(range(1, 172))) or (169 not in baseline_span["retry"])):
+        raise SystemExit("a baseline with no array id dropped a rho batch")
+    if((rec3_span["retry"] != list(range(1, 169))) or (169 in rec3_span["retry"])):
+        raise SystemExit("a reconstruction stream took a baseline rho batch")
+    folder = tempfile.mkdtemp(prefix="sys3d_retry_")
+    try:
+        log_name = "Sys3D_demo_cut_rec2_full_pipeline.log"
+        stream_name = "Sys3D_demo_cut_rec2"
+        missing_path = os.path.join(folder, "Batch002.root")
+        handle = open(os.path.join(folder, log_name), "w")
+        handle.write("Captured SLURM array job id 10\nMissing or invalid:\n%s\n" % missing_path)
+        handle.close()
+        open(missing_path, "w").write("partial")
+        stale_part = os.path.join(folder, "stale_part.root")
+        open(stale_part, "w").write("partial-merge")
+        row = {"stream_name": stream_name, "stream": "rec2", "config_id": "cut", "response_part": stale_part, "array_id": ""}
+        first = read_stream_recovery(row, "retry_fixture", folder, None)
+        if(first["retry"] != [2]):
+            raise SystemExit("readable timeout file was reused %s" % first["retry"])
+        if(first["merge"] != list(range(1, 169))):
+            raise SystemExit("rec2 merge is not 1-168 exactly once")
+        camp = os.path.join(folder, "camp")
+        os.makedirs(camp)
+        from Campaign.systematics_campaign import append_log
+        append_log(camp, "phase1", "demo_cut_rec2", "", "", "2", "local", "", "batch_done", "", "")
+        second = read_stream_recovery(row, "retry_fixture", folder, camp)
+        if(2 in second["retry"]):
+            raise SystemExit("resume still schedules the replaced batch")
+        if(second["merge"].count(2) != 1):
+            raise SystemExit("replacement left the merge")
+        if(second["kind"] != "merge_only"):
+            raise SystemExit("stale stream file skipped the merge")
+        import time
+        newer = time.time() + 2
+        os.utime(stale_part, (newer, newer))
+        third = read_stream_recovery(row, "retry_fixture", folder, camp)
+        if((third["kind"] != "reused") or (2 in third["retry"]) or (third["merge"].count(2) != 1)):
+            raise SystemExit("stream file written after the replacement was not reused")
+        blocked = {
+            "phase1": [
+                {"id": "cut__baseline", "stream": "baseline", "status": "blocked", "reason": "merge blocked because another stream failed", "stream_name": "Sys3D_demo_cut_baseline", "config_id": "cut", "response_part": os.path.join(folder, "part.root"), "array_id": "1", "pid": None, "cut": "cut_Complete_SIDIS", "unsmeared": False, "batch_output_dir": folder, "run_subdir_name": "run"},
+                {"id": "cut__rec3", "stream": "rec3", "status": "failed", "reason": "histogram pipeline exited 1", "stream_name": "Sys3D_demo_cut_rec3", "config_id": "cut", "response_part": "", "array_id": "11", "pid": os.getpid(), "cut": "cut_Complete_SIDIS", "unsmeared": False, "batch_output_dir": folder, "run_subdir_name": "run", "retry_batch_ids": "4", "merge_batch_ids": "1-168", "replace_timeout_batches": True},
+            ],
+            "phase2": [{"status": "failed", "reason": "phase1 failed", "config_id": "cut"}],
+            "data_root": "retry_fixture",
+            "campaign": "demo",
+            "fresh_streams": True,
+        }
+        open(blocked["phase1"][0]["response_part"], "w").write("merged")
+        base_log = os.path.join(folder, "Sys3D_demo_cut_baseline_full_pipeline.log")
+        open(base_log, "w").write("Captured SLURM array job id 9\nMerged file created: part.root\n")
+        open(os.path.join(folder, "Sys3D_demo_cut_rec3_full_pipeline.log"), "w").write("Captured SLURM array job id 11\nMissing or invalid:\nBatch004.root\n")
+        from Campaign.systematics_campaign import assign_fresh_retry, cut_phase1_status
+        assigned = assign_fresh_retry(blocked, folder)
+        if(blocked["phase1"][0]["status"] != "stream_ready"):
+            raise SystemExit("blocked baseline stayed %s" % blocked["phase1"][0]["status"])
+        if(blocked["phase2"][0]["status"] != "waiting_phase1"):
+            raise SystemExit("phase2 dependency stayed failed")
+        if(len(assigned) != 1):
+            raise SystemExit("assign dropped the baseline or restarted a live stream")
+        live = blocked["phase1"][1]
+        if((live["status"] != "running") or (live.get("retry_batch_ids") != "4")):
+            raise SystemExit("live stream was selected again")
+        if(runner.phase1_needs_start(blocked["phase1"][0]) or runner.phase1_needs_start(live)):
+            raise SystemExit("recovery started a writer for a ready or live stream")
+        runner.block_failed_fresh_cuts(blocked)
+        if(blocked["phase2"][0]["status"] != "waiting_phase1"):
+            raise SystemExit("phase2 was failed again while a retry was still active")
+        blocked["phase1"][0]["status"] = "success"
+        live["status"] = "success"
+        blocked["phase1"].append({"id": "cut__rec2", "stream": "rec2", "status": "success", "config_id": "cut"})
+        if(cut_phase1_status(blocked["phase1"], "cut") != "success"):
+            raise SystemExit("three completed streams did not open Phase 2")
+        if(blocked["phase2"][0]["status"] != "waiting_phase1"):
+            raise SystemExit("phase2 was not waiting after the retry succeeded")
+    finally:
+        import shutil
+        shutil.rmtree(folder)
+    df_mod = os.path.join(_BOOT, "Histo_Files_ROOT", "DataFrames")
+    if(df_mod not in sys.path):
+        sys.path.insert(0, df_mod)
+    import run_sidis_DataFrame_pipeline as pipeline
+    work = tempfile.mkdtemp(prefix="sys3d_worker_")
+    try:
+        stub = type("Args", (), {})()
+        stub.replace_timeout_batches = True
+        stub.batch_ids = "2"
+        stub.num_batches = 171
+        stub._replaced_batches = set()
+        stub.campaign_worker_name = ""
+        stub.submission_config = ""
+        stub.slurm_array_jobid = None
+        stub.name = "Only_3D_demo"
+        stub.name_in = ["*Final_Thesis_Files*.root"]
+        stub.root = "SIDIS_epip_Response_Matrices_from_RDataFrames.root"
+        stub.data_root = "work_b"
+        target = pipeline.expected_batch_root_path(stub, work, 2)
+        open(target, "w").write("timeout")
+        decision = pipeline.ledger_local_decision(stub, 2, work)
+        if((decision != "launch") or os.path.isfile(target)):
+            raise SystemExit("local worker skipped a readable timeout file")
+        pipeline.record_batch_done(stub, 2)
+        if(pipeline.ledger_local_decision(stub, 2, work) != "skip"):
+            raise SystemExit("local scan before the merge repeated the recovered batch")
+        stub.merge_batch_ids = "1-168"
+        stub.listed_batches_complete = True
+        indexes = pipeline.merge_batch_indexes(stub, 171)
+        if((indexes != list(range(1, 169))) or (indexes.count(2) != 1)):
+            raise SystemExit("merge list followed the retry list")
+        saved_argv = list(sys.argv)
+        sys.argv = [
+            "run_sidis_DataFrame_pipeline.py", "--data_root", "work_b", "-m", "slurm",
+            "-n", "Only_3D_demo", "-cn", "cut_Complete_SIDIS", "-nm2", "-nm2r", "-nu5",
+            "-bids", "2", "-mbids", "1-168", "-rtb", "-lbc", "--run_subdir_name", "Only_3D_demo_run",
+            "-st", "24:00:00", "-sm", "4GB", "-cwn", "sys3d_recs3", "-scf", "demo_cut_rec2",
+        ]
+        try:
+            script_args = pipeline.parse_args()
+        finally:
+            sys.argv = saved_argv
+        script = pipeline.slurm_array_script_text(script_args, work, 171, [2])
+        if(("#SBATCH --time=24:00:00" not in script) or ("#SBATCH --array=2\n" not in script)):
+            raise SystemExit("slurm retry script did not keep the 24 hour array")
+        if(("rm -f" not in script) or ("batch_done" not in script) or ("batch_root_is_valid" in script)):
+            raise SystemExit("slurm retry script still skips a readable file")
+        if(not pipeline.merge_validates_batch_content(script_args)):
+            raise SystemExit("retry merge skipped the content check")
+        saved_argv = list(sys.argv)
+        sys.argv = [
+            "run_sidis_DataFrame_pipeline.py", "--data_root", "work_b", "-m", "parallel",
+            "-n", "Only_3D_demo", "-cn", "cut_Complete_SIDIS", "-nm2", "-nu5",
+            "-mbids", "1-168", "-mo",
+        ]
+        try:
+            merge_args = pipeline.parse_args()
+        finally:
+            sys.argv = saved_argv
+        merge_indexes = pipeline.merge_batch_indexes(merge_args, 171)
+        if((merge_indexes != list(range(1, 169))) or (merge_indexes.count(2) != 1)):
+            raise SystemExit("merge-only followed an empty execution list")
+        if(not pipeline.merge_validates_batch_content(merge_args)):
+            raise SystemExit("merge-only accepted a nonempty file without opening it")
+        plain = type("Plain", (), {})()
+        plain.batch_ids = None
+        plain.merge_batch_ids = None
+        plain.merge_only = False
+        if(pipeline.merge_validates_batch_content(plain)):
+            raise SystemExit("an ordinary full merge changed its file check")
+        stub._replaced_batches = set([2])
+        if(pipeline.ledger_local_decision(stub, 2, work) != "skip"):
+            raise SystemExit("resume scan did not skip the slurm replacement")
+        failed = fresh_retry_selection("rec2", True, False, [2, 3], [])
+        if(failed["retry"] != [2, 3]):
+            raise SystemExit("unsuccessful replacement left the batch complete")
+    finally:
+        import shutil
+        shutil.rmtree(work)
+    command = phase1_stream_command("python3", "submit.py", "work_b", "sys3d_recs3", 56, {"cut": "cut_Complete_SIDIS", "unsmeared": False}, "rec2", False, "", "iter1", "Sys3D_sys3d_recs3_nominal_rec2", "2,3", "/volatile/run", "run", slurm_time="24:00:00", merge_batch_ids="1-168", replace_timeout_batches=True)
+    text = " ".join(command)
+    if(("-st 24:00:00" not in text) or ("-mbids 1-168" not in text) or ("-bids 2,3" not in text) or ("-rtb" not in text)):
+        raise SystemExit("retry command did not keep the merge range and the wall time")
+    from Campaign.systematics_campaign import recovery_phase1_command
+    recovery_text = " ".join(recovery_phase1_command("python3", "submit.py", "work_b", "old", {"id": "pipS6o", "cut": "cut_Complete_SIDIS", "unsmeared": False}, "a.hpp", "b.hpp", "111", "10_27_2026", "24:00:00", "4500M"))
+    if(("-rlb" not in recovery_text) or ("-rtb" in recovery_text) or ("-mbids" in recovery_text) or ("-lbc" in recovery_text)):
+        raise SystemExit("historical recovery command changed")
+    info = parse_pipeline_log_recovery("Missing or invalid:\nBatch002.root\n")
+    if(info["missing"] != [2]):
+        raise SystemExit("log parser dropped a batch id")
+
+
 def squeue_compact_is_pending():
     df = os.path.join(_BOOT, "Histo_Files_ROOT", "DataFrames")
     if(df not in sys.path):
@@ -1350,6 +1556,7 @@ def main():
     pips6o_batch111_dry_run()
     nominal_local_concurrency()
     covariance_and_iteration_defaults()
+    fresh_retry_snapshot_and_workers()
     print("systematics campaign self-test ok")
     return 0
 

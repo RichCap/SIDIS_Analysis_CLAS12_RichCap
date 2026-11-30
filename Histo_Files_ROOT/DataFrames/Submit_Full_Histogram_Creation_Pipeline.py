@@ -255,6 +255,15 @@ def parse_args():
     p.add_argument("-lbc", "--listed_batches_complete",
                    action="store_true",
                    help="Forward --listed_batches_complete. The listed batches are the whole stream merge.\n")
+    p.add_argument("-mbids", "--merge_batch_ids",
+                   default=None,
+                   help="Forward the original stream range. Hadd uses this list when a shorter --batch_ids is only the retry.\n")
+    p.add_argument("-rtb", "--replace_timeout_batches",
+                   action="store_true",
+                   help="Forward replacement of timed-out batch files.\n")
+    p.add_argument("-mo", "--merge_only",
+                   action="store_true",
+                   help="Forward a merge of the recorded batch range without new histogram tasks.\n")
     p.add_argument("-bod", "--batch_output_dir",
                    default=None,
                    help="Recorded hybrid batch directory. Resume uses this instead of today's date.\n")
@@ -997,6 +1006,12 @@ def build_pipeline_cmd(args, cut_name, product, pure_hpp, comb_hpp, mode=None, s
         cmd.extend(["--batch_ids", str(args.batch_ids)])
     if(getattr(args, "listed_batches_complete", False)):
         cmd.append("--listed_batches_complete")
+    if(getattr(args, "merge_batch_ids", None) not in [None, ""]):
+        cmd.extend(["--merge_batch_ids", str(args.merge_batch_ids)])
+    if(getattr(args, "replace_timeout_batches", False)):
+        cmd.append("--replace_timeout_batches")
+    if(getattr(args, "merge_only", False)):
+        cmd.append("--merge_only")
     if(getattr(args, "replace_listed_batches", False)):
         cmd.append("--replace_listed_batches")
     if(getattr(args, "defer_merge", False)):

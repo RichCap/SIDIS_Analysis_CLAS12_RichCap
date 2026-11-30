@@ -179,6 +179,15 @@ def parse_args():
     parser.add_argument('-lbc', '--listed_batches_complete',
                         action='store_true',
                         help="The --batch_ids list is this stream's whole merge. Unlisted batches are not required, and a valid listed file is not reproduced.\n")
+    parser.add_argument('-mbids', '--merge_batch_ids',
+                        default=None,
+                        help="Batches the stream merge must include. When set, this list is the hadd input and --batch_ids stays the execution set.\n")
+    parser.add_argument('-rtb', '--replace_timeout_batches',
+                        action='store_true',
+                        help="Regenerate the listed batches and replace a readable file left by a timed-out attempt.\n")
+    parser.add_argument('-mo', '--merge_only',
+                        action='store_true',
+                        help="Hadd the merge batch list and do not start histogram workers.\n")
     parser.add_argument('-bids', '--batch_ids',
                         default=None,
                         help="Comma list or ranges of batch indices allowed to run, such as 113 or 110-112. The merge still requires every batch file. Omitted runs 1 through the full set.\n")
@@ -1013,21 +1022,69 @@ def launch_reserved_batch(args, batch_index, batch_output_dir, log_dir, token):
     return {"process": process, "log_handle": log_handle, "err_handle": err_handle, "batch_index": batch_index, "slot_token": token}
 
 
+def record_batch_done(args, batch_index):
+    if(not getattr(args, "replace_timeout_batches", False)):
+        return
+    done = getattr(args, "_replaced_batches", None)
+    if(done is None):
+        done = set()
+        args._replaced_batches = done
+    done.add(int(batch_index))
+    campaign = getattr(args, "campaign_worker_name", None)
+    config_key = getattr(args, "submission_config", None)
+    if((campaign in [None, ""]) or (config_key in [None, ""])):
+        return
+    from Campaign.systematics_campaign import append_log, campaign_directory
+    append_log(campaign_directory(args.data_root, campaign), "phase1", str(config_key), "", "", str(int(batch_index)), "local", "", "batch_done", "", "")
+
+
+def batch_replacement_done(args, batch_index):
+    done = getattr(args, "_replaced_batches", None) or set()
+    if(int(batch_index) in done):
+        return True
+    campaign = getattr(args, "campaign_worker_name", None)
+    config_key = getattr(args, "submission_config", None)
+    if((campaign in [None, ""]) or (config_key in [None, ""])):
+        return False
+    from Campaign.systematics_campaign import campaign_directory, completed_retry_ids
+    return int(batch_index) in completed_retry_ids(campaign_directory(args.data_root, campaign), config_key)
+
+
+def timeout_retry_pending(args, batch_index):
+    if(not getattr(args, "replace_timeout_batches", False)):
+        return False
+    if(batch_replacement_done(args, batch_index)):
+        return False
+    selected = parse_batch_id_spec(getattr(args, "batch_ids", None), args.num_batches)
+    if(selected is None):
+        return True
+    return int(batch_index) in selected
+
+
 def ledger_local_decision(args, batch_index, batch_output_dir):
     # The caller already holds a local slot. Pending work uses cancel_slurm_array_task.
-    if(batch_output_valid(args, batch_output_dir, batch_index)):
+    # A confirmed timeout is replaced only when this worker is the one that will run it.
+    if(batch_replacement_done(args, batch_index)):
+        return "skip"
+    replace = timeout_retry_pending(args, batch_index)
+    if((not replace) and batch_output_valid(args, batch_output_dir, batch_index)):
         return "skip"
     array_id = getattr(args, "slurm_array_jobid", None)
-    if(array_id in [None, ""]):
-        return "launch"
-    state = query_slurm_array_task_state(array_id, batch_index)
-    if(state in ["R", "CG", "CF", "IGNORE"]):
-        return "skip"
-    if(state == "PD"):
-        if(cancel_slurm_array_task(array_id, batch_index)):
-            return "launch"
-        return "skip"
-    return "launch"
+    decision = "launch"
+    if(array_id not in [None, ""]):
+        state = query_slurm_array_task_state(array_id, batch_index)
+        if(state in ["R", "CG", "CF", "IGNORE"]):
+            decision = "skip"
+        elif(state == "PD"):
+            if(cancel_slurm_array_task(array_id, batch_index)):
+                decision = "launch"
+            else:
+                decision = "skip"
+    if((decision == "launch") and replace):
+        existing = expected_batch_root_path(args, batch_output_dir, batch_index)
+        if(os.path.isfile(existing)):
+            os.remove(existing)
+    return decision
 
 
 def ledger_scan_for_batch(args, batch_output_dir, log_dir, num_batches, token):
@@ -1086,7 +1143,11 @@ def start_job(args, batch_index, batch_output_dir, log_dir, block_for_slot=False
     if(should_skip_batch_due_to_slurm(args, batch_index, batch_output_dir)):
         return None
     existing = expected_batch_root_path(args, batch_output_dir, batch_index)
-    if(os.path.isfile(existing)):
+    if(batch_replacement_done(args, batch_index)):
+        return None
+    if(timeout_retry_pending(args, batch_index) and os.path.isfile(existing)):
+        os.remove(existing)
+    elif(os.path.isfile(existing)):
         if(getattr(args, "batch_ids", None) in [None, ""]):
             print(f"{color.BBLUE}[INFO]{color.END} Batch {batch_index} output appeared before local start - skipping")
             return None
@@ -1144,6 +1205,7 @@ def finish_job(job_item, results, args):
         pass
     release_local_slot(args, job_item.get("slot_token"))
     if(ret == 0):
+        record_batch_done(args, job_item["batch_index"])
         Update_Email(args, update_message=f"{color.BGREEN}DONE {color.END}: Batch {job_item['batch_index']:>3} of {args.num_batches}", verbose_override=True, no_time=False)
     elif(not args.continue_on_failure):
         Crash_Report(args,  crash_message=f"{color.Error}FAIL {color.END}: Batch {job_item['batch_index']:>3} of {args.num_batches} (rc={ret})", continue_run=False)
@@ -1241,16 +1303,34 @@ def slurm_array_script_text(args, batch_output_dir, num_batches, selected):
     ]
     if(getattr(args, "replace_listed_batches", False)):
         lines.append(listed_batch_remove_line(args, batch_output_dir))
-    if(getattr(args, "listed_batches_complete", False)):
-        sample = expected_batch_root_path(args, batch_output_dir, 1)
-        batch_root = sample.replace("Batch001.root", "Batch${BATCH_PAD}.root")
+    sample = expected_batch_root_path(args, batch_output_dir, 1)
+    batch_root = sample.replace("Batch001.root", "Batch${BATCH_PAD}.root")
+    lines.append('BATCH_ROOT="%s"' % batch_root)
+    if(getattr(args, "replace_timeout_batches", False)):
+        lines.append("export BATCH_ID")
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        config_key = getattr(args, "submission_config", None) or ""
+        campaign = getattr(args, "campaign_worker_name", None) or ""
+        lines.append('if "%s" -c \'import os,sys; sys.path.insert(0, "%s"); from Campaign.systematics_campaign import completed_retry_ids, campaign_directory; raise SystemExit(0 if int(os.environ["BATCH_ID"]) in completed_retry_ids(campaign_directory("%s", "%s"), "%s") else 1)\' ; then' % (sys.executable, repo_root, args.data_root, campaign, config_key))
+        lines.append("  exit 0")
+        lines.append("fi")
+        lines.append('rm -f "$BATCH_ROOT"')
+    elif(getattr(args, "listed_batches_complete", False)):
         checker_dir = os.path.dirname(os.path.abspath(__file__))
-        lines.append('BATCH_ROOT="%s"' % batch_root)
         lines.append('if "%s" -c \'import sys; sys.path.insert(0, "%s"); import run_sidis_DataFrame_pipeline as pipe; raise SystemExit(0 if pipe.batch_root_is_valid(sys.argv[1], "MultiDim") else 1)\' "$BATCH_ROOT"; then' % (sys.executable, checker_dir))
         lines.append("  exit 0")
         lines.append("fi")
     cmd_parts = build_main_command(args, 1, batch_output_dir, slurm_placeholders=True)
     lines.append(" ".join(cmd_parts))
+    if(getattr(args, "replace_timeout_batches", False)):
+        repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        config_key = getattr(args, "submission_config", None) or ""
+        campaign = getattr(args, "campaign_worker_name", None) or ""
+        lines.append("status=$?")
+        lines.append('if [ "$status" -eq 0 ]; then')
+        lines.append('"%s" -c \'import os,sys; sys.path.insert(0, "%s"); from Campaign.systematics_campaign import append_log, campaign_directory; append_log(campaign_directory("%s", "%s"), "phase1", "%s", "", "", os.environ["BATCH_ID"], "slurm", "", "batch_done", "", "")\'' % (sys.executable, repo_root, args.data_root, campaign, config_key))
+        lines.append("fi")
+        lines.append('exit "$status"')
     return "\n".join(lines) + "\n"
 
 
@@ -1301,6 +1381,29 @@ def run_hadd_richcap(output, inputs):
         raise RuntimeError("hadd_richcap failed for %s (exit %d)" % (output, result.returncode))
 
 
+def merge_validates_batch_content(args):
+    # A shortened retry list still validates every file in the original merge range.
+    if(getattr(args, "batch_ids", None) not in [None, ""]):
+        return True
+    if(getattr(args, "merge_batch_ids", None) not in [None, ""]):
+        return True
+    return bool(getattr(args, "merge_only", False))
+
+
+def merge_batch_indexes(args, num_batches):
+    # A retry list must not become the merge list when the original range is recorded.
+    merge_spec = getattr(args, "merge_batch_ids", None)
+    if(merge_spec not in [None, ""]):
+        chosen = parse_batch_id_spec(merge_spec, num_batches)
+        if(chosen is not None):
+            return chosen
+    if(getattr(args, "listed_batches_complete", False)):
+        selected_batches = parse_batch_id_spec(getattr(args, "batch_ids", None), num_batches)
+        if(selected_batches is not None):
+            return selected_batches
+    return list(range(1, int(num_batches) + 1))
+
+
 def hadd_response_batches(args, batch_output_dir, num_batches):
     # Moved out of run_local_batches so listed-batch recovery can use the same merge.
     # Update_Email, Crash_Report, the hadd command, and the Chapter 4 count merge are unchanged.
@@ -1309,13 +1412,9 @@ def hadd_response_batches(args, batch_output_dir, num_batches):
     name_for_merge = name_for_merge.replace("*",     "")
     name_for_merge = name_for_merge.replace(".root", "")
     merged_file    = os.path.join(args.work_dir, f"SIDIS_epip_Response_Matrices_from_RDataFrames_{name_for_merge}.root")
-    if(getattr(args, "listed_batches_complete", False)):
-        selected_batches = parse_batch_id_spec(getattr(args, "batch_ids", None), num_batches)
-        batch_indexes = selected_batches if(selected_batches is not None) else list(range(1, num_batches + 1))
-    else:
-        batch_indexes = list(range(1, num_batches + 1))
+    batch_indexes = merge_batch_indexes(args, num_batches)
     batch_files    = [expected_batch_root_path(args, batch_output_dir, i) for i in batch_indexes]
-    piece = required_batch_piece(args) if(getattr(args, "batch_ids", None) not in [None, ""]) else None
+    piece = required_batch_piece(args) if(merge_validates_batch_content(args)) else None
     if(piece in [None, ""]):
         missing_files = [bf for bf in batch_files if((not os.path.isfile(bf)) or (os.path.getsize(bf) <= 0))]
     else:
@@ -1732,6 +1831,9 @@ def main():
     elif((args.email_message     in [""]) and (args.email_message_job not in [""])):
         args.email_message     = args.email_message_job
 
+    if(getattr(args, "merge_only", False)):
+        hadd_response_batches(args, resolved_batch_output_dir(args, slurm=False), args.num_batches)
+        return
     if(args.mode == "make_batches"):
         make_batches_mode(args)
     elif(args.mode in ["sequential", "parallel"]):
