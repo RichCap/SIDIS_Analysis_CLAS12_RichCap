@@ -73,14 +73,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_nominal_baseline_Bank_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_nominal_baseline_Bank_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_nominal_baseline_Bank_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 170936,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630235",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "nominal__rec2",
@@ -143,7 +151,7 @@
         "rec2",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-14,93-152,154-162,164-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_nominal_rec2_Bank_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -152,14 +160,23 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 170941,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490515,
+      "reason": "",
       "array_id": "15630242",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-14,93-152,154-162,164-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "nominal__rec3",
@@ -222,7 +239,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-6,9-14,93-115,117-161",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_nominal_rec3_Bank_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -231,14 +248,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 170948,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490520,
+      "reason": "",
       "array_id": "15630244",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-6,9-14,93-115,117-161",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "dcfid_loose_el__baseline",
@@ -305,14 +331,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcfid_loose_el_baseline_Bank_cut_Complete_SIDIS_dcfid_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_dcfid_loose_el_baseline_Bank_cut_Complete_SIDIS_dcfid_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_dcfid_loose_el_baseline_Bank_cut_Complete_SIDIS_dcfid_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 170956,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630243",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "dcfid_loose_el__rec2",
@@ -375,7 +409,7 @@
         "rec2",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-6,9-13,94-162,164-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcfid_loose_el_rec2_Bank_cut_Complete_SIDIS_dcfid_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -384,14 +418,23 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 170966,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490527,
+      "reason": "",
       "array_id": "15630233",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-6,9-13,94-162,164-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "dcfid_loose_el__rec3",
@@ -454,7 +497,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-6,9-13,94-140,148-162,164-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcfid_loose_el_rec3_Bank_cut_Complete_SIDIS_dcfid_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -463,14 +506,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 170979,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490538,
+      "reason": "",
       "array_id": "15630237",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-6,9-13,94-140,148-162,164-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "dcfid_tight_el__baseline",
@@ -537,14 +589,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcfid_tight_el_baseline_Bank_cut_Complete_SIDIS_dcfid_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_dcfid_tight_el_baseline_Bank_cut_Complete_SIDIS_dcfid_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_dcfid_tight_el_baseline_Bank_cut_Complete_SIDIS_dcfid_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 170991,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630241",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "dcfid_tight_el__rec2",
@@ -607,7 +667,7 @@
         "rec2",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-5,9-13,93-112,114-147,149-162,164-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcfid_tight_el_rec2_Bank_cut_Complete_SIDIS_dcfid_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -616,14 +676,23 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171003,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490546,
+      "reason": "",
       "array_id": "15630240",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-5,9-13,93-112,114-147,149-162,164-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "dcfid_tight_el__rec3",
@@ -686,7 +755,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-3,9-13,93-107,109,111-126,134-140,148-153,156-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcfid_tight_el_rec3_Bank_cut_Complete_SIDIS_dcfid_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -695,14 +764,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171015,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490558,
+      "reason": "",
       "array_id": "15630251",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-3,9-13,93-107,109,111-126,134-140,148-153,156-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "dcfid_loose_pip__baseline",
@@ -769,14 +847,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcfid_loose_pip_baseline_Bank_cut_Complete_SIDIS_dcfid_loose_pip_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_dcfid_loose_pip_baseline_Bank_cut_Complete_SIDIS_dcfid_loose_pip_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_dcfid_loose_pip_baseline_Bank_cut_Complete_SIDIS_dcfid_loose_pip_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 171027,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630252",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "dcfid_loose_pip__rec2",
@@ -839,7 +925,7 @@
         "rec2",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-6,9-10,12-13,100,103-118,123-131,135-145,149-162,164-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcfid_loose_pip_rec2_Bank_cut_Complete_SIDIS_dcfid_loose_pip_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -848,14 +934,23 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171039,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490571,
+      "reason": "",
       "array_id": "15630246",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-6,9-10,12-13,100,103-118,123-131,135-145,149-162,164-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "dcfid_loose_pip__rec3",
@@ -918,7 +1013,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-6,9-14,109,111-112,130,134-162,164-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcfid_loose_pip_rec3_Bank_cut_Complete_SIDIS_dcfid_loose_pip_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -927,14 +1022,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171051,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490582,
+      "reason": "",
       "array_id": "15630260",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-6,9-14,109,111-112,130,134-162,164-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "dcfid_tight_pip__baseline",
@@ -1001,14 +1105,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcfid_tight_pip_baseline_Bank_cut_Complete_SIDIS_dcfid_tight_pip_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_dcfid_tight_pip_baseline_Bank_cut_Complete_SIDIS_dcfid_tight_pip_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_dcfid_tight_pip_baseline_Bank_cut_Complete_SIDIS_dcfid_tight_pip_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 171063,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630247",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "dcfid_tight_pip__rec2",
@@ -1071,7 +1183,7 @@
         "rec2",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-6,9-14,93-94,96-103,105-112,114-119,126-133,135-137,141-150,153-162,164-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcfid_tight_pip_rec2_Bank_cut_Complete_SIDIS_dcfid_tight_pip_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -1080,14 +1192,23 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171075,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490594,
+      "reason": "",
       "array_id": "15630248",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-6,9-14,93-94,96-103,105-112,114-119,126-133,135-137,141-150,153-162,164-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "dcfid_tight_pip__rec3",
@@ -1150,7 +1271,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-6,99,108-113,116-119,122,124-140,147-160",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcfid_tight_pip_rec3_Bank_cut_Complete_SIDIS_dcfid_tight_pip_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -1159,14 +1280,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171086,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490606,
+      "reason": "",
       "array_id": "15630249",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-6,99,108-113,116-119,122,124-140,147-160",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "pip_testdc_loose__baseline",
@@ -1233,14 +1363,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_pip_testdc_loose_baseline_Bank_cut_Complete_SIDIS_pip_testdc_loose_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_pip_testdc_loose_baseline_Bank_cut_Complete_SIDIS_pip_testdc_loose_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_pip_testdc_loose_baseline_Bank_cut_Complete_SIDIS_pip_testdc_loose_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 171101,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630268",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "pip_testdc_loose__rec2",
@@ -1303,7 +1441,7 @@
         "rec2",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-3,9-13,97-146,164-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_pip_testdc_loose_rec2_Bank_cut_Complete_SIDIS_pip_testdc_loose_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -1312,14 +1450,23 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171113,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490618,
+      "reason": "",
       "array_id": "15630265",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-3,9-13,97-146,164-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "pip_testdc_loose__rec3",
@@ -1382,7 +1529,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-14,93-123,140-161",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_pip_testdc_loose_rec3_Bank_cut_Complete_SIDIS_pip_testdc_loose_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -1391,14 +1538,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171126,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490630,
+      "reason": "",
       "array_id": "15630258",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-14,93-123,140-161",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "pip_testdc_tight__baseline",
@@ -1465,14 +1621,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_pip_testdc_tight_baseline_Bank_cut_Complete_SIDIS_pip_testdc_tight_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_pip_testdc_tight_baseline_Bank_cut_Complete_SIDIS_pip_testdc_tight_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_pip_testdc_tight_baseline_Bank_cut_Complete_SIDIS_pip_testdc_tight_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 171140,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630264",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "pip_testdc_tight__rec2",
@@ -1535,7 +1699,7 @@
         "rec2",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-7,12-13,93-94,99-109,111-112,123-132,147-161,165-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_pip_testdc_tight_rec2_Bank_cut_Complete_SIDIS_pip_testdc_tight_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -1544,14 +1708,23 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171152,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490642,
+      "reason": "",
       "array_id": "15630253",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-7,12-13,93-94,99-109,111-112,123-132,147-161,165-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "pip_testdc_tight__rec3",
@@ -1614,7 +1787,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-7,93-129,146-162,164-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_pip_testdc_tight_rec3_Bank_cut_Complete_SIDIS_pip_testdc_tight_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -1623,14 +1796,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171167,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490657,
+      "reason": "",
       "array_id": "15630266",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-7,93-129,146-162,164-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "dcv_loose_el__baseline",
@@ -1697,14 +1879,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcv_loose_el_baseline_Bank_cut_Complete_SIDIS_dcv_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_dcv_loose_el_baseline_Bank_cut_Complete_SIDIS_dcv_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_dcv_loose_el_baseline_Bank_cut_Complete_SIDIS_dcv_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 171180,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630255",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "dcv_loose_el__rec2",
@@ -1767,7 +1957,7 @@
         "rec2",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-3,5-6,9-13,94-114,150-162,164-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcv_loose_el_rec2_Bank_cut_Complete_SIDIS_dcv_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -1776,14 +1966,23 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171197,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490669,
+      "reason": "",
       "array_id": "15630259",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-3,5-6,9-13,94-114,150-162,164-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "dcv_loose_el__rec3",
@@ -1846,7 +2045,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-6,9-14,93-113,123-153,162,164-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcv_loose_el_rec3_Bank_cut_Complete_SIDIS_dcv_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -1855,14 +2054,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171208,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490684,
+      "reason": "",
       "array_id": "15630267",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-6,9-14,93-113,123-153,162,164-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "dcv_tight_el__baseline",
@@ -1929,14 +2137,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcv_tight_el_baseline_Bank_cut_Complete_SIDIS_dcv_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_dcv_tight_el_baseline_Bank_cut_Complete_SIDIS_dcv_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_dcv_tight_el_baseline_Bank_cut_Complete_SIDIS_dcv_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 171224,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630257",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "dcv_tight_el__rec2",
@@ -1999,7 +2215,7 @@
         "rec2",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-6,9-14,104-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcv_tight_el_rec2_Bank_cut_Complete_SIDIS_dcv_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -2008,14 +2224,23 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171237,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490697,
+      "reason": "",
       "array_id": "15630261",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-6,9-14,104-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "dcv_tight_el__rec3",
@@ -2078,7 +2303,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-6,8-13,109,111-112,129-131,133-135,137-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcv_tight_el_rec3_Bank_cut_Complete_SIDIS_dcv_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -2087,14 +2312,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171253,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490710,
+      "reason": "",
       "array_id": "15630263",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-6,8-13,109,111-112,129-131,133-135,137-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "dvz_loose_pip__baseline",
@@ -2161,14 +2395,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dvz_loose_pip_baseline_Bank_cut_Complete_SIDIS_dvz_loose_pip_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_dvz_loose_pip_baseline_Bank_cut_Complete_SIDIS_dvz_loose_pip_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_dvz_loose_pip_baseline_Bank_cut_Complete_SIDIS_dvz_loose_pip_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 171269,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630271",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "dvz_loose_pip__rec2",
@@ -2231,7 +2473,7 @@
         "rec2",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-6,9-14,97-162,164-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dvz_loose_pip_rec2_Bank_cut_Complete_SIDIS_dvz_loose_pip_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -2240,14 +2482,23 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171283,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490725,
+      "reason": "",
       "array_id": "15630262",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-6,9-14,97-162,164-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "dvz_loose_pip__rec3",
@@ -2310,7 +2561,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-4,93-104,109,111-112,122-123,125-150,167-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dvz_loose_pip_rec3_Bank_cut_Complete_SIDIS_dvz_loose_pip_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -2319,14 +2570,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171298,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490740,
+      "reason": "",
       "array_id": "15630276",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-4,93-104,109,111-112,122-123,125-150,167-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "dvz_tight_pip__baseline",
@@ -2393,14 +2653,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dvz_tight_pip_baseline_Bank_cut_Complete_SIDIS_dvz_tight_pip_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_dvz_tight_pip_baseline_Bank_cut_Complete_SIDIS_dvz_tight_pip_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_dvz_tight_pip_baseline_Bank_cut_Complete_SIDIS_dvz_tight_pip_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 171313,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630275",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "dvz_tight_pip__rec2",
@@ -2472,14 +2740,22 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168"
       ],
-      "status": "failed",
-      "pid": 171331,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1490755,
+      "reason": "",
+      "array_id": "15784654",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "1-168",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "dvz_tight_pip__rec3",
@@ -2542,7 +2818,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-5,93-99,108-126,143-162,164-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dvz_tight_pip_rec3_Bank_cut_Complete_SIDIS_dvz_tight_pip_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -2551,14 +2827,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171346,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490773,
+      "reason": "",
       "array_id": "15630272",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-5,93-99,108-126,143-162,164-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "pcalvol_loose__baseline",
@@ -2625,14 +2910,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_pcalvol_loose_baseline_Bank_cut_Complete_SIDIS_pcalvol_loose_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_pcalvol_loose_baseline_Bank_cut_Complete_SIDIS_pcalvol_loose_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_pcalvol_loose_baseline_Bank_cut_Complete_SIDIS_pcalvol_loose_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 171360,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630323",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "pcalvol_loose__rec2",
@@ -2695,7 +2988,7 @@
         "rec2",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-6,9-14,93-140,142-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_pcalvol_loose_rec2_Bank_cut_Complete_SIDIS_pcalvol_loose_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -2704,14 +2997,23 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171374,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490787,
+      "reason": "",
       "array_id": "15630290",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-6,9-14,93-140,142-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "pcalvol_loose__rec3",
@@ -2774,7 +3076,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-3,10-14,93-100,109,111-112,117-119,121-150,161-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_pcalvol_loose_rec3_Bank_cut_Complete_SIDIS_pcalvol_loose_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -2783,14 +3085,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171392,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490799,
+      "reason": "",
       "array_id": "15630287",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-3,10-14,93-100,109,111-112,117-119,121-150,161-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "pcalvol_tight__baseline",
@@ -2857,14 +3168,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_pcalvol_tight_baseline_Bank_cut_Complete_SIDIS_pcalvol_tight_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_pcalvol_tight_baseline_Bank_cut_Complete_SIDIS_pcalvol_tight_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_pcalvol_tight_baseline_Bank_cut_Complete_SIDIS_pcalvol_tight_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 171404,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630277",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "pcalvol_tight__rec2",
@@ -2927,7 +3246,7 @@
         "rec2",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-3,93-104,109,111-112,115-122,125-131,154-157,168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_pcalvol_tight_rec2_Bank_cut_Complete_SIDIS_pcalvol_tight_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -2936,14 +3255,23 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171417,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490815,
+      "reason": "",
       "array_id": "15630279",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-3,93-104,109,111-112,115-122,125-131,154-157,168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "pcalvol_tight__rec3",
@@ -3006,7 +3334,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-3,93-98,109,111-112,117-120,123-126,129-131,156-157,159,161-162,164-166",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_pcalvol_tight_rec3_Bank_cut_Complete_SIDIS_pcalvol_tight_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -3015,14 +3343,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171432,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490829,
+      "reason": "",
       "array_id": "15630278",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-3,93-98,109,111-112,117-120,123-126,129-131,156-157,159,161-162,164-166",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "ecband_loose_el__baseline",
@@ -3089,14 +3426,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_ecband_loose_el_baseline_Bank_cut_Complete_SIDIS_ecband_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_ecband_loose_el_baseline_Bank_cut_Complete_SIDIS_ecband_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_ecband_loose_el_baseline_Bank_cut_Complete_SIDIS_ecband_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 171446,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630307",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "ecband_loose_el__rec2",
@@ -3168,14 +3513,22 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168"
       ],
-      "status": "failed",
-      "pid": 171460,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1490843,
+      "reason": "",
+      "array_id": "15784669",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "1-168",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "ecband_loose_el__rec3",
@@ -3238,7 +3591,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-3,6-7,9-14,93-94,96-116,125-137,139-159,167-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_ecband_loose_el_rec3_Bank_cut_Complete_SIDIS_ecband_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -3247,14 +3600,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171474,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490858,
+      "reason": "",
       "array_id": "15630289",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-3,6-7,9-14,93-94,96-116,125-137,139-159,167-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "ecband_tight_el__baseline",
@@ -3321,14 +3683,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_ecband_tight_el_baseline_Bank_cut_Complete_SIDIS_ecband_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_ecband_tight_el_baseline_Bank_cut_Complete_SIDIS_ecband_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_ecband_tight_el_baseline_Bank_cut_Complete_SIDIS_ecband_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 171487,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630288",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "ecband_tight_el__rec2",
@@ -3400,14 +3770,22 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168"
       ],
-      "status": "failed",
-      "pid": 171502,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1490871,
+      "reason": "",
+      "array_id": "15784684",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "1-168",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "ecband_tight_el__rec3",
@@ -3470,7 +3848,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-14,93-99,101-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_ecband_tight_el_rec3_Bank_cut_Complete_SIDIS_ecband_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -3479,14 +3857,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171518,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490886,
+      "reason": "",
       "array_id": "15630293",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-14,93-99,101-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "ecthr_loose_el__baseline",
@@ -3553,14 +3940,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_ecthr_loose_el_baseline_Bank_cut_Complete_SIDIS_ecthr_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_ecthr_loose_el_baseline_Bank_cut_Complete_SIDIS_ecthr_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_ecthr_loose_el_baseline_Bank_cut_Complete_SIDIS_ecthr_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "failed",
-      "pid": 171532,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1490904,
+      "reason": "",
+      "array_id": "15784670",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "1-171",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "ecthr_loose_el__rec2",
@@ -3632,14 +4027,22 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168"
       ],
-      "status": "failed",
-      "pid": 171546,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1490923,
+      "reason": "",
+      "array_id": "15784671",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "1-168",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "ecthr_loose_el__rec3",
@@ -3702,7 +4105,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-4,9,13,93-139,141-153,155-161",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_ecthr_loose_el_rec3_Bank_cut_Complete_SIDIS_ecthr_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -3711,14 +4114,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171558,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490939,
+      "reason": "",
       "array_id": "15630294",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-4,9,13,93-139,141-153,155-161",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "ecthr_tight_el__baseline",
@@ -3785,14 +4197,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_ecthr_tight_el_baseline_Bank_cut_Complete_SIDIS_ecthr_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_ecthr_tight_el_baseline_Bank_cut_Complete_SIDIS_ecthr_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_ecthr_tight_el_baseline_Bank_cut_Complete_SIDIS_ecthr_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 171572,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630298",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "ecthr_tight_el__rec2",
@@ -3864,14 +4284,22 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168"
       ],
-      "status": "failed",
-      "pid": 171586,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1490954,
+      "reason": "",
+      "array_id": "15784674",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "1-168",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "ecthr_tight_el__rec3",
@@ -3934,7 +4362,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-7,9-14,93-146,148-162,164-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_ecthr_tight_el_rec3_Bank_cut_Complete_SIDIS_ecthr_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -3943,14 +4371,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171594,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490964,
+      "reason": "",
       "array_id": "15630291",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-7,9-14,93-146,148-162,164-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "dcfidref_loose_el__baseline",
@@ -4017,14 +4454,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcfidref_loose_el_baseline_Bank_cut_Complete_SIDIS_dcfidref_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_dcfidref_loose_el_baseline_Bank_cut_Complete_SIDIS_dcfidref_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_dcfidref_loose_el_baseline_Bank_cut_Complete_SIDIS_dcfidref_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 171611,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630313",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "dcfidref_loose_el__rec2",
@@ -4096,14 +4541,22 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168"
       ],
-      "status": "failed",
-      "pid": 171625,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1490981,
+      "reason": "",
+      "array_id": "15784673",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "1-168",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "dcfidref_loose_el__rec3",
@@ -4166,7 +4619,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-3,94-159,161-162,164-165,167-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcfidref_loose_el_rec3_Bank_cut_Complete_SIDIS_dcfidref_loose_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -4175,14 +4628,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171641,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1490995,
+      "reason": "",
       "array_id": "15630317",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-3,94-159,161-162,164-165,167-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "dcfidref_tight_el__baseline",
@@ -4249,14 +4711,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcfidref_tight_el_baseline_Bank_cut_Complete_SIDIS_dcfidref_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_dcfidref_tight_el_baseline_Bank_cut_Complete_SIDIS_dcfidref_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_dcfidref_tight_el_baseline_Bank_cut_Complete_SIDIS_dcfidref_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "failed",
-      "pid": 171668,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491012,
+      "reason": "",
+      "array_id": "15784683",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "1-171",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "dcfidref_tight_el__rec2",
@@ -4328,14 +4798,22 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168"
       ],
-      "status": "failed",
-      "pid": 171686,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491029,
+      "reason": "",
+      "array_id": "15784685",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "1-168",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "dcfidref_tight_el__rec3",
@@ -4398,7 +4876,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-3,94,96-101,104-142,147-162,164-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_dcfidref_tight_el_rec3_Bank_cut_Complete_SIDIS_dcfidref_tight_el_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -4407,14 +4885,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171717,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1491041,
+      "reason": "",
       "array_id": "15630305",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-3,94,96-101,104-142,147-162,164-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "eS1o__baseline",
@@ -4481,14 +4968,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_eS1o_baseline_Bank_cut_Complete_SIDIS_eS1o_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_eS1o_baseline_Bank_cut_Complete_SIDIS_eS1o_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_eS1o_baseline_Bank_cut_Complete_SIDIS_eS1o_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 171748,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630295",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "eS1o__rec2",
@@ -4560,14 +5055,22 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168"
       ],
-      "status": "failed",
-      "pid": 171778,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491056,
+      "reason": "",
+      "array_id": "15784695",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "1-168",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "eS1o__rec3",
@@ -4639,14 +5142,22 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168"
       ],
-      "status": "failed",
-      "pid": 171792,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491079,
+      "reason": "",
+      "array_id": "15784680",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "1-168",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "eS2o__baseline",
@@ -4713,14 +5224,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_eS2o_baseline_Bank_cut_Complete_SIDIS_eS2o_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_eS2o_baseline_Bank_cut_Complete_SIDIS_eS2o_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_eS2o_baseline_Bank_cut_Complete_SIDIS_eS2o_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "failed",
-      "pid": 171805,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491091,
+      "reason": "",
+      "array_id": "15784688",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "1-171",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "eS2o__rec2",
@@ -4792,14 +5311,22 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168"
       ],
-      "status": "failed",
-      "pid": 171838,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491105,
+      "reason": "",
+      "array_id": "15784687",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "1-168",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "eS2o__rec3",
@@ -4862,7 +5389,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-5,9-13,93,105-109,111-113,116-118,120-127,131-142,147-162,164-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_eS2o_rec3_Bank_cut_Complete_SIDIS_eS2o_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -4871,14 +5398,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171871,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1491119,
+      "reason": "",
       "array_id": "15630314",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-5,9-13,93,105-109,111-113,116-118,120-127,131-142,147-162,164-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "eS3o__baseline",
@@ -4945,14 +5481,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_eS3o_baseline_Bank_cut_Complete_SIDIS_eS3o_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_eS3o_baseline_Bank_cut_Complete_SIDIS_eS3o_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_eS3o_baseline_Bank_cut_Complete_SIDIS_eS3o_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "failed",
-      "pid": 171901,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491135,
+      "reason": "",
+      "array_id": "15784676",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "1-171",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "eS3o__rec2",
@@ -5015,7 +5559,7 @@
         "rec2",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-5,9-13,105,108-159,161-162,164-165,167-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_eS3o_rec2_Bank_cut_Complete_SIDIS_eS3o_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -5024,14 +5568,23 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171934,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1491147,
+      "reason": "",
       "array_id": "15630318",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-5,9-13,105,108-159,161-162,164-165,167-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "eS3o__rec3",
@@ -5094,7 +5647,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-13,93,96-118,128-131,133-135,139-151,158-159,161-162,164-165,167-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_eS3o_rec3_Bank_cut_Complete_SIDIS_eS3o_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -5103,14 +5656,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 171961,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1491163,
+      "reason": "",
       "array_id": "15630315",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-13,93,96-118,128-131,133-135,139-151,158-159,161-162,164-165,167-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "eS4o__baseline",
@@ -5177,14 +5739,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_eS4o_baseline_Bank_cut_Complete_SIDIS_eS4o_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_eS4o_baseline_Bank_cut_Complete_SIDIS_eS4o_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_eS4o_baseline_Bank_cut_Complete_SIDIS_eS4o_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "failed",
-      "pid": 171978,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491177,
+      "reason": "",
+      "array_id": "15784690",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "1-171",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "eS4o__rec2",
@@ -5247,7 +5817,7 @@
         "rec2",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-5,105,108-109,111-114,117-119,132-159,161-162",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_eS4o_rec2_Bank_cut_Complete_SIDIS_eS4o_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -5256,14 +5826,23 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 172002,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1491196,
+      "reason": "",
       "array_id": "15630300",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-5,105,108-109,111-114,117-119,132-159,161-162",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "eS4o__rec3",
@@ -5326,7 +5905,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-6,9-14,94-109,111-116,125-137,144-159,161-162,164-165,167-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_eS4o_rec3_Bank_cut_Complete_SIDIS_eS4o_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -5335,14 +5914,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 172028,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1491212,
+      "reason": "",
       "array_id": "15630296",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-6,9-14,94-109,111-116,125-137,144-159,161-162,164-165,167-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "eS5o__baseline",
@@ -5409,14 +5997,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_eS5o_baseline_Bank_cut_Complete_SIDIS_eS5o_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_eS5o_baseline_Bank_cut_Complete_SIDIS_eS5o_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_eS5o_baseline_Bank_cut_Complete_SIDIS_eS5o_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "failed",
-      "pid": 172059,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491237,
+      "reason": "",
+      "array_id": "15784689",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "1-171",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "eS5o__rec2",
@@ -5488,14 +6084,22 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168"
       ],
-      "status": "failed",
-      "pid": 172100,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491257,
+      "reason": "",
+      "array_id": "15784696",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "1-168",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "eS5o__rec3",
@@ -5558,7 +6162,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-5,7,9-14,96-101,109,111-112,119-132,141-153",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_eS5o_rec3_Bank_cut_Complete_SIDIS_eS5o_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -5567,14 +6171,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 172142,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1491280,
+      "reason": "",
       "array_id": "15630308",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-5,7,9-14,96-101,109,111-112,119-132,141-153",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "eS6o__baseline",
@@ -5641,14 +6254,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_eS6o_baseline_Bank_cut_Complete_SIDIS_eS6o_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_eS6o_baseline_Bank_cut_Complete_SIDIS_eS6o_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_eS6o_baseline_Bank_cut_Complete_SIDIS_eS6o_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 172223,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630299",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "eS6o__rec2",
@@ -5711,7 +6332,7 @@
         "rec2",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-5,9-13,94-96,98-100,106-121,123-162,164-165,167-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_eS6o_rec2_Bank_cut_Complete_SIDIS_eS6o_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -5720,14 +6341,23 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 172280,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1491296,
+      "reason": "",
       "array_id": "15630316",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-5,9-13,94-96,98-100,106-121,123-162,164-165,167-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "eS6o__rec3",
@@ -5790,7 +6420,7 @@
         "rec3",
         "-lbc",
         "-bids",
-        "1-168",
+        "2-6,93-122,124-127,129-137,146-162,164-168",
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_eS6o_rec3_Bank_cut_Complete_SIDIS_eS6o_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
@@ -5799,14 +6429,23 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168",
+        "-rtb"
       ],
-      "status": "failed",
-      "pid": 172332,
-      "reason": "histogram pipeline exited 1",
+      "status": "running",
+      "pid": 1491313,
+      "reason": "",
       "array_id": "15630297",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "2-6,93-122,124-127,129-137,146-162,164-168",
+      "replace_timeout_batches": true,
+      "merge_only": false
     },
     {
       "id": "no_sector_pcal__baseline",
@@ -5873,14 +6512,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_no_sector_pcal_baseline_Bank_cut_Complete_SIDIS_no_sector_pcal_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_no_sector_pcal_baseline_Bank_cut_Complete_SIDIS_no_sector_pcal_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_no_sector_pcal_baseline_Bank_cut_Complete_SIDIS_no_sector_pcal_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "blocked",
+      "status": "stream_ready",
       "pid": 172355,
-      "reason": "merge blocked because another stream failed",
+      "reason": "",
       "array_id": "15630306",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "no_sector_pcal__rec2",
@@ -5952,14 +6599,22 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168"
       ],
-      "status": "failed",
-      "pid": 172379,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491334,
+      "reason": "",
+      "array_id": "15784702",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "1-168",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "no_sector_pcal__rec3",
@@ -6031,14 +6686,22 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168"
       ],
-      "status": "failed",
-      "pid": 172398,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491358,
+      "reason": "",
+      "array_id": "15784698",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "1-168",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "no_valerii_knockout__baseline",
@@ -6105,14 +6768,22 @@
         "-bod",
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_no_valerii_knockout_baseline_Bank_cut_Complete_SIDIS_no_valerii_knockout_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
-        "Only_3D_Sys3D_sys3d_recs3_no_valerii_knockout_baseline_Bank_cut_Complete_SIDIS_no_valerii_knockout_Response_Matrices_Final_Thesis_Files_11_28_2026"
+        "Only_3D_Sys3D_sys3d_recs3_no_valerii_knockout_baseline_Bank_cut_Complete_SIDIS_no_valerii_knockout_Response_Matrices_Final_Thesis_Files_11_28_2026",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "failed",
-      "pid": 172417,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491381,
+      "reason": "",
+      "array_id": "15784703",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "1-171",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "no_valerii_knockout__rec2",
@@ -6184,14 +6855,22 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168"
       ],
-      "status": "failed",
-      "pid": 172429,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491401,
+      "reason": "",
+      "array_id": "15784705",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "1-168",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "no_valerii_knockout__rec3",
@@ -6263,14 +6942,22 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168"
       ],
-      "status": "failed",
-      "pid": 172459,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491419,
+      "reason": "",
+      "array_id": "15784699",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "1-168",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "noSmear__baseline",
@@ -6338,14 +7025,22 @@
         "/lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_noSmear_baseline_Bank_cut_Complete_SIDIS_noSmear_Response_Matrices_Final_Thesis_Files_11_28_2026",
         "-rsn",
         "Only_3D_Sys3D_sys3d_recs3_noSmear_baseline_Bank_cut_Complete_SIDIS_noSmear_Response_Matrices_Final_Thesis_Files_11_28_2026",
-        "-us"
+        "-us",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-171"
       ],
-      "status": "failed",
-      "pid": 172477,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491441,
+      "reason": "",
+      "array_id": "15784700",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-171",
+      "retry_batch_ids": "1-171",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "noSmear__rec2",
@@ -6418,14 +7113,22 @@
         "recs",
         "-brw",
         "-ci",
-        "2"
+        "2",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168"
       ],
-      "status": "failed",
-      "pid": 172489,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491456,
+      "reason": "",
+      "array_id": "15784697",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "1-168",
+      "replace_timeout_batches": false,
+      "merge_only": false
     },
     {
       "id": "noSmear__rec3",
@@ -6498,14 +7201,22 @@
         "recs",
         "-brw",
         "-ci",
-        "3"
+        "3",
+        "-st",
+        "24:00:00",
+        "-mbids",
+        "1-168"
       ],
-      "status": "failed",
-      "pid": 172502,
-      "reason": "histogram pipeline exited 1",
-      "array_id": "",
+      "status": "running",
+      "pid": 1491480,
+      "reason": "",
+      "array_id": "15784704",
       "external_merge": false,
-      "auto_merge": false
+      "auto_merge": false,
+      "merge_batch_ids": "1-168",
+      "retry_batch_ids": "1-168",
+      "replace_timeout_batches": false,
+      "merge_only": false
     }
   ],
   "phase2": [
@@ -6522,7 +7233,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -6627,7 +7338,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -6643,7 +7354,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -6748,7 +7459,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -6764,7 +7475,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -6869,7 +7580,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -6885,7 +7596,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -6990,7 +7701,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -7006,7 +7717,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -7111,7 +7822,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -7127,7 +7838,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -7232,7 +7943,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -7248,7 +7959,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -7353,7 +8064,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -7369,7 +8080,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -7474,7 +8185,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -7490,7 +8201,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -7595,7 +8306,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -7611,7 +8322,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -7716,7 +8427,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -7732,7 +8443,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -7837,7 +8548,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -7853,7 +8564,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -7958,7 +8669,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -7974,7 +8685,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -8079,7 +8790,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -8095,7 +8806,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -8200,7 +8911,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -8216,7 +8927,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -8321,7 +9032,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -8337,7 +9048,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -8442,7 +9153,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -8458,7 +9169,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -8563,7 +9274,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -8579,7 +9290,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -8684,7 +9395,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -8700,7 +9411,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -8805,7 +9516,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -8821,7 +9532,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -8926,7 +9637,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -8942,7 +9653,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -9047,7 +9758,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -9063,7 +9774,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -9168,7 +9879,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -9184,7 +9895,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -9289,7 +10000,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -9305,7 +10016,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -9410,7 +10121,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -9426,7 +10137,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -9531,7 +10242,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -9547,7 +10258,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -9652,7 +10363,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -9668,7 +10379,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -9773,7 +10484,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -9789,7 +10500,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -9894,7 +10605,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -9910,7 +10621,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -10015,7 +10726,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -10031,7 +10742,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -10136,7 +10847,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -10152,7 +10863,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -10257,7 +10968,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -10273,7 +10984,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -10378,7 +11089,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -10394,7 +11105,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -10499,7 +11210,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -10515,7 +11226,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -10620,7 +11331,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -10636,7 +11347,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -10741,7 +11452,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": false
     },
     {
@@ -10757,7 +11468,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "failed",
+      "status": "waiting_phase1",
       "bins": {
         "1": {
           "status": "pending",
@@ -10862,7 +11573,7 @@
           "where": ""
         }
       },
-      "reason": "phase1 failed",
+      "reason": "",
       "unsmeared": true
     }
   ],
@@ -10871,5 +11582,7 @@
   "second_comparison": "RecW3",
   "physics_iteration": "",
   "physics_spline_file": "",
+  "phase1_slurm_time": "24:00:00",
+  "retry_missing_batches": true,
   "email": true
 }

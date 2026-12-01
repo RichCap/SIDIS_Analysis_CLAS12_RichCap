@@ -4,3 +4,9 @@
 wall_time: 164.91 s
 peak_memory: 613.41 MB
 
+
+===== Submit_Full_Histogram_Creation_Pipeline.py start 2026-11-30T15:44:14 name=Sys3D_sys3d_recs3_eS5o_rec2 mode=hybrid email=none =====
+=== TASK: Only_3D-slurm-slurm-submit | cut=cut_Complete_SIDIS_eS5o | mode=slurm | rc=0 ===
+wall_time: 123.48 s
+peak_memory: 610.27 MB
+
