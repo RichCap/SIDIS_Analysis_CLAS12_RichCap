@@ -327,6 +327,7 @@ def parse_args():
                    type=int,
                    default=None,
                    help="Concurrent batch jobs for the Only_5D product only. Unset → use --jobs; 0 → skip this product.\n")
+    p.add_argument("--recs3_only", action="store_true", help="Only the five plain RecS3 diagnostics and 5D response matrix.")
     p.add_argument("-jrcw", "--jobs_recw",
                    type=int,
                    default=0,
@@ -405,18 +406,22 @@ def parse_args():
     p.add_argument("--recw_retry", action="append", nargs=2, metavar=("STREAM", "BATCH_IDS"),
                    help="Recover specific Rec Weight Creation batches in local parallel mode. Repeat for each stream.")
     args = p.parse_args()
+    if(args.recs3_only):
+        args.skip_acceptance = True
+        args.cumulative_iteration = 3
+        args.reconstruction_weight = "recs"
     requests = args.recw_retry or []
     args.recw_retry = {}
-    if requests:
-        if args.mode != "parallel" or not args.hybrid_date or args.batch_ids or args.replace_listed_batches:
+    if(requests):
+        if(args.mode != "parallel" or not args.hybrid_date or args.batch_ids or args.replace_listed_batches):
             p.error("--recw_retry requires local parallel mode and the original --hybrid_date; it supplies its own batch IDs.")
         products, _ = selected_products(args)
-        if [item["key"] for item, jobs in products] != ["RecW_Creation"]:
+        if([item["key"] for item, jobs in products] != ["RecW_Creation"]):
             p.error("--recw_retry requires RecW_Creation as the sole selected product.")
         for stream, ids in requests:
-            if stream not in RECW_STREAMS or stream in args.recw_retry:
+            if(stream not in RECW_STREAMS or stream in args.recw_retry):
                 p.error("Unknown or repeated Rec Weight Creation stream: %s" % stream)
-            if not re.fullmatch(r"[1-9][0-9]*(,[1-9][0-9]*)*", ids):
+            if(not re.fullmatch(r"[1-9][0-9]*(,[1-9][0-9]*)*", ids)):
                 p.error("--recw_retry expects a comma-separated list of positive batch numbers.")
             args.recw_retry[stream] = ids
     return args
@@ -811,10 +816,16 @@ def product_job_count(args, product):
         return int(args.jobs)
     return int(override)
 
+def requested_products(args):
+    if(not getattr(args, "recs3_only", False)):
+        return PRODUCTS
+    return [{"key": task, "label": task, "name_fmt": "{shared}_" + task, "jobs_attr": "jobs", "pipeline_flags": ["--no_make_2D", "--no_make_2D_rho"], "extra": ["--unfold_5D_only", "--recw_creation", "--recw_task", task, "--reconstruction_weight", "recs", "--cumulative_iteration", "3"]} for task in ("hist_recs_plain3", "matrix_recs_plain3") ]
+
+
 def selected_products(args):
     # Returns [(product, jobs), ...] for products with jobs > 0. Validates no negative job counts.
     selected, skipped = [], []
-    for product in PRODUCTS:
+    for product in requested_products(args):
         jobs = product_job_count(args, product)
         attr = product.get("jobs_attr", "jobs")
         override = getattr(args, attr, None) if(attr not in [None, ""]) else None
@@ -830,7 +841,7 @@ def selected_products(args):
 def format_product_jobs_plan(args):
     # Human-readable Stage-2 plan for logging.
     lines = []
-    for product in PRODUCTS:
+    for product in requested_products(args):
         jobs = product_job_count(args, product)
         attr = product.get("jobs_attr", "jobs")
         override = getattr(args, attr, None) if(attr not in [None, ""]) else None
@@ -913,7 +924,7 @@ def build_pipeline_cmd(args, cut_name, product, pure_hpp, comb_hpp, mode=None, s
     # This comparison loads the physics Spline and does not load legacy Acc.
     if(product.get("key") in ["Iter1_AllWeights", "RecW_Creation"]):
         use_hpp = False
-    if(bool(getattr(args, "physics_spline_only", False))):
+    if(getattr(args, "recs3_only", False) or bool(getattr(args, "physics_spline_only", False))):
         use_hpp = False
     cmd.extend(["--data_root", str(args.data_root)])
     cmd.extend(["-m", run_mode])
@@ -966,7 +977,7 @@ def build_pipeline_cmd(args, cut_name, product, pure_hpp, comb_hpp, mode=None, s
         cmd.extend(["--jobs", str(job_n)])
     local_allweights = args.mode == "parallel" and product.get("key") == "Iter1_AllWeights" and getattr(args, "weight_half", None) in ("A", "B")
     recovery_ids = getattr(args, "recw_retry", {}).get(getattr(args, "recw_task", None))
-    if((local_allweights or recovery_ids) and batch_output_dir is None):
+    if((local_allweights or recovery_ids or (getattr(args, "recs3_only", False) and run_mode == "slurm")) and batch_output_dir is None):
         batch_output_dir, run_subdir_name = hybrid_batch_paths(args, cut_name, product)
     if(batch_output_dir not in [None, ""]):
         cmd.extend(["--batch_output_dir", str(batch_output_dir)])
@@ -988,6 +999,8 @@ def build_pipeline_cmd(args, cut_name, product, pure_hpp, comb_hpp, mode=None, s
         # Standalone local A/B runs use their requested worker pool. Campaigns retain their shared limits.
         if(not local_allweights or args.systematic_runs or args.histogram_local_cap is not None or args.campaign_worker_name):
             cmd.extend(["-crm", mode_name])
+    elif(getattr(args, "recs3_only", False)):
+        cmd.extend(["--slurm_mem", recw_stream_memory(product["key"]), "--slurm_cpus", "1"])
     elif((product.get("key") == "RecW_Creation") and (getattr(args, "recw_task", None) in RECW_STREAMS)):
         cmd.extend(["--slurm_mem", recw_stream_memory(args.recw_task), "--slurm_cpus", "1"])
     elif(getattr(args, "slurm_mem", None) not in [None, ""]):
@@ -1574,6 +1587,8 @@ def main():
             args.physics_iteration_resolved = ""
         else:
             resolve_physics_header(args)
+    elif(args.recs3_only):
+        args.physics_iteration_resolved = ""
     else:
         resolve_physics_header(args)
 

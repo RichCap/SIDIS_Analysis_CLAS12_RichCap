@@ -154,7 +154,7 @@ def parse_args():
                         help='Book the baseline 5D slices and the variable-versus-index histograms used to derive RecW. Does not apply a reconstruction weight.\n')
     parser.add_argument('-rt', '--recw_task',
                         default=None,
-                        choices=['hist_plain', 'hist_spline', 'hist_recs_plain1', 'hist_recs_spline1', 'hist_recs_plain2', 'matrix_recs_spline1', 'matrix_recs_plain2'],
+                        choices=['hist_plain', 'hist_spline', 'hist_recs_plain1', 'hist_recs_spline1', 'hist_recs_plain2', 'matrix_recs_spline1', 'matrix_recs_plain2', 'hist_recs_plain3', 'matrix_recs_plain3'],
                         help='Rec Weight Creation stream. Histogram streams book the five fine variables. Matrix streams book only that response matrix.\n')
     parser.add_argument('-rwgt', '--reconstruction_weight',
                         type=str,

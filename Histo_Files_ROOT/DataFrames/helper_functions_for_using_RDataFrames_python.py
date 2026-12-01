@@ -971,8 +971,8 @@ def recw_creation_request(args):
         return ("RecS", "Event_Weight_RecS", False)
     if(task == "hist_recs_spline1"):
         return ("RecSSpline", "Event_Weight_RecSSpline", False)
-    if(task == "hist_recs_plain2"):
-        return ("RecS2", "Event_Weight_RecS", False)
+    if(task in ("hist_recs_plain2", "hist_recs_plain3")):
+        return ("RecS" + task[-1], "Event_Weight_RecS", False)
     return None
 
 
@@ -1048,9 +1048,10 @@ def recw_matrix_weight_specs(task, exclude_reconstruction):
     if(task == "matrix_recs_spline1"):
         column = recw_requested_weight("RecSSpline", exclude_reconstruction, "Event_Weight_RecSSpline")
         return [("RecSSpline", column)]
-    if(task == "matrix_recs_plain2"):
-        column = recw_requested_weight("RecS2", exclude_reconstruction, "Event_Weight_RecS")
-        return [("RecS2", column)]
+    if(task in ("matrix_recs_plain2", "matrix_recs_plain3")):
+        tag = "RecS" + task[-1]
+        column = recw_requested_weight(tag, exclude_reconstruction, "Event_Weight_RecS")
+        return [(tag, column)]
     return None
 
 
