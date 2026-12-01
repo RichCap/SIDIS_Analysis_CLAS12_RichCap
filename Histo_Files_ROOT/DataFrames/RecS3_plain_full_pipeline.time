@@ -1,0 +1,10 @@
+
+===== Submit_Full_Histogram_Creation_Pipeline.py start 2026-12-01T15:08:05 name=RecS3_plain mode=slurm email=runner =====
+=== TASK: hist_recs_plain3-slurm | cut=cut_Complete_SIDIS | mode=slurm | rc=0 ===
+wall_time: 4.90 s
+peak_memory: 603.22 MB
+
+=== TASK: matrix_recs_plain3-slurm | cut=cut_Complete_SIDIS | mode=slurm | rc=0 ===
+wall_time: 2.69 s
+peak_memory: 603.22 MB
+
