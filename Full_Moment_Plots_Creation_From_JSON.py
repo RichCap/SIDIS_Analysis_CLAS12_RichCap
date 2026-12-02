@@ -442,7 +442,21 @@ def parse_args():
                    default="",
                    help="Write the RMS PDFs in this directory instead of the campaign mosaic directory.\n")
 
-    return p.parse_args()
+    p.add_argument("--marker_size", type=float, default=1.75, help="Data marker size in a mosaic.")
+    p.add_argument("--non_diamond_marker_offset", type=float, default=0.0,
+                   help="Size adjustment for data markers other than filled diamonds.")
+    p.add_argument("--hide_width_flags", action="store_true",
+                   help="Draw flagged widths as ordinary points with their uncertainties.")
+    p.add_argument("--fit_opacity", type=float, default=0.45, help="Fit line opacity (0 to 1).")
+    p.add_argument("--fit_to_bin_edges", action="store_true", help="Extend fits to the outer edges of their measured bins.")
+    p.add_argument("--width_mosaic", choices=["lnA0", "width"], help="Draw a width-extraction observable from its saved run.")
+    p.add_argument("--width_run", help="Directory containing kt2_points.tsv and kt2_results.tsv.")
+    args = p.parse_args()
+    if not 0 <= args.fit_opacity <= 1 or args.marker_size + min(0, args.non_diamond_marker_offset) <= 0:
+        p.error("Fit opacity must be in [0,1] and marker size must be positive.")
+    if bool(args.width_run) != bool(args.width_mosaic):
+        p.error("--width_mosaic and --width_run must be supplied together.")
+    return args
 
 # ------------------------------------------------------------
 # Small helpers
@@ -682,10 +696,17 @@ def compute_global_x_range(args, grouped, info_map):
             # xval = info_map[key_str]["z_range"][0] if(args.x_mode == "z") else info_map[key_str]["pTrange"][0]
             # xval = float(xval)
             xval = plotted_x_value(args, info_map[key_str])
-            if((xmin is None) or (xval < xmin)):
-                xmin = xval
-            if((xmax is None) or (xval > xmax)):
-                xmax = xval
+            lo = hi = xval
+            if getattr(args, "fit_to_bin_edges", False):
+                info = info_map[key_str]
+                if str(args.x_mode).lower() == "z":
+                    lo, hi = info["z_range"][1:]
+                else:
+                    lo, hi = (transverse_displayed_edge(edge, args) for edge in info["pTrange"][1:])
+            if((xmin is None) or (lo < xmin)):
+                xmin = lo
+            if((xmax is None) or (hi > xmax)):
+                xmax = hi
     if((xmin is None) or (xmax is None)):
         return 0.0, 1.0
     if(xmin == xmax):
@@ -911,6 +932,18 @@ def build_spline_graph(args, spline_models, info_map, sid, series_map, y_par):
         return None
 
     x_grid = np.linspace(float(x_min), float(x_max), 200)
+    if getattr(args, "fit_to_bin_edges", False):
+        along_z = str(args.x_mode).lower() == "z"
+        ranges = [info_map[key]["z_range" if along_z else "pTrange"] for _, _, _, key in pts]
+        lo = min(bounds[1] for bounds in ranges)
+        hi = max(bounds[2] for bounds in ranges)
+        if not along_z:
+            lo, hi = transverse_displayed_edge(lo, args), transverse_displayed_edge(hi, args)
+        # Retain the original samples throughout the measured interval.
+        step = (x_max - x_min) / (len(x_grid) - 1)
+        left = np.linspace(lo, x_min, max(1, int(np.ceil((x_min - lo) / step))) + 1)[:-1]
+        right = np.linspace(x_max, hi, max(1, int(np.ceil((hi - x_max) / step))) + 1)[1:]
+        x_grid = np.concatenate([left, x_grid, right])
 
     # UPDATED: build correct query points based on dimension_mode
     if(str(args.x_mode).lower() == "z"):
@@ -963,7 +996,7 @@ def build_spline_graph(args, spline_models, info_map, sid, series_map, y_par):
             y_draw = y_draw / scale
         gr_spline.SetPoint(ip, float(xx), y_draw)
 
-    gr_spline.SetLineColorAlpha(int(series_map[sid]["color"]), 0.45)
+    gr_spline.SetLineColorAlpha(int(series_map[sid]["color"]), getattr(args, "fit_opacity", 0.45))
     gr_spline.SetLineWidth(2)
     gr_spline.SetLineStyle(1)
     gr_spline.SetMarkerColorAlpha(int(series_map[sid]["color"]), 0.45)
@@ -1426,7 +1459,7 @@ def stagger_display_x(args, series_map, sid_list):
             drawn[(sid, ip)] = float(xx) + (rank - zero_rank) * step
     return drawn
 
-def draw_mosaic(args, grouped, fit_dict, info_map, q2y_ranges, fit_set, y_par, x_range, y_range, spline_models={}, y_axis_title_override=None, canvas_name_suffix="", title_space_override=None, force_log_y=False):
+def draw_mosaic(args, grouped, fit_dict, info_map, q2y_ranges, fit_set, y_par, x_range, y_range, spline_models={}, y_axis_title_override=None, canvas_name_suffix="", title_space_override=None, force_log_y=False, prepared_series=None):
     mapping, max_cols, nrows = build_layout_map(args)
     cname = f"c_mosaic_{y_par}{canvas_name_suffix}"
     c1 = ROOT.TCanvas(cname, cname, int(args.canvas_width), int(args.canvas_height))
@@ -1451,6 +1484,8 @@ def draw_mosaic(args, grouped, fit_dict, info_map, q2y_ranges, fit_set, y_par, x
             title_space = 0.115
     # x_axis_title = "z" if(str(args.x_mode).lower() == "z") else "P_{T}"
     x_axis_title = x_axis_symbol(args)
+    if getattr(args, "width_mosaic", None) == "lnA0":
+        x_axis_title += " [GeV^{2}]"
     if(y_axis_title_override is not None):
         y_axis_title = str(y_axis_title_override)
     elif(getattr(args, "y_title", None) not in [None, ""]):
@@ -1578,7 +1613,10 @@ def draw_mosaic(args, grouped, fit_dict, info_map, q2y_ranges, fit_set, y_par, x
         frame.GetXaxis().SetNdivisions(505)
         frame.GetYaxis().SetNdivisions(505)
 
-        series_map = build_series_for_q2y(args, grouped, fit_dict, info_map, q2y_bin, y_par)
+        if prepared_series is None:
+            series_map = build_series_for_q2y(args, grouped, fit_dict, info_map, q2y_bin, y_par)
+        else:
+            series_map = prepared_series.get(q2y_bin, {})
         sid_list = sorted(list(series_map.keys()), key=lambda ss: int(ss) if(re.fullmatch(r"\d+", ss)) else ss)
         x_draw = stagger_display_x(args, series_map, sid_list)
 
@@ -1594,6 +1632,16 @@ def draw_mosaic(args, grouped, fit_dict, info_map, q2y_ranges, fit_set, y_par, x
             if(gr_spline is not None):
                 gr_spline.Draw("L SAME")
                 c1._keepalive.append(gr_spline)
+
+            segment = series_map[sid].get("fit_segment")
+            if segment:
+                line = ROOT.TGraph(2)
+                for index, (xx, yy) in enumerate(segment):
+                    line.SetPoint(index, xx, yy)
+                line.SetLineColorAlpha(int(series_map[sid]["color"]), args.fit_opacity)
+                line.SetLineWidth(2)
+                line.Draw("L SAME")
+                c1._keepalive.append(line)
 
             pts = series_map[sid]["points"]
             sys_errors = series_map[sid].get("sys_errors")
@@ -1622,9 +1670,19 @@ def draw_mosaic(args, grouped, fit_dict, info_map, q2y_ranges, fit_set, y_par, x
                     xerr = 0.5 * float(args.x_error_fraction) * float(xw)
                 gr.SetPointError(ip, float(xerr), float(ey))
             style_graph(gr, series_map[sid]["color"], series_map[sid]["marker"], line_width=2 if("pdf" not in str(args.formats)) else 1)
+            marker_size = getattr(args, "marker_size", 1.75)
+            if series_map[sid]["marker"] != ROOT.kFullDiamond:
+                marker_size += getattr(args, "non_diamond_marker_offset", 0.0)
+            gr.SetMarkerSize(marker_size)
             draw_opt = data_graph_draw_option(args)
             gr.Draw(draw_opt)
             c1._keepalive.append(gr)
+            for xx, yy in series_map[sid].get("flagged", []):
+                star = ROOT.TMarker(xx, yy, 29)
+                star.SetMarkerSize(args.marker_size + 1.65)
+                star.SetMarkerColor(ROOT.kRed + 1)
+                star.Draw()
+                c1._keepalive.append(star)
 
         if(args.draw_legends):
             # legend_title = "P_{T} Bins" if(args.x_mode == "z") else "z Bins"
@@ -3824,6 +3882,11 @@ def draw_systematic_rms_mosaics(args):
 
 def main():
     args = parse_args()
+    if args.width_mosaic:
+        args.thesis_title = True
+        args.pad_label_mode = "bin_center"
+        if args.name == "Mosaic_Image":
+            args.name = "lnA0_vs_PT2_all_Q2y" if args.width_mosaic == "lnA0" else "kT2_vs_z_all_Q2y"
     if(getattr(args, "diag_bin_widths", False)):
         run_diag_bin_widths(args)
         return
@@ -3837,6 +3900,24 @@ def main():
         args.frame_line_width = max([1, args.frame_line_width - 2])
     if(getattr(args, "thesis_title", False)):
         apply_pdf_line_scale()
+    if args.width_mosaic:
+        from Systematic_Studies.redraw_width_and_world import width_mosaic_series
+        args.x_mode = "pt" if args.width_mosaic == "lnA0" else "z"
+        args.pT2 = args.width_mosaic == "lnA0"
+        args.points_only = True
+        args.draw_legends = args.pT2
+        args.x_error_bars = False
+        series, info, ranges, xlim, ylim = width_mosaic_series(args, color_mapper, marker_mapper)
+        title = "ln A_{0}" if args.pT2 else "#kappa_{T}^{2}(z) [GeV^{2}]"
+        if args.test:
+            print(f"{args.name}.{args.formats}: {sum(len(panel) for panel in series.values())} series")
+            return
+        canvas = draw_mosaic(args, {}, {}, info, ranges, "", args.width_mosaic, xlim, ylim,
+                             y_axis_title_override=title, prepared_series=series)
+        heading = "ln A_{0} vs P_{T}^{2}" if args.pT2 else "#kappa_{T}^{2}(z) vs z"
+        draw_global_title(args, canvas, heading + "\nFully corrected")
+        canvas.SaveAs(f"{args.name}.{args.formats}")
+        return
     if(getattr(args, "systematic_rms", False)):
         draw_systematic_rms_mosaics(args)
         print(f"\n{color.BBLUE}Finished running 'Full_Moment_Plots_Creation_From_JSON.py'{color.END}\n")
@@ -4039,6 +4120,8 @@ def main():
             g_data.SetMarkerColor(ROOT.kBlack)
             g_data.SetLineStyle(1)
             g_data.SetMarkerStyle(20)
+            if args.marker_size != 1.75 or args.non_diamond_marker_offset:
+                g_data.SetMarkerSize(args.marker_size + args.non_diamond_marker_offset)
             g_sp = ROOT.TGraph(1)
             g_sp.SetLineColor(ROOT.kBlack)
             g_sp.SetMarkerColor(ROOT.kBlack)

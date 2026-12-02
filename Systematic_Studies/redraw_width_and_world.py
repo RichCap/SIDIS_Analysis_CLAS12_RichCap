@@ -187,6 +187,55 @@ def shared_ln_range(points, results):
     return y_low - 0.08 * span, y_high + 0.22 * span, y_low, y_high
 
 
+def width_mosaic_series(args, colors, markers):
+    """Read the saved fit tables into the series used by the moment mosaic."""
+    points = read_tsv(os.path.join(args.width_run, "kt2_points.tsv"))
+    results = read_tsv(os.path.join(args.width_run, "kt2_results.tsv"))
+    fits = {(int(r["q2y_bin"]), r["z_row"]): r for r in results if ordinary_result(r)}
+    by_bin, info, ranges = {}, {}, {}
+    for row in results:
+        ranges[int(row["q2y_bin"])] = {
+            "Q2range": [float(row[k]) for k in ("q2", "q2_min", "q2_max")],
+            "y_range": [float(row[k]) for k in ("y", "y_min", "y_max")],
+        }
+    if args.width_mosaic == "width":
+        for (q, _), fit in fits.items():
+            series = by_bin.setdefault(q, {}).setdefault("1", {
+                "points": [], "flagged": [], "color": ROOT.kBlue + 1, "marker": 20})
+            x, y = float(fit["z"]), float(fit["kt2"])
+            series["points"].append((x, y, float(fit["kt2_err"]), None))
+            if "large_relative_uncertainty" in fit["status"] and not getattr(args, "hide_width_flags", False):
+                series["flagged"].append((x, y))
+        xs = [float(r["z"]) for r in fits.values()]
+        return by_bin, info, ranges, (min(xs)-0.04, max(xs)+0.06), shared_width_range(fits.values())
+
+    edges = {}
+    for row in points:
+        if row["used"] != "1":
+            continue
+        q, sid = int(row["q2y_bin"]), row["z_row"]
+        key = (q, int(row["zpt_bin"]))
+        info[key] = {"z_range": [float(row["z"])]}
+        series = by_bin.setdefault(q, {}).setdefault(sid, {
+            "points": [], "color": colors[sid], "marker": markers[sid]})
+        x = float(row["pT2"])
+        series["points"].append((x, math.log(float(row["A"])), float(row["ln_rel_err"]), key))
+        interval = edges.setdefault((q, sid), [])
+        interval.extend((float(row["pT_min"])**2, float(row["pT_max"])**2) if args.fit_to_bin_edges else (x,))
+    ymin, ymax, _, _ = shared_ln_range(points, results)
+    for key, interval in edges.items():
+        fit = fits.get(key)
+        if fit and fit["a"] and fit["b"]:
+            segment = [(x, float(fit["a"])*x + float(fit["b"])) for x in (min(interval), max(interval))]
+            q, sid = key
+            by_bin[q][sid]["fit_segment"] = segment
+            ymin = min(ymin, *(y for x, y in segment))
+            ymax = max(ymax, *(y for x, y in segment))
+    xmax = max(max(interval) for interval in edges.values())
+    # Reserve the same extra horizontal space as the moment mosaics with legends.
+    return by_bin, info, ranges, (0.0, xmax * 1.12 * 1.30), (ymin, ymax)
+
+
 def draw_width(results_path=None, points_path=None, output_path=None, ln_output_path=None, note="", write_width=True):
     results = read_tsv(WIDTH if(results_path is None) else results_path)
     points = read_tsv(POINTS if(points_path is None) else points_path)
