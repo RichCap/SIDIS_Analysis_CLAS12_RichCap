@@ -14,3 +14,7 @@ peak_memory: 1.10 GB
 wall_time: 3.10 s
 peak_memory: 608.79 MB
 
+=== TASK: Only_3D-parallel | cut=cut_Complete_SIDIS_dvz_tight_pip | mode=hybrid-parallel | rc=1 ===
+wall_time: 156175.73 s
+peak_memory: 1.14 GB
+
