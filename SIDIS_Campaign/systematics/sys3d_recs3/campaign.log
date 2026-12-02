@@ -5468,3 +5468,6 @@
 2026-12-02T17:30:10	phase1	sys3d_recs3_dcfidref_loose_el_rec3			153	slurm		batch_done		
 2026-12-02T17:30:38	phase1	sys3d_recs3_dcfidref_loose_el_rec3			152	slurm		batch_done		
 2026-12-02T17:41:29	phase1	sys3d_recs3_eS6o_rec3			158	slurm		batch_done		
+2026-12-02T17:43:39	phase1	sys3d_recs3_ecthr_loose_el_rec3			13	slurm		batch_done		
+2026-12-02T17:47:17	phase1	sys3d_recs3_ecthr_loose_el_rec3			9	slurm		batch_done		
+2026-12-02T17:48:03	phase1	sys3d_recs3_ecthr_loose_el_rec3			4	slurm		batch_done		
