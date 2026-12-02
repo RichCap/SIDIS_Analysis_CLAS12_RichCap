@@ -10,3 +10,7 @@ peak_memory: 613.24 MB
 wall_time: 48.22 s
 peak_memory: 608.84 MB
 
+=== TASK: Only_3D-parallel | cut=cut_Complete_SIDIS_eS2o | mode=hybrid-parallel | rc=0 ===
+wall_time: 150343.88 s
+peak_memory: 1.20 GB
+
