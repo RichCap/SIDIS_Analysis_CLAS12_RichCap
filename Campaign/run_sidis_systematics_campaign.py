@@ -13,7 +13,7 @@ if(_BOOT not in sys.path):
 
 from Campaign.systematics_campaign import (
     COMPLETE_LINEAGE_COUNT, DEFAULT_CUT, EMAIL_TO, FRESH_LINEAGE_COUNT, FRESH_STREAMS, LOCAL_DELAY_S, NOMINAL_ONLY_ID, Q2Y_BINS, USED_CAMPAIGN_IDS, append_log, append_submission_history,
-    assign_fresh_retry, bin_root, branch_settings, build_manifest, campaign_directory, command_text, compact_batch_spec, completed_retry_ids, cut_phase1_status, file_nonempty, fresh_merge_only_command, fresh_response_matrix_ready, fresh_schedule, fresh_worker_batch_path, job_stem, load_recovery_batches, retry_config_key, summarize_fresh_retry,
+    assign_fresh_retry, bin_root, branch_settings, build_manifest, campaign_directory, command_text, compact_batch_spec, completed_retry_ids, cut_phase1_status, file_nonempty, fresh_merge_only_command, fresh_response_matrix_ready, fresh_response_requires_rec2, fresh_schedule, fresh_stream_required, fresh_worker_batch_path, job_stem, load_recovery_batches, retry_config_key, summarize_fresh_retry,
     classify_saved_batches, dedicated_5d_command, manifest_path, nominal_batch_file_valid,
     nominal_complete_command, nominal_only_command, nominal_resume_command, only_5d_spline_command,
     phase1_rows_for_cut, phase1_stream_command, pips6o_batch111_command, remove_named_batch_file,
@@ -104,7 +104,9 @@ def fill_commands(manifest, python):
                     manifest["slurm_time"], manifest["only3d_slurm_mem"], row.get("defer_merge", False),
                 )
         elif(row.get("stream") in FRESH_STREAMS):
-            if(row.get("merge_only")):
+            if(not fresh_stream_required(row)):
+                row["command"] = []
+            elif(row.get("merge_only")):
                 row["command"] = fresh_merge_only_command(
                     python, os.path.join(DATAFRAMES_DIR, "run_sidis_DataFrame_pipeline.py"), manifest["data_root"],
                     row.get("stream_name") or "", row["cut"], row.get("batch_output_dir") or "",
@@ -160,9 +162,15 @@ def print_plan(manifest, regen_cmd):
     print("dry-run only: no sbatch, no histogram process, no unfold process")
     print("campaign %s  weight_mode %s  local_workers %s" % (manifest["campaign"], manifest["weight_mode"], manifest["max_local_workers"]))
     if(manifest.get("fresh_streams")):
-        print("phase1 configurations %s" % (len(manifest["phase1"]) // len(FRESH_STREAMS)))
+        seen_configs = []
+        for row in manifest["phase1"]:
+            config_id = row.get("config_id") or row.get("id")
+            if(config_id not in seen_configs):
+                seen_configs.append(config_id)
+        print("phase1 configurations %s" % len(seen_configs))
         print("phase1 arrays %s" % len(manifest["phase1"]))
         print("physics_spline_weights %s  second_comparison %s" % (manifest.get("physics_spline_weights"), manifest.get("second_comparison")))
+        print("include_non_nominal_rec2 %s" % bool(manifest.get("include_non_nominal_rec2")))
     else:
         print("phase1 configurations %s" % len(manifest["phase1"]))
     if(manifest.get("recovery")):
@@ -285,11 +293,25 @@ def settle_saved_phase1(manifest, row, enabled_mail, camp):
 
 
 def phase1_needs_start(row):
+    if(not fresh_stream_required(row)):
+        return False
+    # A recorded fresh failure stays stopped until --retry-missing-batches selects it.
+    if((row.get("stream") in FRESH_STREAMS) and (row.get("status") == "failed")):
+        return False
     if(row["status"] in ["success", "waiting_merge", "waiting_batches", "merging", "deferred", "stream_ready", "blocked"]):
         return False
     if((row["status"] == "running") and pid_alive(row.get("pid"))):
         return False
     return True
+
+
+def phase1_startup_rows(manifest):
+    # The live loop starts these rows after reconcile and block_failed_fresh_cuts.
+    chosen = []
+    for row in manifest["phase1"]:
+        if(phase1_needs_start(row)):
+            chosen.append(row)
+    return chosen
 
 
 def nominal_saved_batch_spec(data_root):
@@ -588,10 +610,8 @@ def run_live(args, manifest):
         regen_cmd = regen_command(sys.executable, SUBMIT_SCRIPT, args.data_root, regen_out)
         append_log(camp, "hpp", "nominal", "", "AccSpline", "", "local", "", "started", "", regen_out)
         regen_proc = subprocess.Popen(regen_cmd)
-    for row in manifest["phase1"]:
+    for row in phase1_startup_rows(manifest):
         if(row["nominal"] and (regen_proc is not None)):
-            continue
-        if(not phase1_needs_start(row)):
             continue
         if(manifest.get("recovery") and (row.get("batch_ids") in [None, ""]) and (not row.get("nominal_complete"))):
             settle_saved_phase1(manifest, row, args.email, camp)
@@ -875,7 +895,7 @@ def run_live(args, manifest):
                     row["reason"] = "hadd failed"
         advance_waits(manifest, camp, merge_procs, time.time())
         write_manifest(camp, manifest)
-        phase1_open = any(row["status"] in ["planned", "running", "waiting_merge", "waiting_batches", "merging", "stream_ready"] for row in manifest["phase1"]) or (len(procs) > 0) or (regen_proc is not None) or (len(merge_procs) > 0)
+        phase1_open = phase1_rows_still_open(manifest) or (len(procs) > 0) or (regen_proc is not None) or (len(merge_procs) > 0)
         still = False
         for row in manifest["phase2"]:
             parent = cut_parent(manifest, row["config_id"])
@@ -893,7 +913,7 @@ def run_live(args, manifest):
         time.sleep(2)
     collect_finals(camp, manifest)
     write_manifest(camp, manifest)
-    failed_cuts = [row["id"] for row in manifest["phase1"] if(row.get("status") == "failed")]
+    failed_cuts = failed_phase1_ids(manifest)
     failed_groups = [row["key"] for row in manifest["phase2"] if(row.get("status") == "failed")]
     print("campaign log %s" % os.path.join(camp, "campaign.log"))
     print("final directory %s" % os.path.join(camp, "final"))
@@ -906,6 +926,24 @@ def run_live(args, manifest):
         return 1
     print("campaign finished")
     return 0
+
+
+def phase1_rows_still_open(manifest):
+    # Optional Rec2 can stay planned. Only a required stream keeps the campaign open.
+    open_status = ["planned", "running", "waiting_merge", "waiting_batches", "merging", "stream_ready"]
+    for row in manifest["phase1"]:
+        if(fresh_stream_required(row) and (row.get("status") in open_status)):
+            return True
+    return False
+
+
+def failed_phase1_ids(manifest):
+    # A failed optional Rec2 stays in the manifest and does not fail the campaign.
+    found = []
+    for row in manifest["phase1"]:
+        if(fresh_stream_required(row) and (row.get("status") == "failed")):
+            found.append(row["id"])
+    return found
 
 
 def cut_parent(manifest, config_id):
@@ -965,18 +1003,21 @@ def reconcile_fresh_streams(manifest):
             continue
         cuts.setdefault(row["config_id"], []).append(row)
     for config_id, rows in cuts.items():
-        ready = fresh_response_matrix_ready(rows[0]["response"], rows[0]["cut"], manifest.get("physics_spline_weights"))
-        if(ready and all(row.get("status") == "success" for row in rows)):
+        required = [row for row in rows if(fresh_stream_required(row))]
+        if(len(required) == 0):
             continue
-        if(all(row.get("status") == "success" for row in rows)):
-            for row in rows:
+        ready = fresh_response_matrix_ready(required[0]["response"], required[0]["cut"], manifest.get("physics_spline_weights"), fresh_response_requires_rec2(rows))
+        if(ready and all(row.get("status") == "success" for row in required)):
+            continue
+        if(all(row.get("status") == "success" for row in required)):
+            for row in required:
                 if(file_nonempty(row.get("response_part"))):
                     row["status"] = "stream_ready"
                     row["reason"] = "merged response failed the fresh weight check"
                 else:
                     row["status"] = "failed"
                     row["reason"] = "recorded success has no complete merged response"
-        for row in rows:
+        for row in required:
             if((row["status"] == "running") and (not pid_alive(row.get("pid")))):
                 if(fresh_stream_files_ready(row, campaign_directory(manifest["data_root"], manifest["campaign"]))):
                     row["status"] = "stream_ready"
@@ -1013,7 +1054,7 @@ def fresh_stream_files_ready(row, camp_dir=None):
 
 
 def block_failed_fresh_cuts(manifest):
-    # One failed stream blocks that cut's merge and its waiting unfolds. Other cuts continue.
+    # One failed required stream blocks that cut's merge and its waiting unfolds. Other cuts continue.
     if(not manifest.get("fresh_streams")):
         return
     grouped = {}
@@ -1022,9 +1063,10 @@ def block_failed_fresh_cuts(manifest):
             continue
         grouped.setdefault(row["config_id"], []).append(row)
     for config_id, rows in grouped.items():
-        if(not any(row.get("status") == "failed" for row in rows)):
+        required = [row for row in rows if(fresh_stream_required(row))]
+        if(not any(row.get("status") == "failed" for row in required)):
             continue
-        for row in rows:
+        for row in required:
             if(row["status"] in ["stream_ready", "merging", "planned"]):
                 row["status"] = "blocked"
                 row["reason"] = "merge blocked because another stream failed"
@@ -1056,7 +1098,7 @@ def settle_watched_stream(row, camp_dir=None):
 
 
 def consider_fresh_merges(manifest, camp, enabled_mail):
-    # A cut becomes complete only after all three streams succeed and the merged file has every required key.
+    # A cut becomes complete when every required stream is ready and the merged file has every required key.
     if(not manifest.get("fresh_streams")):
         return
     cuts = {}
@@ -1065,35 +1107,39 @@ def consider_fresh_merges(manifest, camp, enabled_mail):
             continue
         cuts.setdefault(row["config_id"], []).append(row)
     for config_id, rows in cuts.items():
-        if(len(rows) != len(FRESH_STREAMS)):
-            for row in rows:
-                if(row["status"] not in ["failed", "success"]):
-                    row["status"] = "failed"
-                    row["reason"] = "fresh cut does not have three streams"
+        required = [row for row in rows if(fresh_stream_required(row))]
+        if(len(required) == 0):
             continue
-        if(any(row["status"] == "failed" for row in rows)):
+        if(any(row["status"] == "failed" for row in required)):
             continue
-        if(all(row["status"] == "success" for row in rows)):
+        if(all(row["status"] == "success" for row in required)):
             continue
-        if(not all(row["status"] == "stream_ready" for row in rows)):
-            continue
-        for row in rows:
-            row["status"] = "merging"
-        parts = [row["response_part"] for row in rows]
-        ok = merge_fresh_parts(rows[0]["response"], parts)
-        ready = ok and fresh_response_matrix_ready(rows[0]["response"], rows[0]["cut"], manifest.get("physics_spline_weights"))
-        if(ready):
-            for row in rows:
+        response = required[0]["response"]
+        require_rec2 = fresh_response_requires_rec2(rows)
+        if(fresh_response_matrix_ready(response, required[0]["cut"], manifest.get("physics_spline_weights"), require_rec2)):
+            for row in required:
                 row["status"] = "success"
                 row["reason"] = ""
-            append_log(camp, "phase1", config_id, "", "", "", "local", "", "success", "", rows[0]["response"])
-            send_mail(enabled_mail, "SIDIS systematics Phase 1 success %s" % config_id, rows[0]["response"] + "\n")
+            continue
+        if(not all(row["status"] in ["stream_ready", "success"] for row in required)):
+            continue
+        for row in required:
+            row["status"] = "merging"
+        parts = [row["response_part"] for row in required]
+        ok = merge_fresh_parts(response, parts)
+        ready = ok and fresh_response_matrix_ready(response, required[0]["cut"], manifest.get("physics_spline_weights"), require_rec2)
+        if(ready):
+            for row in required:
+                row["status"] = "success"
+                row["reason"] = ""
+            append_log(camp, "phase1", config_id, "", "", "", "local", "", "success", "", response)
+            send_mail(enabled_mail, "SIDIS systematics Phase 1 success %s" % config_id, response + "\n")
         else:
-            for row in rows:
+            for row in required:
                 row["status"] = "failed"
                 row["reason"] = "merged response failed the fresh weight check"
-            append_log(camp, "phase1", config_id, "", "", "", "local", "", "failed", rows[0]["reason"], rows[0]["response"])
-            send_mail(enabled_mail, "SIDIS systematics Phase 1 failed %s" % config_id, rows[0]["reason"] + "\n")
+            append_log(camp, "phase1", config_id, "", "", "", "local", "", "failed", required[0]["reason"], response)
+            send_mail(enabled_mail, "SIDIS systematics Phase 1 failed %s" % config_id, required[0]["reason"] + "\n")
 
 
 def merge_bins(row):
@@ -1161,6 +1207,7 @@ def parse_args(argv):
     parser.add_argument("-5ds", "--only_5d_spline", action="store_true")
     parser.add_argument("-p6b", "--pips6o_batch111", action="store_true")
     parser.add_argument("-sac", "--spline_amplitude_correction", default="auto", choices=["auto", "on", "off"])
+    parser.add_argument("-inr", "--include-non-nominal-rec2", "--include_non_nominal_rec2", dest="include_non_nominal_rec2", action="store_true")
     return parser.parse_args(argv)
 
 
@@ -1257,6 +1304,7 @@ def main(argv=None):
             physics_spline_weights=args.physics_spline_weights,
             second_comparison=args.second_comparison,
             physics_iteration=args.physics_iteration,
+            include_non_nominal_rec2=args.include_non_nominal_rec2,
         )
     except ValueError as exc:
         print(str(exc), file=sys.stderr)

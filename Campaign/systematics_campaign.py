@@ -443,6 +443,8 @@ def assign_fresh_retry(manifest, log_dir=None):
     for row in manifest["phase1"]:
         if(row.get("stream") not in FRESH_STREAMS):
             continue
+        if(not fresh_stream_required(row)):
+            continue
         if(pid_alive(row.get("pid"))):
             row["status"] = "running"
             continue
@@ -462,10 +464,7 @@ def assign_fresh_retry(manifest, log_dir=None):
         else:
             row["status"] = "planned"
             row["reason"] = ""
-    for item in manifest.get("phase2") or []:
-        if((item.get("status") == "failed") and (item.get("reason") == "phase1 failed")):
-            item["status"] = "waiting_phase1"
-            item["reason"] = ""
+    restore_optional_rec2_dependencies(manifest["phase1"], manifest.get("phase2") or [])
     manifest["retry_missing_batches"] = True
     return chosen_rows
 
@@ -534,6 +533,50 @@ def phase1_stream_command(python, submit_script, data_root, campaign, cap, confi
     if(replace_timeout_batches):
         cmd.append("-rtb")
     return cmd
+
+
+def fresh_cut_requires_rec2(nominal, include_non_nominal_rec2):
+    # Nominal always keeps Rec2. Other cuts keep it only when the campaign asks.
+    if(bool(nominal)):
+        return True
+    return bool(include_non_nominal_rec2)
+
+
+def fresh_stream_required(row):
+    # A row without this field keeps the historical requirement, except a non-nominal Rec2.
+    if(row.get("stream") not in FRESH_STREAMS):
+        return True
+    if("required" in row):
+        return bool(row.get("required"))
+    if(row.get("stream") != "rec2"):
+        return True
+    return bool(row.get("nominal"))
+
+
+def restore_optional_rec2_dependencies(phase1, phase2):
+    # A required stream blocked only by an optional Rec2 can merge. Recorded Rec2 status stays put.
+    grouped = {}
+    for row in phase1:
+        if(row.get("stream") not in FRESH_STREAMS):
+            continue
+        grouped.setdefault(row.get("config_id"), []).append(row)
+    for config_id, rows in grouped.items():
+        required = [row for row in rows if(fresh_stream_required(row))]
+        if(any(row.get("status") == "failed" for row in required)):
+            continue
+        for row in required:
+            if((row.get("status") == "blocked") and (row.get("reason") == "merge blocked because another stream failed")):
+                if(file_nonempty(row.get("response_part"))):
+                    row["status"] = "stream_ready"
+                else:
+                    row["status"] = "planned"
+                row["reason"] = ""
+        for item in phase2 or []:
+            if(item.get("config_id") != config_id):
+                continue
+            if((item.get("status") == "failed") and (item.get("reason") == "phase1 failed")):
+                item["status"] = "waiting_phase1"
+                item["reason"] = ""
 
 
 def fresh_phase2_jobs(config, second_comparison):
@@ -1375,14 +1418,18 @@ def append_phase2_row(phase2, job, response, parts, unfold, old_phase2, spline_a
     phase2.append(prow)
 
 
-def build_fresh_phase_rows(data_root, campaign, cap, configs, assigned, parts, unfold, old_phase1, old_phase2, physics_spline_weights, second_comparison, spline_file, physics_iteration, spline_amplitude_correction):
+def build_fresh_phase_rows(data_root, campaign, cap, configs, assigned, parts, unfold, old_phase1, old_phase2, physics_spline_weights, second_comparison, spline_file, physics_iteration, spline_amplitude_correction, include_non_nominal_rec2=False):
     phase1 = []
     phase2 = []
     for config in configs:
         paths = assigned[config["id"]]
         response = response_path(data_root, "%s_%s" % (campaign, config["id"]), config["cut"])
         for stream in FRESH_STREAMS:
+            required = (stream != "rec2") or fresh_cut_requires_rec2(config.get("nominal"), include_non_nominal_rec2)
             stream_id = "%s__%s" % (config["id"], stream)
+            old = old_phase1.get(stream_id)
+            if((not required) and (not isinstance(old, dict))):
+                continue
             stream_name = fresh_stream_name(campaign, config["id"], stream)
             part = response_path(data_root, "%s_%s_%s" % (campaign, config["id"], stream), config["cut"])
             batch_ids = fresh_batch_spec(stream)
@@ -1414,8 +1461,8 @@ def build_fresh_phase_rows(data_root, campaign, cap, configs, assigned, parts, u
                 "array_id": "",
                 "external_merge": False,
                 "auto_merge": False,
+                "required": required,
             }
-            old = old_phase1.get(stream_id)
             if(isinstance(old, dict)):
                 if(old.get("hpp_nospline") not in [None, ""]):
                     row["hpp_nospline"] = old.get("hpp_nospline")
@@ -1428,20 +1475,24 @@ def build_fresh_phase_rows(data_root, campaign, cap, configs, assigned, parts, u
                     row["replace_timeout_batches"] = bool(old.get("replace_timeout_batches"))
                 if("merge_only" in old):
                     row["merge_only"] = bool(old.get("merge_only"))
-                if(old.get("status") in ["success", "failed", "running", "stream_ready", "merging", "blocked"]):
+                if(old.get("status") not in [None, ""]):
                     row["status"] = old.get("status")
                     row["pid"] = old.get("pid")
                     row["reason"] = old.get("reason") or ""
                     row["array_id"] = old.get("array_id") or ""
-            row["command"] = phase1_stream_command("PYTHON", "SUBMIT", data_root, campaign, cap, config, stream, physics_spline_weights, spline_file, physics_iteration, row["stream_name"], row["batch_ids"], row["batch_output_dir"], row["run_subdir_name"])
+            if(required):
+                row["command"] = phase1_stream_command("PYTHON", "SUBMIT", data_root, campaign, cap, config, stream, physics_spline_weights, spline_file, physics_iteration, row["stream_name"], row["batch_ids"], row["batch_output_dir"], row["run_subdir_name"])
+            else:
+                row["command"] = []
             phase1.append(row)
         merged_response = phase1[-1]["response"]
         for job in fresh_phase2_jobs(config, second_comparison):
             append_phase2_row(phase2, job, merged_response, parts, unfold, old_phase2, spline_amplitude_correction, False)
+    restore_optional_rec2_dependencies(phase1, phase2)
     return phase1, phase2
 
 
-def build_manifest(data_root, campaign, weight_mode, cap, tag, regenerate, stamp, previous=None, recovery=None, include_nominal=False, shared_unfold=False, nominal_only=False, only_5d=False, pips6o_batch111=False, phase1_local_jobs=None, spline_amplitude_correction="auto", physics_spline_weights=False, second_comparison="RecW3", physics_iteration="iter1"):
+def build_manifest(data_root, campaign, weight_mode, cap, tag, regenerate, stamp, previous=None, recovery=None, include_nominal=False, shared_unfold=False, nominal_only=False, only_5d=False, pips6o_batch111=False, phase1_local_jobs=None, spline_amplitude_correction="auto", physics_spline_weights=False, second_comparison="RecW3", physics_iteration="iter1", include_non_nominal_rec2=False):
     batch_by_id = None
     job_by_id = None
     defer_by_id = None
@@ -1558,14 +1609,19 @@ def build_manifest(data_root, campaign, weight_mode, cap, tag, regenerate, stamp
     elif(use_fresh):
         fresh_spline = bool(physics_spline_weights)
         fresh_second = second_comparison
+    include_rec2 = False
     if(use_fresh):
+        if(include_non_nominal_rec2):
+            include_rec2 = True
+        elif(isinstance(previous, dict) and ("include_non_nominal_rec2" in previous)):
+            include_rec2 = bool(previous.get("include_non_nominal_rec2"))
         fresh_second = resolve_second_comparison(fresh_second, fresh_spline)
         if(fresh_spline and (fresh_spline_file in [None, ""])):
             fresh_spline_file = physics_spline_campaign_path(data_root, fresh_iteration)
         if(not fresh_spline):
             fresh_spline_file = ""
             fresh_iteration = ""
-        phase1, phase2 = build_fresh_phase_rows(data_root, campaign, cap, configs, assigned, parts, unfold, old_phase1, old_phase2, fresh_spline, fresh_second, fresh_spline_file, fresh_iteration, spline_amplitude_correction)
+        phase1, phase2 = build_fresh_phase_rows(data_root, campaign, cap, configs, assigned, parts, unfold, old_phase1, old_phase2, fresh_spline, fresh_second, fresh_spline_file, fresh_iteration, spline_amplitude_correction, include_rec2)
         configs = []
     for config in configs:
         paths = assigned[config["id"]]
@@ -1752,6 +1808,7 @@ def build_manifest(data_root, campaign, weight_mode, cap, tag, regenerate, stamp
         payload["second_comparison"] = fresh_second
         payload["physics_iteration"] = fresh_iteration
         payload["physics_spline_file"] = fresh_spline_file
+        payload["include_non_nominal_rec2"] = include_rec2
     if(isinstance(previous, dict) and (previous.get("phase1_slurm_time") not in [None, ""])):
         payload["phase1_slurm_time"] = previous.get("phase1_slurm_time")
     if(isinstance(previous, dict) and previous.get("retry_missing_batches")):
@@ -1929,10 +1986,26 @@ def weight_name_ok(name, tag):
     return True
 
 
-def fresh_weight_tags(physics_spline_weights):
-    tags = ["", "RecS2", "RecW2", "RecS3", "RecW3"]
+def fresh_response_requires_rec2(rows):
+    # Nominal always validates Rec2. Another cut validates it only when that stream is required.
+    for row in rows:
+        if(row.get("nominal")):
+            return True
+    for row in rows:
+        if((row.get("stream") == "rec2") and fresh_stream_required(row)):
+            return True
+    return False
+
+
+def fresh_weight_tags(physics_spline_weights, require_rec2=True):
+    # Baseline and Rec3 are always in the merged file. Rec2 adds its own tags.
+    tags = ["", "RecS3", "RecW3"]
+    if(require_rec2):
+        tags.extend(["RecS2", "RecW2"])
     if(physics_spline_weights):
-        tags.extend(["Spline", "RecS2Spline", "RecW2Spline"])
+        tags.append("Spline")
+        if(require_rec2):
+            tags.extend(["RecS2Spline", "RecW2Spline"])
     return tags
 
 
@@ -1997,10 +2070,10 @@ def fresh_rho_ready(names, cut, bin_token):
     return False
 
 
-def fresh_response_names_ready(names, cut, physics_spline_weights):
+def fresh_response_names_ready(names, cut, physics_spline_weights, require_rec2=True):
     if(not isinstance(names, (list, tuple))):
         return False
-    tags = fresh_weight_tags(bool(physics_spline_weights))
+    tags = fresh_weight_tags(bool(physics_spline_weights), require_rec2)
     for q2y in Q2Y_BINS:
         bin_token = "Q2-y-Bin=%d," % int(q2y)
         if(not fresh_shared_ready(names, cut, bin_token, bool(physics_spline_weights))):
@@ -2013,7 +2086,7 @@ def fresh_response_names_ready(names, cut, physics_spline_weights):
     return True
 
 
-def fresh_response_matrix_ready(path, cut, physics_spline_weights):
+def fresh_response_matrix_ready(path, cut, physics_spline_weights, require_rec2=True):
     if(not file_nonempty(path)):
         return False
     try:
@@ -2022,7 +2095,7 @@ def fresh_response_matrix_ready(path, cut, physics_spline_weights):
         return False
     if(names is None):
         return False
-    return fresh_response_names_ready(names, cut, physics_spline_weights)
+    return fresh_response_names_ready(names, cut, physics_spline_weights, require_rec2)
 
 
 def phase1_rows_for_cut(phase1, config_id):
@@ -2033,7 +2106,7 @@ def phase1_rows_for_cut(phase1, config_id):
 
 
 def cut_phase1_status(phase1, config_id):
-    rows = phase1_rows_for_cut(phase1, config_id)
+    rows = [row for row in phase1_rows_for_cut(phase1, config_id) if(fresh_stream_required(row))]
     if(len(rows) == 0):
         return "failed"
     if(any(row.get("status") == "failed" for row in rows)):
@@ -2483,8 +2556,20 @@ def self_test():
     manifest = build_manifest("work_b", "demo", "unweighted", 41, "Final_Thesis", True, "20261027_010203")
     if((not manifest.get("fresh_streams")) or (manifest.get("physics_spline_weights") is not False) or (manifest.get("second_comparison") != "RecW3")):
         raise SystemExit("fresh manifest did not record physics splines off and RecW3")
-    if((len(manifest["phase1"]) != 84) or (len(manifest["phase2"]) != 36)):
+    if((len(manifest["phase1"]) != 57) or (len(manifest["phase2"]) != 36)):
         raise SystemExit("fresh schedule is %s phase1 and %s phase2" % (len(manifest["phase1"]), len(manifest["phase2"])))
+    if(manifest.get("include_non_nominal_rec2") is not False):
+        raise SystemExit("fresh default included non-nominal rec2")
+    if(any(row["id"] == "dcfid_loose_el__rec2" for row in manifest["phase1"])):
+        raise SystemExit("default schedule created a non-nominal rec2 stream")
+    if(not any(row["id"] == "nominal__rec2" for row in manifest["phase1"])):
+        raise SystemExit("nominal lost rec2")
+    opt_in = build_manifest("work_b", "demo_rec2", "unweighted", 56, "Final_Thesis", False, "stamp", include_non_nominal_rec2=True)
+    if((len(opt_in["phase1"]) != 84) or (opt_in.get("include_non_nominal_rec2") is not True)):
+        raise SystemExit("opt-in did not restore three streams")
+    kept = build_manifest("work_b", "demo_rec2", "unweighted", 56, "Final_Thesis", False, "stamp", previous=opt_in)
+    if((kept.get("include_non_nominal_rec2") is not True) or (len(kept["phase1"]) != 84)):
+        raise SystemExit("resume dropped include_non_nominal_rec2")
     fresh_finals = [os.path.basename(row["final"]) for row in manifest["phase2"]]
     if("Sys3D_nominal_inherited_RecS3.root" not in fresh_finals):
         raise SystemExit("nominal RecS3 output identity is missing")
@@ -2536,7 +2621,7 @@ def self_test():
     if(resumed.get("physics_spline_weights") is not False) or ("-csw" in resumed_nom["command"]):
         raise SystemExit("resume turned physics splines on")
     spline_on = build_manifest("work_b", "demo_spline", "both", 56, "Final_Thesis", False, "stamp", physics_spline_weights=True, physics_iteration="iter1")
-    if((len(spline_on["phase1"]) != 84) or (len(spline_on["phase2"]) != 36) or (spline_on.get("second_comparison") != "RecW3")):
+    if((len(spline_on["phase1"]) != 57) or (len(spline_on["phase2"]) != 36) or (spline_on.get("second_comparison") != "RecW3")):
         raise SystemExit("enabling physics splines changed the 36-group schedule")
     spline_cmds = {}
     for stream in FRESH_STREAMS:

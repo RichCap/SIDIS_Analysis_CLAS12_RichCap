@@ -218,6 +218,409 @@ def fresh_retry_snapshot_and_workers():
         raise SystemExit("log parser dropped a batch id")
 
 
+def write_fresh_part(path, cut):
+    import ROOT
+    parent = os.path.dirname(path)
+    if(parent not in ["", None]):
+        os.makedirs(parent, exist_ok=True)
+    handle = ROOT.TFile.Open(path, "RECREATE")
+    if((handle is None) or handle.IsZombie()):
+        raise SystemExit("could not create %s" % path)
+    tags = ["", "RecS2", "RecW2", "RecS3", "RecW3"]
+    for q2y in range(1, 18):
+        bin_token = "Q2-y-Bin=%d," % q2y
+        cut_token = "(Data-Cut='%s')" % cut
+        names = [
+            "Response_Matrix_Normal_1D (Data-Type='rdf') %s %s" % (cut_token, bin_token),
+            "Background_Response_Matrix_1D (Data-Type='mdf') %s %s" % (cut_token, bin_token),
+            "Response_Matrix_Normal_1D (Data-Type='rdf') %s %s_(rho0_new)" % (cut_token, bin_token),
+        ]
+        for tag in tags:
+            suffix = "" if(tag == "") else "_(%s)" % tag
+            names.append("Response_Matrix_Normal_1D (Data-Type='mdf') %s %s%s" % (cut_token, bin_token, suffix))
+            names.append("Response_Matrix_Normal_1D (Data-Type='gdf'), (Data-Cut='no_cut') %s%s" % (bin_token, suffix))
+            names.append("(Histo-Group='Response_Matrix_Normal') (Data-Type='mdf') %s %s%s" % (cut_token, bin_token, suffix))
+        for name in names:
+            hist = ROOT.TH1F(name, name, 1, 0, 1)
+            hist.SetDirectory(handle)
+            hist.Write()
+    handle.Close()
+
+
+def phase2_row(manifest, config_id, branch, weight_tag):
+    found = [row for row in manifest["phase2"] if((row.get("config_id") == config_id) and (row.get("branch") == branch) and (row.get("weight_tag") == weight_tag))]
+    if(len(found) != 1):
+        raise SystemExit("phase2 row %s %s %s" % (config_id, branch, weight_tag))
+    return found[0]
+
+
+def stream_row(manifest, stream_id):
+    found = [row for row in manifest["phase1"] if(row.get("id") == stream_id)]
+    if(len(found) != 1):
+        raise SystemExit("missing stream %s" % stream_id)
+    return found[0]
+
+
+def fresh_key_names(cut, tags, shared, spline_background=False):
+    names = []
+    for q2y in range(1, 18):
+        bin_token = "Q2-y-Bin=%d," % q2y
+        cut_token = "(Data-Cut='%s')" % cut
+        if(shared):
+            names.append("Response_Matrix_Normal_1D (Data-Type='rdf') %s %s" % (cut_token, bin_token))
+            names.append("Background_Response_Matrix_1D (Data-Type='mdf') %s %s" % (cut_token, bin_token))
+            names.append("Response_Matrix_Normal_1D (Data-Type='rdf') %s %s_(rho0_new)" % (cut_token, bin_token))
+            if(spline_background):
+                names.append("Background_Response_Matrix_1D (Data-Type='mdf') %s %s_(Spline)" % (cut_token, bin_token))
+        for tag in tags:
+            suffix = "" if(tag in ["", None]) else "_(%s)" % tag
+            names.append("Response_Matrix_Normal_1D (Data-Type='mdf') %s %s%s" % (cut_token, bin_token, suffix))
+            names.append("Response_Matrix_Normal_1D (Data-Type='gdf'), (Data-Cut='no_cut') %s%s" % (bin_token, suffix))
+            names.append("(Histo-Group='Response_Matrix_Normal') (Data-Type='mdf') %s %s%s" % (cut_token, bin_token, suffix))
+    return names
+
+
+def write_named_part(path, names):
+    import ROOT
+    parent = os.path.dirname(path)
+    if(parent not in ["", None]):
+        os.makedirs(parent, exist_ok=True)
+    handle = ROOT.TFile.Open(path, "RECREATE")
+    if((handle is None) or handle.IsZombie()):
+        raise SystemExit("could not create %s" % path)
+    for name in names:
+        hist = ROOT.TH1F(name, name, 1, 0, 1)
+        hist.SetDirectory(handle)
+        hist.Write()
+    handle.Close()
+
+
+def rule_stream(stream_id, config_id, stream, cut, nominal, required, status, reason, part, response):
+    return {
+        "id": stream_id,
+        "config_id": config_id,
+        "stream": stream,
+        "cut": cut,
+        "nominal": nominal,
+        "required": required,
+        "status": status,
+        "reason": reason,
+        "pid": None,
+        "response_part": part,
+        "response": response,
+        "batch_ids": "1-171" if(stream == "baseline") else "1-168",
+        "stream_name": "Sys3D_rule_%s_%s" % (config_id, stream),
+        "command": ["python3", "stream-worker"],
+    }
+
+
+def fresh_required_response_and_failed_resume():
+    # Stream products and the live startup decision. No sbatch and no live campaign manifest.
+    import shutil
+    import tempfile
+    from Campaign.systematics_campaign import assign_fresh_retry, cut_phase1_status, fresh_response_matrix_ready, fresh_response_names_ready
+    cut = "cut_Complete_SIDIS_dcfid_loose_el"
+    baseline_names = fresh_key_names(cut, [""], True)
+    rec3_names = fresh_key_names(cut, ["RecS3", "RecW3"], False)
+    rec2_names = fresh_key_names(cut, ["RecS2", "RecW2"], False)
+    spline_baseline = fresh_key_names(cut, ["", "Spline"], True, True)
+    spline_rec2 = fresh_key_names(cut, ["RecS2", "RecW2", "RecS2Spline", "RecW2Spline"], False)
+    if(not fresh_response_names_ready(baseline_names + rec3_names, cut, False, False)):
+        raise SystemExit("baseline plus Rec3 was rejected")
+    if(fresh_response_names_ready(baseline_names + rec3_names, cut, False, True)):
+        raise SystemExit("baseline plus Rec3 satisfied a required Rec2")
+    if(not fresh_response_names_ready(baseline_names + rec3_names + rec2_names, cut, False, True)):
+        raise SystemExit("Rec2 products were rejected when Rec2 is required")
+    short_rec3 = fresh_key_names(cut, ["RecS3"], False)
+    if(fresh_response_names_ready(baseline_names + short_rec3, cut, False, False)):
+        raise SystemExit("a merge without RecW3 was accepted")
+    if(not fresh_response_names_ready(spline_baseline + rec3_names, cut, True, False)):
+        raise SystemExit("baseline spline products were rejected")
+    if(fresh_response_names_ready(baseline_names + rec3_names, cut, True, False)):
+        raise SystemExit("spline mode accepted a file without Spline")
+    if(fresh_response_names_ready(spline_baseline + rec3_names + rec2_names, cut, True, True)):
+        raise SystemExit("Rec2 spline tags were optional while Rec2 was required")
+    if(not fresh_response_names_ready(spline_baseline + rec3_names + spline_rec2, cut, True, True)):
+        raise SystemExit("Rec2 spline products were rejected")
+    folder = tempfile.mkdtemp(prefix="sys3d_required_response_")
+    try:
+        baseline_part = os.path.join(folder, "baseline.root")
+        rec3_part = os.path.join(folder, "rec3.root")
+        short_part = os.path.join(folder, "rec3_short.root")
+        response = os.path.join(folder, "varied_response.root")
+        short_response = os.path.join(folder, "short_response.root")
+        write_named_part(baseline_part, baseline_names)
+        write_named_part(rec3_part, rec3_names)
+        write_named_part(short_part, short_rec3)
+        failed_reason = "histogram pipeline exited 1"
+        ready_base = rule_stream("ready__baseline", "ready", "baseline", cut, False, True, "stream_ready", "", baseline_part, response)
+        ready_rec3 = rule_stream("ready__rec3", "ready", "rec3", cut, False, True, "stream_ready", "", rec3_part, response)
+        ready_rec2 = rule_stream("ready__rec2", "ready", "rec2", cut, False, False, "failed", failed_reason, "", response)
+        failed_base = rule_stream("failed__baseline", "failedcut", "baseline", cut, False, True, "failed", failed_reason, "", os.path.join(folder, "failed_response.root"))
+        failed_rec3 = rule_stream("failed__rec3", "failedcut", "rec3", cut, False, True, "planned", "", "", failed_base["response"])
+        planned = rule_stream("planned__baseline", "plannedcut", "baseline", cut, False, True, "planned", "", "", os.path.join(folder, "planned_response.root"))
+        planned_rec3 = rule_stream("planned__rec3", "plannedcut", "rec3", cut, False, True, "planned", "", "", planned["response"])
+        manifest = {
+            "fresh_streams": True,
+            "physics_spline_weights": False,
+            "include_non_nominal_rec2": False,
+            "data_root": "local_rule",
+            "campaign": "required_response_rule",
+            "phase1": [ready_base, ready_rec3, ready_rec2, failed_base, failed_rec3, planned, planned_rec3],
+            "phase2": [
+                {"key": "ready__inherited__RecS3", "config_id": "ready", "branch": "inherited", "weight_tag": "RecS3", "status": "waiting_phase1", "reason": ""},
+                {"key": "failed__inherited__RecS3", "config_id": "failedcut", "branch": "inherited", "weight_tag": "RecS3", "status": "waiting_phase1", "reason": ""},
+            ],
+        }
+        runner.reconcile_existing(manifest)
+        runner.block_failed_fresh_cuts(manifest)
+        if((failed_base["status"] != "failed") or (failed_base["reason"] != failed_reason)):
+            raise SystemExit("plain resume rewrote the failed stream")
+        started = [row["id"] for row in runner.phase1_startup_rows(manifest)]
+        if("failed__baseline" in started):
+            raise SystemExit("plain resume started a failed stream")
+        if(("planned__baseline" not in started) or ("planned__rec3" not in started)):
+            raise SystemExit("plain resume skipped planned work")
+        if(("ready__baseline" in started) or ("ready__rec2" in started)):
+            raise SystemExit("plain resume started a ready or optional stream")
+        camp = os.path.join(folder, "camp")
+        runner.consider_fresh_merges(manifest, camp, False)
+        if(cut_phase1_status(manifest["phase1"], "ready") != "success"):
+            raise SystemExit("the ready cut did not advance")
+        if(not fresh_response_matrix_ready(response, cut, False, False)):
+            raise SystemExit("the hadd output failed the baseline plus Rec3 check")
+        if(fresh_response_matrix_ready(response, cut, False, True)):
+            raise SystemExit("the hadd output passed while Rec2 was required")
+        if(phase2_row(manifest, "ready", "inherited", "RecS3")["status"] != "waiting_phase1"):
+            raise SystemExit("the ready unfold was not left eligible")
+        if((failed_base["status"] != "failed") or (failed_base["reason"] != failed_reason)):
+            raise SystemExit("the other cut changed the failed stream")
+        nominal_copy = {
+            "fresh_streams": True,
+            "physics_spline_weights": False,
+            "phase1": [
+                rule_stream("nom__baseline", "nominal", "baseline", cut, True, True, "success", "", baseline_part, response),
+                rule_stream("nom__rec3", "nominal", "rec3", cut, True, True, "success", "", rec3_part, response),
+            ],
+            "phase2": [],
+        }
+        runner.reconcile_fresh_streams(nominal_copy)
+        if(nominal_copy["phase1"][0]["status"] == "success"):
+            raise SystemExit("resume reused a response that lacks required Rec2")
+        short_manifest = {
+            "fresh_streams": True,
+            "physics_spline_weights": False,
+            "phase1": [
+                rule_stream("short__baseline", "short", "baseline", cut, False, True, "stream_ready", "", baseline_part, short_response),
+                rule_stream("short__rec3", "short", "rec3", cut, False, True, "stream_ready", "", short_part, short_response),
+            ],
+            "phase2": [],
+        }
+        runner.consider_fresh_merges(short_manifest, camp, False)
+        if((short_manifest["phase1"][0]["status"] != "failed") or (short_manifest["phase1"][0]["reason"] != "merged response failed the fresh weight check")):
+            raise SystemExit("a hadd missing RecW3 was accepted")
+        retry_manifest = {
+            "fresh_streams": True,
+            "physics_spline_weights": False,
+            "data_root": "local_rule",
+            "campaign": "required_response_retry",
+            "phase1": [rule_stream("failed__baseline", "failedcut", "baseline", cut, False, True, "failed", failed_reason, "", os.path.join(folder, "retry_response.root"))],
+            "phase2": [],
+        }
+        assign_fresh_retry(retry_manifest, folder)
+        if(not runner.phase1_needs_start(retry_manifest["phase1"][0])):
+            raise SystemExit("an explicit retry did not select the failed stream")
+    finally:
+        shutil.rmtree(folder)
+
+
+def fresh_rec2_requirement():
+    # Fresh launch and resume through the coordinator. No sbatch and no histogram workers.
+    import shutil
+    import tempfile
+    from contextlib import redirect_stdout
+    from Campaign.systematics_campaign import build_manifest, cut_phase1_status, fresh_response_matrix_ready
+    quiet = open(os.devnull, "w")
+    try:
+        with redirect_stdout(quiet):
+            default_code = runner.main(["-n", "-c", "rec2_requirement_default", "-droot", "work_b", "-mlw", "56"])
+        if(default_code != 0):
+            raise SystemExit("default fresh launch exit %s" % default_code)
+        default_manifest = runner.last_manifest
+        if((len(default_manifest["phase1"]) != 57) or (len(default_manifest["phase2"]) != 36)):
+            raise SystemExit("default launch schedule")
+        if(default_manifest.get("include_non_nominal_rec2") is not False):
+            raise SystemExit("default launch stored rec2")
+        if(any(row["id"].endswith("__rec2") and (not row.get("nominal")) for row in default_manifest["phase1"])):
+            raise SystemExit("default launch scheduled a non-nominal rec2")
+        nominal_tags = [row["weight_tag"] for row in default_manifest["phase2"] if(row["config_id"] == "nominal")]
+        if(("RecS2" not in nominal_tags) or ("RecW3" not in nominal_tags) or (nominal_tags.count("RecS3") != 7)):
+            raise SystemExit("nominal unfolds changed %s" % nominal_tags)
+        with redirect_stdout(quiet):
+            opt_code = runner.main(["-n", "-c", "rec2_requirement_opt", "-droot", "work_b", "-mlw", "56", "--include-non-nominal-rec2"])
+        if((opt_code != 0) or (len(runner.last_manifest["phase1"]) != 84) or (runner.last_manifest.get("include_non_nominal_rec2") is not True)):
+            raise SystemExit("opt-in launch did not keep three streams")
+    finally:
+        quiet.close()
+    folder = tempfile.mkdtemp(prefix="sys3d_rec2_rule_")
+    try:
+        varied_cut = "cut_Complete_SIDIS_dcfid_loose_el"
+        nominal_cut = "cut_Complete_SIDIS"
+        varied_base = os.path.join(folder, "varied_baseline.root")
+        varied_rec3 = os.path.join(folder, "varied_rec3.root")
+        nominal_base = os.path.join(folder, "nominal_baseline.root")
+        nominal_rec3 = os.path.join(folder, "nominal_rec3.root")
+        varied_response = os.path.join(folder, "varied_response.root")
+        nominal_response = os.path.join(folder, "nominal_response.root")
+        write_fresh_part(varied_base, varied_cut)
+        write_fresh_part(varied_rec3, varied_cut)
+        write_fresh_part(nominal_base, nominal_cut)
+        write_fresh_part(nominal_rec3, nominal_cut)
+        previous = build_manifest("work_b", "rec2_requirement_resume", "unweighted", 56, "Final_Thesis", False, "stamp", include_non_nominal_rec2=True)
+        del previous["include_non_nominal_rec2"]
+        for row in previous["phase1"]:
+            if(row["id"] == "dcfid_loose_el__rec2"):
+                row["status"] = "failed"
+                row["reason"] = "histogram pipeline exited 1"
+            elif(row["id"] == "dcfid_loose_el__baseline"):
+                row["status"] = "blocked"
+                row["reason"] = "merge blocked because another stream failed"
+                row["response_part"] = varied_base
+                row["response"] = varied_response
+            elif(row["id"] == "dcfid_loose_el__rec3"):
+                row["status"] = "blocked"
+                row["reason"] = "merge blocked because another stream failed"
+                row["response_part"] = varied_rec3
+                row["response"] = varied_response
+            elif(row["id"] == "nominal__rec2"):
+                row["status"] = "failed"
+                row["reason"] = "histogram pipeline exited 1"
+            elif(row["id"] == "nominal__baseline"):
+                row["status"] = "blocked"
+                row["reason"] = "merge blocked because another stream failed"
+                row["response_part"] = nominal_base
+                row["response"] = nominal_response
+            elif(row["id"] == "nominal__rec3"):
+                row["status"] = "blocked"
+                row["reason"] = "merge blocked because another stream failed"
+                row["response_part"] = nominal_rec3
+                row["response"] = nominal_response
+            elif(row["id"] == "noSmear__baseline"):
+                row["status"] = "failed"
+                row["reason"] = "histogram pipeline exited 1"
+            elif(row["id"] == "noSmear__rec3"):
+                row["status"] = "blocked"
+                row["reason"] = "merge blocked because another stream failed"
+            elif(row["id"] == "pip_testdc_loose__baseline"):
+                row["status"] = "success"
+            elif(row["id"] == "pip_testdc_loose__rec3"):
+                row["status"] = "success"
+            elif(row["id"] == "pip_testdc_loose__rec2"):
+                row["status"] = "planned"
+                row["reason"] = "left from the old schedule"
+        phase2_row(previous, "dcfid_loose_el", "inherited", "RecS3")["status"] = "failed"
+        phase2_row(previous, "dcfid_loose_el", "inherited", "RecS3")["reason"] = "phase1 failed"
+        phase2_row(previous, "nominal", "inherited", "RecS3")["status"] = "failed"
+        phase2_row(previous, "nominal", "inherited", "RecS3")["reason"] = "phase1 failed"
+        phase2_row(previous, "noSmear", "inherited", "RecS3")["status"] = "failed"
+        phase2_row(previous, "noSmear", "inherited", "RecS3")["reason"] = "bin failed"
+        camp = runner.campaign_directory("work_b", "rec2_requirement_resume")
+        manifest_file = runner.manifest_path(camp)
+        runner.write_manifest(camp, previous)
+        before = open(manifest_file, "rb").read()
+        quiet = open(os.devnull, "w")
+        try:
+            with redirect_stdout(quiet):
+                resumed_code = runner.main(["-n", "-rs", "-c", "rec2_requirement_resume", "-droot", "work_b", "-mlw", "56"])
+        finally:
+            quiet.close()
+        if(resumed_code != 0):
+            raise SystemExit("resume exit %s" % resumed_code)
+        if(open(manifest_file, "rb").read() != before):
+            raise SystemExit("resume dry-run changed the manifest")
+        resumed = runner.last_manifest
+        if(resumed.get("include_non_nominal_rec2") is not False):
+            raise SystemExit("older manifest gained non-nominal rec2")
+        varied_rec2 = stream_row(resumed, "dcfid_loose_el__rec2")
+        if((varied_rec2["status"] != "failed") or (varied_rec2["reason"] != "histogram pipeline exited 1") or varied_rec2.get("required") or (varied_rec2.get("command") not in [[], None])):
+            raise SystemExit("optional rec2 was rewritten or retried")
+        if(runner.phase1_needs_start(varied_rec2)):
+            raise SystemExit("optional rec2 was scheduled")
+        if((stream_row(resumed, "dcfid_loose_el__baseline")["status"] != "stream_ready") or (stream_row(resumed, "dcfid_loose_el__rec3")["status"] != "stream_ready")):
+            raise SystemExit("completed varied streams stayed blocked")
+        if(phase2_row(resumed, "dcfid_loose_el", "inherited", "RecS3")["status"] != "waiting_phase1"):
+            raise SystemExit("varied unfold stayed failed")
+        if((stream_row(resumed, "nominal__baseline")["status"] != "blocked") or (stream_row(resumed, "nominal__rec3")["status"] != "blocked") or (stream_row(resumed, "nominal__rec2")["status"] != "failed")):
+            raise SystemExit("nominal stopped waiting for rec2")
+        if(phase2_row(resumed, "nominal", "inherited", "RecS3")["status"] != "failed"):
+            raise SystemExit("nominal unfold advanced without rec2")
+        if((stream_row(resumed, "noSmear__baseline")["status"] != "failed") or (stream_row(resumed, "noSmear__rec3")["status"] != "blocked")):
+            raise SystemExit("independent baseline failure was cleared")
+        if(phase2_row(resumed, "noSmear", "inherited", "RecS3")["reason"] != "bin failed"):
+            raise SystemExit("unrelated unfold failure was cleared")
+        if(stream_row(resumed, "pip_testdc_loose__rec2")["status"] != "planned"):
+            raise SystemExit("planned optional rec2 changed status")
+        opted = build_manifest("work_b", "rec2_requirement_resume", "unweighted", 56, "Final_Thesis", False, "stamp", previous=previous, include_non_nominal_rec2=True)
+        if((stream_row(opted, "dcfid_loose_el__baseline")["status"] != "blocked") or (stream_row(opted, "dcfid_loose_el__rec2").get("required") is not True)):
+            raise SystemExit("opt-in resume did not wait for rec2")
+        if(phase2_row(opted, "dcfid_loose_el", "inherited", "RecS3")["status"] != "failed"):
+            raise SystemExit("opt-in resume unfolded before rec2")
+        merge_camp = os.path.join(folder, "camp")
+        runner.consider_fresh_merges(opted, merge_camp, False)
+        if(os.path.isfile(varied_response)):
+            raise SystemExit("opt-in resume merged without rec2")
+        runner.consider_fresh_merges(resumed, merge_camp, False)
+        if(cut_phase1_status(resumed["phase1"], "dcfid_loose_el") != "success"):
+            raise SystemExit("varied cut did not advance")
+        if(not fresh_response_matrix_ready(varied_response, varied_cut, False)):
+            raise SystemExit("varied merge failed the fresh weight check")
+        varied_unfold = phase2_row(resumed, "dcfid_loose_el", "inherited", "RecS3")
+        if((varied_unfold["status"] != "waiting_phase1") or (varied_unfold["weight_tag"] != "RecS3")):
+            raise SystemExit("varied RecS3 unfold was not eligible")
+        if(cut_phase1_status(resumed["phase1"], "nominal") == "success"):
+            raise SystemExit("nominal advanced without rec2")
+        if("dcfid_loose_el__rec2" in runner.failed_phase1_ids(resumed)):
+            raise SystemExit("optional rec2 failed the campaign")
+        if("nominal__rec2" not in runner.failed_phase1_ids(resumed)):
+            raise SystemExit("nominal rec2 failure was ignored")
+        if("noSmear__baseline" not in runner.failed_phase1_ids(resumed)):
+            raise SystemExit("independent failure was ignored")
+        open_manifest = {"phase1": [
+            {"id": "pip__rec2", "stream": "rec2", "nominal": False, "required": False, "status": "planned", "reason": "left from the old schedule"},
+            {"id": "pip__baseline", "stream": "baseline", "nominal": False, "required": True, "status": "success", "reason": ""},
+            {"id": "pip__rec3", "stream": "rec3", "nominal": False, "required": True, "status": "success", "reason": ""},
+        ]}
+        if(runner.phase1_rows_still_open(open_manifest)):
+            raise SystemExit("planned optional rec2 kept the campaign open")
+        if(runner.failed_phase1_ids({"phase1": [varied_rec2]}) != []):
+            raise SystemExit("failed optional rec2 forced a campaign failure")
+        stamp = os.path.getmtime(varied_response)
+        runner.consider_fresh_merges(resumed, merge_camp, False)
+        if((os.path.getmtime(varied_response) != stamp) or (varied_unfold["status"] != "waiting_phase1")):
+            raise SystemExit("repeat merge changed the completed cut")
+        runner.write_manifest(camp, resumed)
+        quiet = open(os.devnull, "w")
+        try:
+            with redirect_stdout(quiet):
+                again_code = runner.main(["-n", "-rs", "-c", "rec2_requirement_resume", "-droot", "work_b", "-mlw", "56"])
+        finally:
+            quiet.close()
+        if(again_code != 0):
+            raise SystemExit("second resume exit %s" % again_code)
+        again = runner.last_manifest
+        if((stream_row(again, "dcfid_loose_el__baseline")["status"] != "success") or (phase2_row(again, "dcfid_loose_el", "inherited", "RecS3")["status"] != "waiting_phase1")):
+            raise SystemExit("second resume restarted the varied cut")
+        again_rec2 = stream_row(again, "dcfid_loose_el__rec2")
+        if((again_rec2["status"] != "failed") or (again_rec2["reason"] != "histogram pipeline exited 1") or again_rec2.get("required")):
+            raise SystemExit("second resume rewrote the optional rec2 record")
+    finally:
+        shutil.rmtree(folder)
+        camp = runner.campaign_directory("work_b", "rec2_requirement_resume")
+        manifest_file = runner.manifest_path(camp)
+        if(os.path.isfile(manifest_file)):
+            os.remove(manifest_file)
+
+
 def squeue_compact_is_pending():
     df = os.path.join(_BOOT, "Histo_Files_ROOT", "DataFrames")
     if(df not in sys.path):
@@ -250,7 +653,7 @@ def dry_run_leaves_manifest_bytes():
     manifest = runner.last_manifest
     if(manifest is None):
         raise SystemExit("dry-run did not build a manifest")
-    if(len(manifest["phase1"]) != 84):
+    if(len(manifest["phase1"]) != 57):
         raise SystemExit("dry-run phase1 count")
     if(len(manifest["phase2"]) != 36):
         raise SystemExit("dry-run phase2 count")
@@ -1557,6 +1960,8 @@ def main():
     nominal_local_concurrency()
     covariance_and_iteration_defaults()
     fresh_retry_snapshot_and_workers()
+    fresh_rec2_requirement()
+    fresh_required_response_and_failed_resume()
     print("systematics campaign self-test ok")
     return 0
 
