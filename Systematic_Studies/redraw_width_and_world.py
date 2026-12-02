@@ -191,6 +191,11 @@ def width_mosaic_series(args, colors, markers):
     """Read the saved fit tables into the series used by the moment mosaic."""
     points = read_tsv(os.path.join(args.width_run, "kt2_points.tsv"))
     results = read_tsv(os.path.join(args.width_run, "kt2_results.tsv"))
+    if getattr(args, "reported_keys", None) is not None:
+        used = {f"(Q2_y_Bin_{r['q2y_bin']})-(z_pT_Bin_{r['zpt_bin']})"
+                for r in points if r["used"] == "1"}
+        if used - args.reported_keys:
+            raise SystemExit("The saved width fits use dropped points. Refit using the reported bins first.")
     fits = {(int(r["q2y_bin"]), r["z_row"]): r for r in results if ordinary_result(r)}
     by_bin, info, ranges = {}, {}, {}
     for row in results:
@@ -203,7 +208,9 @@ def width_mosaic_series(args, colors, markers):
             series = by_bin.setdefault(q, {}).setdefault("1", {
                 "points": [], "flagged": [], "color": ROOT.kBlue + 1, "marker": 20})
             x, y = float(fit["z"]), float(fit["kt2"])
-            series["points"].append((x, y, float(fit["kt2_err"]), None))
+            key = (q, fit["z_row"])
+            info[key] = {"z_range": [x, float(fit["z_min"]), float(fit["z_max"])]}
+            series["points"].append((x, y, float(fit["kt2_err"]), key))
             if "large_relative_uncertainty" in fit["status"] and not getattr(args, "hide_width_flags", False):
                 series["flagged"].append((x, y))
         xs = [float(r["z"]) for r in fits.values()]
@@ -215,7 +222,8 @@ def width_mosaic_series(args, colors, markers):
             continue
         q, sid = int(row["q2y_bin"]), row["z_row"]
         key = (q, int(row["zpt_bin"]))
-        info[key] = {"z_range": [float(row["z"])]}
+        info[key] = {"z_range": [float(row["z"])],
+                     "pTrange": [float(row[k]) for k in ("pT", "pT_min", "pT_max")]}
         series = by_bin.setdefault(q, {}).setdefault(sid, {
             "points": [], "color": colors[sid], "marker": markers[sid]})
         x = float(row["pT2"])
@@ -422,26 +430,30 @@ def finite_moment(text):
     return value
 
 
-def draw_world():
-    payload = json.load(open(NORM))["Fit_Pars_from_3D_BC_RC_Bayesian"]
+def draw_world(normalized_path=NORM, points_path=POINTS, overlap_path=OVERLAP, output_path=WORLD_OUT):
+    payload = json.load(open(normalized_path))["Fit_Pars_from_3D_BC_RC_Bayesian"]
     groups = {}
     for key, cell in payload.items():
         q2y_bin = int(key.split("(Q2_y_Bin_")[1].split(")")[0])
         zpt_bin = int(key.split("(z_pT_Bin_")[1].split(")")[0])
         groups.setdefault(q2y_bin, []).append((zpt_bin, cell))
     centers = {}
-    for row in read_tsv(POINTS):
+    for row in read_tsv(points_path):
         centers[(int(row["q2y_bin"]), int(row["zpt_bin"]))] = (round(float(row["z"]), 3), float(row["pT"]))
-    overlap = list(csv.DictReader(line for line in open(OVERLAP) if(not line.startswith("#"))))
+    overlap = list(csv.DictReader(line for line in open(overlap_path) if(not line.startswith("#"))))
+    overlap = [row for row in overlap if row["richard_bin"] in payload]
+    windows = [(q, title) for q, title in WINDOWS if q in groups and published_rows(overlap, q)]
+    if not windows:
+        raise ValueError("no retained bins overlap the selected world-data windows")
     ROOT.gStyle.SetPaperSize(29.7, 21.0)
     canvas = new_canvas("world", 1600, 1131)
-    canvas.Divide(3, 2, 0.004, 0.004)
+    canvas.Divide(len(windows), 2, 0.004, 0.004)
     observables = (
         ("B", "Fit_Par_B", "Fit_Par_B_ERR", "world_cosphi", "world_cosphi_stat", "A_{UU}^{cos #phi}", -0.48, 0.28),
         ("C", "Fit_Par_C", "Fit_Par_C_ERR", "world_cos2phi", "world_cos2phi_stat", "A_{UU}^{cos 2#phi}", -0.22, 0.18),
     )
     omitted = []
-    for column, (q2y_bin, title) in enumerate(WINDOWS):
+    for column, (q2y_bin, title) in enumerate(windows):
         world = published_rows(overlap, q2y_bin)
         published_z = []
         for row in world:
@@ -464,7 +476,7 @@ def draw_world():
             color_of[z_value] = SERIES_COLORS[index % len(SERIES_COLORS)]
         print("window", q2y_bin, "measurement z", z_values, "published span", round(z_low, 3), round(z_high, 3))
         for row_index, (letter, value_key, err_key, world_key, world_err, y_title, y_low, y_high) in enumerate(observables):
-            pad_index = row_index * 3 + column + 1
+            pad_index = row_index * len(windows) + column + 1
             canvas.cd(pad_index)
             pad = canvas.GetPad(pad_index)
             pad.SetGrid(1, 1)
@@ -575,13 +587,21 @@ def draw_world():
                 canvas.keep.extend([legend, proxy_m, proxy_h, proxy_o])
             pad.Update()
             canvas.cd()
-    canvas.SaveAs(WORLD_OUT)
+    canvas.SaveAs(output_path)
     print("omitted undetermined coefficients", len(omitted))
     for item in omitted:
         print(" omit", item)
-    print("wrote", WORLD_OUT)
+    print("wrote", output_path)
 
 
 if(__name__ == "__main__"):
-    draw_width()
-    draw_world()
+    import argparse
+    parser = argparse.ArgumentParser(description="Draw the stepped widths and the world-data comparison.")
+    parser.add_argument("--world-only", action="store_true", help="Only redraw the Harrison/Osipenko comparison.")
+    parser.add_argument("--world-input", default=NORM, help="Normalized fit JSON. Only input bin keys enter the comparison.")
+    parser.add_argument("--world-centers", default=POINTS, help="TSV with z and transverse-momentum bin centers.")
+    parser.add_argument("--world-output", default=WORLD_OUT, help="Destination of the world-data comparison PDF.")
+    args = parser.parse_args()
+    if not args.world_only:
+        draw_width()
+    draw_world(args.world_input, args.world_centers, OVERLAP, args.world_output)

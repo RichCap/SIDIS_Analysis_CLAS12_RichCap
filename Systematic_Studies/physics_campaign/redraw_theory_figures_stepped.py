@@ -26,7 +26,8 @@ EVGEN    = "/Users/richardcapobianco/Desktop/Work_Offline.nosync/EvGen_sidis_for
 if(ANALYSIS not in sys.path):
     sys.path.insert(0, ANALYSIS)
 
-from Full_Moment_Plots_Creation_From_JSON import Construct_JSON_Info, color_mapper, marker_mapper
+import Full_Moment_Plots_Creation_From_JSON as moments
+from Full_Moment_Plots_Creation_From_JSON import Construct_JSON_Info
 from MyCommonAnalysisFunction_richcap import skip_condition_z_pT_bins
 
 import lhapdf
@@ -46,7 +47,6 @@ M_NUCLEON = 0.938272
 M_PION    = 0.13957018
 E_BEAM    = 10.6
 Q2_COLL   = 2.4
-LAYOUT    = [4, 4, 4, 3, 2]
 
 BM_ALPHA  = [0.73, 1.08, 0.79, 0.79, 0.79, 0.79]
 BM_BETA   = 3.46
@@ -254,24 +254,28 @@ def require_close(name, value, target, tol):
     print("%s = %.12g" % (name, value))
 
 
-def check_rows(rows, check_measured=True):
-    if(len(rows) != 452):
+def check_rows(rows, check_measured=True, selected_bins=False):
+    if not rows:
+        raise ValueError("the input contains no measurement bins")
+    if(not selected_bins and len(rows) != 452):
         raise SystemExit("expected 452 bins, found %d" % len(rows))
     bin11 = None
     for row in rows:
         if((row["q2y"] == 1) and (row["zpt"] == 1)):
             bin11 = row
-    if(bin11 is None):
+    if(bin11 is None and not selected_bins):
         raise SystemExit("bin (1,1) is missing")
     if(any([row["bm"] >= 0.0 for row in rows])):
         raise SystemExit("a Boer-Mulders value is not negative")
-    require_close("x(1,1)", bin11["x"], 0.158001, 2.0e-6)
-    require_close("Cahn phi (1,1)", bin11["cahn_phi"], -0.119125112809, 2.0e-9)
-    require_close("Cahn 2phi (1,1)", bin11["cahn_2phi"], 0.002288160329, 2.0e-9)
-    require_close("BM (1,1)", bin11["bm"], -0.002502403576, 2.0e-5)
-    require_close("median Cahn phi", median([row["cahn_phi"] for row in rows]), -0.216961890660, 2.0e-6)
-    require_close("median Cahn 2phi", median([row["cahn_2phi"] for row in rows]), 0.006687434678, 2.0e-6)
-    require_close("median BM", median([row["bm"] for row in rows]), -0.006459882814, 2.0e-5)
+    if bin11 is not None:
+        require_close("x(1,1)", bin11["x"], 0.158001, 2.0e-6)
+        require_close("Cahn phi (1,1)", bin11["cahn_phi"], -0.119125112809, 2.0e-9)
+        require_close("Cahn 2phi (1,1)", bin11["cahn_2phi"], 0.002288160329, 2.0e-9)
+        require_close("BM (1,1)", bin11["bm"], -0.002502403576, 2.0e-5)
+    if not selected_bins:
+        require_close("median Cahn phi", median([row["cahn_phi"] for row in rows]), -0.216961890660, 2.0e-6)
+        require_close("median Cahn 2phi", median([row["cahn_2phi"] for row in rows]), 0.006687434678, 2.0e-6)
+        require_close("median BM", median([row["bm"] for row in rows]), -0.006459882814, 2.0e-5)
     measured = [
         ("median B", median([row["B"] for row in rows]), -0.081220013228, 2.0e-9),
         ("median C", median([row["C"] for row in rows]), -0.004871686379, 2.0e-9),
@@ -280,66 +284,15 @@ def check_rows(rows, check_measured=True):
         ("rms BM", rms([row["C"] - row["bm"] for row in rows]), 0.036544986670, 2.0e-5),
     ]
     for name, value, target, tol in measured:
-        if(check_measured):
+        if(check_measured and not selected_bins):
             require_close(name, value, target, tol)
         else:
             print("%s = %.12g" % (name, value))
-    relative = abs(bin11["bm_double_mass"] - bin11["bm"]) / abs(bin11["bm"])
-    print("mass-cancellation relative change at (1,1) = %.3e" % relative)
-    if(relative > 1.0e-8):
-        raise SystemExit("nucleon and pion masses do not cancel")
-
-
-def layout_map():
-    mapping  = {}
-    bin_num  = 1
-    max_cols = max(LAYOUT)
-    nrows    = len(LAYOUT)
-    for row in range(nrows):
-        ncol = LAYOUT[row]
-        col_start = max_cols - ncol
-        for ii in range(ncol):
-            col = (max_cols - 1) - ii
-            mapping[bin_num] = (row, col, col_start)
-            bin_num += 1
-    return mapping, max_cols, nrows
-
-
-def pad_edges(mapping, max_cols):
-    row_bins = {}
-    for q2y_bin in mapping.keys():
-        row, col, col_start = mapping[q2y_bin]
-        if(row not in row_bins):
-            row_bins[row] = []
-        row_bins[row].append((col, q2y_bin, col_start))
-    for row in row_bins.keys():
-        row_bins[row].sort(key=lambda item: item[0])
-    left_big   = 0.22
-    left_small = 0.0
-    right_margin = 0.0
-    x_edges = {}
-    for row in row_bins.keys():
-        pads = row_bins[row]
-        n_present = len(pads)
-        big_flags = []
-        for col, q2y_bin, col_start in pads:
-            big_flags.append(col == col_start)
-        n_big = sum([1 for flag in big_flags if(flag)])
-        plot_frac_small = 1.0 - left_small - right_margin
-        plot_frac_big   = 1.0 - left_big - right_margin
-        ratio = plot_frac_small / plot_frac_big
-        width_small = 1.0 / (float(max_cols - 1) + float(ratio))
-        width_big   = width_small * ratio
-        widths = [(width_big if(big_flags[i]) else width_small) for i in range(n_present)]
-        cursor = 1.0 - sum(widths)
-        for i, (col, q2y_bin, col_start) in enumerate(pads):
-            x0 = cursor
-            cursor = cursor + widths[i]
-            x1 = cursor
-            if(i == (n_present - 1)):
-                x1 = 1.0
-            x_edges[q2y_bin] = (float(x0), float(x1))
-    return x_edges
+    if bin11 is not None:
+        relative = abs(bin11["bm_double_mass"] - bin11["bm"]) / abs(bin11["bm"])
+        print("mass-cancellation relative change at (1,1) = %.3e" % relative)
+        if(relative > 1.0e-8):
+            raise SystemExit("nucleon and pion masses do not cancel")
 
 
 def series_polylines(points):
@@ -360,186 +313,57 @@ def series_polylines(points):
     return lines
 
 
-def draw_curve(canvas, points, color, line_style):
-    graph = ROOT.TGraph(len(points))
-    for index, (x_value, y_value) in enumerate(points):
-        graph.SetPoint(index, float(x_value), float(y_value))
-    graph.SetLineColor(int(color))
-    graph.SetLineStyle(int(line_style))
-    graph.SetLineWidth(2)
-    graph.SetMarkerSize(0)
-    graph.Draw("L SAME")
-    canvas._keepalive.append(graph)
+def draw_one(rows, x_mode, y_name, curves, out_path, legend_entries):
+    args = moments.parse_args([
+        "--x_mode", x_mode.lower(), "--formats", "pdf", "--thesis_title",
+        "--pad_label_mode", "bin_center", "--points_only", "--draw_x_stagger",
+        "--draw_legends", "--column_x_ranges", "--marker_size", "2.75",
+        "--non_diamond_marker_offset", "-0.1", "--fit_opacity", "0.8",
+    ])
+    args.reported_keys = {row["key"] for row in rows}
+    args.frame_line_width = max(1, args.frame_line_width - 2)
+    moments.apply_pdf_line_scale()
 
-
-def draw_one(rows, x_mode, y_name, curves, out_path, y_title, legend_entries):
-    mapping, max_cols, nrows = layout_map()
-    x_edges = pad_edges(mapping, max_cols)
-    grouped = {}
-    x_values = []
-    y_low  = None
-    y_high = None
+    info = {}
+    prepared = {}
+    q2y_ranges = {}
+    ys = []
     for row in rows:
-        if(row["q2y"] not in grouped):
-            grouped[row["q2y"]] = []
-        grouped[row["q2y"]].append(row)
-        if(x_mode == "z"):
-            x_values.append(row["z"])
+        q, key = row["q2y"], row["key"]
+        Construct_JSON_Info(Q2_y_Bin=str(q), z_pT_Bin=str(row["zpt"]), return_info=info)
+        q2y_ranges[q] = info[key]
+        if x_mode == "z":
+            series, group = row["pT_group"], row["z_group"]
+            color, marker = row["pT_color"], row["pT_marker"]
         else:
-            x_values.append(row["pT"])
-        meas = row["B"] if(y_name == "B") else row["C"]
-        sys  = row["B_sys"] if(y_name == "B") else row["C_sys"]
-        candidates = [meas - abs(sys), meas + abs(sys)]
-        for curve_name, line_style in curves:
-            candidates.append(row[curve_name])
-        for candidate in candidates:
-            if((y_low is None) or (candidate < y_low)):
-                y_low = candidate
-            if((y_high is None) or (candidate > y_high)):
-                y_high = candidate
-    pad = 0.08 * (y_high - y_low)
-    y_low  = y_low - pad
-    y_high = y_high + pad
-    print("%s vs %s y range %.4f %.4f" % (y_name, x_mode, y_low, y_high))
-    x_span = max(x_values) - min(x_values)
-    x_low  = min(x_values) - (0.04 * x_span)
-    x_high = max(x_values) + (0.42 * x_span)
+            series, group = row["z_group"], row["pT_group"]
+            color, marker = row["z_color"], row["z_marker"]
+        spec = prepared.setdefault(q, {}).setdefault(str(series), {
+            "color": color, "marker": marker, "points": [], "curves": {},
+        })
+        xx, yy, err = row[x_mode], row[y_name], row[y_name + "_sys"]
+        spec["points"].append((xx, yy, err, key))
+        ys.extend((yy - err, yy + err))
+        for name, style in curves:
+            spec["curves"].setdefault(style, []).append((xx, row[name], group))
+            ys.append(row[name])
+    for panel in prepared.values():
+        for spec in panel.values():
+            spec["points"].sort(key=lambda point: point[0])
+            spec["model_curves"] = [
+                (style, segment) for style, points in spec.pop("curves").items()
+                for segment in series_polylines(points)
+            ]
 
-    canvas = ROOT.TCanvas("theory_stepped_%s_%s" % (y_name, x_mode), "theory_stepped", 2800, 3200)
-    canvas.SetFillColor(0)
-    canvas.SetMargin(0.0, 0.0, 0.0, 0.0)
-    canvas._keepalive = []
-    title_space = 0.090
-    title = ROOT.TLatex()
-    title.SetNDC(True)
-    title.SetTextAlign(23)
-    title.SetTextFont(62)
-    title.SetTextSize(0.028)
-    if(y_name == "B"):
-        title_text = "#splitline{A_{UU}^{cos #phi} vs %s}{published-width Cahn}" % ("z" if(x_mode == "z") else "P_{T}")
-    else:
-        title_text = "#splitline{A_{UU}^{cos 2#phi} vs %s}{kinematic Cahn and Boer--Mulders term}" % ("z" if(x_mode == "z") else "P_{T}")
-    title.DrawLatex(0.50, 0.985, title_text)
-    canvas._keepalive.append(title)
-
-    for q2y_bin in range(1, 18):
-        row_index, col, col_start = mapping[q2y_bin]
-        x0, x1 = x_edges[q2y_bin]
-        y0 = (float(row_index) / float(nrows)) * (1.0 - title_space)
-        y1 = (float(row_index + 1) / float(nrows)) * (1.0 - title_space)
-        pad = ROOT.TPad("pad_%d_%s_%s" % (q2y_bin, y_name, x_mode), "", float(x0), float(y0), float(x1), float(y1))
-        is_bottom = (row_index == 0)
-        is_left   = (col == col_start)
-        pad.SetFillColor(0)
-        pad.SetFrameLineWidth(1)
-        pad.SetTickx(1)
-        pad.SetTicky(1)
-        pad.SetGrid(1, 1)
-        pad.SetLeftMargin(0.22 if(is_left) else 0.0)
-        pad.SetBottomMargin(0.20 if(is_bottom) else 0.0)
-        pad.SetRightMargin(0.0)
-        pad.SetTopMargin(0.0)
-        pad.Draw()
-        pad.cd()
-        frame = pad.DrawFrame(x_low, y_low, x_high, y_high)
-        frame.SetTitle("")
-        if(x_mode == "z"):
-            x_title = "z"
-        else:
-            x_title = "P_{T}"
-        frame.GetXaxis().SetTitle(x_title if(is_bottom) else "")
-        frame.GetYaxis().SetTitle(y_title if(is_left) else "")
-        frame.GetXaxis().SetTitleSize(0.080 if(is_bottom) else 0.0)
-        frame.GetYaxis().SetTitleSize(0.080 if(is_left) else 0.0)
-        frame.GetXaxis().SetLabelSize(0.070 if(is_bottom) else 0.0)
-        frame.GetYaxis().SetLabelSize(0.070 if(is_left) else 0.0)
-        if(is_left):
-            frame.GetYaxis().SetTitleOffset(0.85)
-        frame.GetXaxis().SetNdivisions(505)
-        frame.GetYaxis().SetNdivisions(505)
-        canvas._keepalive.append(frame)
-        canvas._keepalive.append(pad)
-
-        by_series = {}
-        for row in grouped.get(q2y_bin, []):
-            if(x_mode == "z"):
-                series = row["pT_group"]
-                color  = row["pT_color"]
-                marker = row["pT_marker"]
-                x_value = row["z"]
-                group = row["z_group"]
-                legend_value = row["pT"]
-            else:
-                series = row["z_group"]
-                color  = row["z_color"]
-                marker = row["z_marker"]
-                x_value = row["pT"]
-                group = row["pT_group"]
-                legend_value = row["z"]
-            if(series not in by_series):
-                by_series[series] = {"color": color, "marker": marker, "legend": legend_value, "points": [], "curves": {}}
-            meas = row["B"] if(y_name == "B") else row["C"]
-            sys  = row["B_sys"] if(y_name == "B") else row["C_sys"]
-            by_series[series]["points"].append((x_value, meas, sys))
-            for curve_name, line_style in curves:
-                if(curve_name not in by_series[series]["curves"]):
-                    by_series[series]["curves"][curve_name] = []
-                by_series[series]["curves"][curve_name].append((x_value, row[curve_name], group))
-
-        for series in sorted(by_series.keys()):
-            spec = by_series[series]
-            for curve_name, line_style in curves:
-                for line in series_polylines(spec["curves"][curve_name]):
-                    draw_curve(canvas, line, spec["color"], line_style)
-            graph = ROOT.TGraphErrors(len(spec["points"]))
-            for index, (x_value, meas, sys) in enumerate(spec["points"]):
-                graph.SetPoint(index, float(x_value), float(meas))
-                graph.SetPointError(index, 0.0, float(abs(sys)))
-            graph.SetMarkerColor(int(spec["color"]))
-            graph.SetLineColor(int(spec["color"]))
-            graph.SetMarkerStyle(int(spec["marker"]))
-            graph.SetMarkerSize(1.35)
-            graph.SetLineWidth(2)
-            graph.Draw("P E1 SAME")
-            canvas._keepalive.append(graph)
-
-        legend_title = "P_{T} Bins" if(x_mode == "z") else "z Bins"
-        entries = []
-        for series in by_series.keys():
-            entries.append((by_series[series]["legend"], by_series[series]["color"]))
-        entries.sort(key=lambda item: item[0])
-        if(len(entries) > 0):
-            leg_y1 = 0.72
-            leg_y0 = leg_y1 - (0.042 * float(len(entries) + 1))
-            if(leg_y0 < 0.08):
-                leg_y0 = 0.08
-            leg = ROOT.TLegend(0.74, float(leg_y0), 0.98, float(leg_y1))
-            leg.SetBorderSize(1)
-            leg.SetFillStyle(1001)
-            leg.SetFillColor(ROOT.kWhite)
-            leg.SetTextFont(42)
-            leg.SetTextSize(0.055)
-            leg.SetHeader(legend_title, "C")
-            for value, color in entries:
-                entry = leg.AddEntry(0, "%.3f" % value, "")
-                if(entry):
-                    entry.SetTextColor(int(color))
-            leg.Draw("SAME")
-            canvas._keepalive.append(leg)
-
-        sample = grouped[q2y_bin][0]
-        label = ROOT.TLatex()
-        label.SetNDC(True)
-        label.SetTextAlign(23)
-        label.SetTextFont(42)
-        label.SetTextSize(0.070)
-        label.DrawLatex(0.50, 0.965, "Q^{2}-y Bin %d" % q2y_bin)
-        label.DrawLatex(0.50, 0.965 - 1.10 * 0.070, "%.2f < Q^{2} < %.2f" % (sample["q2_min"], sample["q2_max"]))
-        label.DrawLatex(0.50, 0.965 - 2.20 * 0.070, "%.2f < y < %.2f" % (sample["y_min"], sample["y_max"]))
-        canvas._keepalive.append(label)
-        pad.Update()
-        canvas.cd()
-
+    y_par = "Fit_Par_" + y_name
+    xs = [row[x_mode] for row in rows]
+    pad = 0.12 * (max(ys) - min(ys))
+    canvas = moments.draw_mosaic(
+        args, {}, {}, info, q2y_ranges, FIT_KEY, y_par,
+        (min(xs), max(xs)), (min(ys)-pad, max(ys)+pad), prepared_series=prepared,
+    )
+    subtitle = "Published-width Cahn" if y_name == "B" else "Kinematic Cahn and Boer-Mulders term"
+    moments.draw_global_title(args, canvas, moments.build_global_title(args, FIT_KEY, y_par, subtitle=subtitle))
     canvas.cd()
     # Empty top-left of the stepped map, under the canvas title.
     page_leg = ROOT.TLegend(0.04, 0.905 - 0.026 * float(len(legend_entries)), 0.42, 0.900)
@@ -554,7 +378,7 @@ def draw_one(rows, x_mode, y_name, curves, out_path, y_title, legend_entries):
         proxy.SetMarkerStyle(int(marker_style))
         proxy.SetMarkerColor(ROOT.kBlack)
         proxy.SetMarkerSize(1.4)
-        proxy.SetLineColor(ROOT.kBlack)
+        proxy.SetLineColorAlpha(ROOT.kBlack, args.fit_opacity if line_style else 1.0)
         proxy.SetLineStyle(int(line_style))
         proxy.SetLineWidth(2)
         draw_opt = "P" if(line_style == 0) else "L"
@@ -585,24 +409,22 @@ def archive_current():
             print("archived %s" % destination)
 
 
-def main(json_path, image_dir, do_archive, check_measured=True):
+def main(json_path, image_dir, do_archive, check_measured=True, selected_bins=False):
     lhapdf.pathsPrepend(DSS_DIR)
     dss  = lhapdf.mkPDF("dsspipLO", 0)
     mstw = load_mstw()
     rows = load_bins(json_path)
     fill_theory(rows, mstw, dss)
-    check_rows(rows, check_measured)
+    check_rows(rows, check_measured, selected_bins)
     if(do_archive):
         archive_current()
     os.makedirs(image_dir, exist_ok=True)
-    y_phi = "A_{UU}^{cos #phi}"
-    y_2phi = "A_{UU}^{cos 2#phi}"
     legend_phi = [("measurement", 20, 0), ("Cahn, published widths", 1, 1)]
     legend_2phi = [("measurement", 20, 0), ("kinematic Cahn", 1, 1), ("Boer-Mulders term", 1, 7)]
-    draw_one(rows, "z",  "B", [("cahn_phi", 1)], os.path.join(image_dir, "Theory_CosPhi_vs_z.pdf"), y_phi, legend_phi)
-    draw_one(rows, "pT", "B", [("cahn_phi", 1)], os.path.join(image_dir, "Theory_CosPhi_vs_pT.pdf"), y_phi, legend_phi)
-    draw_one(rows, "z",  "C", [("cahn_2phi", 1), ("bm", 7)], os.path.join(image_dir, "Theory_Cos2Phi_vs_z.pdf"), y_2phi, legend_2phi)
-    draw_one(rows, "pT", "C", [("cahn_2phi", 1), ("bm", 7)], os.path.join(image_dir, "Theory_Cos2Phi_vs_pT.pdf"), y_2phi, legend_2phi)
+    draw_one(rows, "z",  "B", [("cahn_phi", 1)], os.path.join(image_dir, "Theory_CosPhi_vs_z.pdf"), legend_phi)
+    draw_one(rows, "pT", "B", [("cahn_phi", 1)], os.path.join(image_dir, "Theory_CosPhi_vs_pT.pdf"), legend_phi)
+    draw_one(rows, "z",  "C", [("cahn_2phi", 1), ("bm", 7)], os.path.join(image_dir, "Theory_Cos2Phi_vs_z.pdf"), legend_2phi)
+    draw_one(rows, "pT", "C", [("cahn_2phi", 1), ("bm", 7)], os.path.join(image_dir, "Theory_Cos2Phi_vs_pT.pdf"), legend_2phi)
 
 
 if(__name__ == "__main__"):
@@ -611,5 +433,6 @@ if(__name__ == "__main__"):
     parser.add_argument("-j", "--json_file", default=JSON_PATH)
     parser.add_argument("-d", "--image_dir", default=IMAGE_DIR)
     parser.add_argument("-sm", "--skip_measured_regression", action="store_true", help="Keep the theory-curve checks and draw the current measured centrals. The older measured-median targets stay in force unless this is set.")
+    parser.add_argument("--selected_bins", action="store_true", help="Use the bins in a preselected measurement JSON; omit empty panels and full-grid median checks.")
     args = parser.parse_args()
-    main(args.json_file, args.image_dir, os.path.abspath(args.image_dir) == os.path.abspath(IMAGE_DIR), not args.skip_measured_regression)
+    main(args.json_file, args.image_dir, os.path.abspath(args.image_dir) == os.path.abspath(IMAGE_DIR), not args.skip_measured_regression, args.selected_bins)

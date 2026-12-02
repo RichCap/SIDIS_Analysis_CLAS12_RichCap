@@ -5,6 +5,7 @@ import sys
 import re
 import json
 import argparse
+import ctypes
 import pickle
 import numpy as np
 import ROOT
@@ -116,7 +117,7 @@ def x_file_tag(args):
 class RawDefaultsHelpFormatter(argparse.ArgumentDefaultsHelpFormatter, argparse.RawTextHelpFormatter):
     pass
 
-def parse_args():
+def parse_args(argv=None):
     p = argparse.ArgumentParser(description="Make slide-optimized mosaic plots from the fit-parameter JSON output.", formatter_class=RawDefaultsHelpFormatter)
 
     p.add_argument("-err", "--err_suffix",
@@ -432,6 +433,10 @@ def parse_args():
     p.add_argument("-rb", "--rms_budget",
                    default=None,
                    help="Directory with per_bin_source_shares.json. When set, the RMS mosaics use those stored contributions.\n")
+    p.add_argument("--rms_nominal", metavar="NORMALIZED.json",
+                   help="Use these nominal amplitudes as the denominator for relative RMS plots.")
+    p.add_argument("--rms_thesis_only", action="store_true",
+                   help="Draw relative A0 and absolute moment RMS for the sources active in the budget.")
     p.add_argument("-rs", "--rms_source",
                    default="",
                    help="Draw only this source id. Empty draws every source.\n")
@@ -442,6 +447,10 @@ def parse_args():
                    default="",
                    help="Write the RMS PDFs in this directory instead of the campaign mosaic directory.\n")
 
+    p.add_argument("--column_x_ranges", action="store_true",
+                   help="Share an x range based on the plotted data and bin edges in each physical column.")
+    p.add_argument("--reported_bins", metavar="BORDER_TABLE.tex",
+                   help="Draw only measured cells in the appendix border table. Omit to draw every available bin.")
     p.add_argument("--marker_size", type=float, default=1.75, help="Data marker size in a mosaic.")
     p.add_argument("--non_diamond_marker_offset", type=float, default=0.0,
                    help="Size adjustment for data markers other than filled diamonds.")
@@ -451,11 +460,14 @@ def parse_args():
     p.add_argument("--fit_to_bin_edges", action="store_true", help="Extend fits to the outer edges of their measured bins.")
     p.add_argument("--width_mosaic", choices=["lnA0", "width"], help="Draw a width-extraction observable from its saved run.")
     p.add_argument("--width_run", help="Directory containing kt2_points.tsv and kt2_results.tsv.")
-    args = p.parse_args()
+    args = p.parse_args(argv)
     if not 0 <= args.fit_opacity <= 1 or args.marker_size + min(0, args.non_diamond_marker_offset) <= 0:
         p.error("Fit opacity must be in [0,1] and marker size must be positive.")
     if bool(args.width_run) != bool(args.width_mosaic):
         p.error("--width_mosaic and --width_run must be supplied together.")
+    args.reported_keys = None
+    if args.reported_bins:
+        args.reported_keys = reported_bin_keys(args.reported_bins)
     return args
 
 # ------------------------------------------------------------
@@ -492,6 +504,20 @@ def ensure_positive_y_range_for_log(ymin, ymax):
     # Both non-positive: give ROOT a tiny valid log window so drawing does not immediately fail
     return 1e-12, 1.0
 
+def reported_bin_keys(path):
+    """Read the bin IDs from the measured rows in the thesis border table."""
+    keys = set()
+    with open(path) as handle:
+        for line in handle:
+            match = re.match(r"^\s*(\d+)\s*--\s*(\d+)\s*&", line)
+            if match and "{Skipped}" not in line and "{Dropped}" not in line:
+                q, cell = map(int, match.groups())
+                keys.add(f"(Q2_y_Bin_{q})-(z_pT_Bin_{cell})")
+    if not keys:
+        raise SystemExit(f"No measured rows found in {path}.")
+    return keys
+
+
 def load_json(args, json_index=0):
     # --json_file may be a path string or a list (nargs="+"); json_index selects which list entry to load
     if(isinstance(args.json_file, (list, tuple))):
@@ -505,7 +531,12 @@ def load_json(args, json_index=0):
     if(not os.path.isfile(path)):
         raise SystemExit(f"{color.Error}ERROR: JSON file not found:{color.END_R} {path}{color.END}")
     with open(path, "r") as handle:
-        return json.load(handle)
+        payload = json.load(handle)
+    if args.reported_keys is not None:
+        for name, fit in payload.items():
+            if isinstance(fit, dict) and any(str(k).startswith("(Q2_y_Bin_") for k in fit):
+                payload[name] = {key: cell for key, cell in fit.items() if key in args.reported_keys}
+    return payload
 
 def list_fit_sets(json_obj):
     keys = []
@@ -573,6 +604,13 @@ def build_layout_map(args):
             bin_num += 1
         if(bin_num > args.q2y_count):
             break
+    if getattr(args, "reported_keys", None) is not None:
+        visible = {parse_inner_key(key)[0] for key in args.reported_keys}
+        mapping = {q: position for q, position in mapping.items() if q in visible}
+        left_edges = {}
+        for row, col, _ in mapping.values():
+            left_edges[row] = min(col, left_edges.get(row, col))
+        mapping = {q: (row, col, left_edges[row]) for q, (row, col, _) in mapping.items()}
     return mapping, max_cols, nrows
 
 def pad_is_outer(row, col, col_start, max_cols, nrows):
@@ -928,22 +966,27 @@ def build_spline_graph(args, spline_models, info_map, sid, series_map, y_par):
 
     x_min = min([float(xx) for xx, yy, ey, key_str in pts])
     x_max = max([float(xx) for xx, yy, ey, key_str in pts])
-    if(x_min == x_max):
+    extend_to_edges = getattr(args, "fit_to_bin_edges", False)
+    if x_min == x_max and not extend_to_edges:
         return None
 
     x_grid = np.linspace(float(x_min), float(x_max), 200)
-    if getattr(args, "fit_to_bin_edges", False):
+    if extend_to_edges:
         along_z = str(args.x_mode).lower() == "z"
         ranges = [info_map[key]["z_range" if along_z else "pTrange"] for _, _, _, key in pts]
         lo = min(bounds[1] for bounds in ranges)
         hi = max(bounds[2] for bounds in ranges)
         if not along_z:
             lo, hi = transverse_displayed_edge(lo, args), transverse_displayed_edge(hi, args)
-        # Retain the original samples throughout the measured interval.
-        step = (x_max - x_min) / (len(x_grid) - 1)
-        left = np.linspace(lo, x_min, max(1, int(np.ceil((x_min - lo) / step))) + 1)[:-1]
-        right = np.linspace(x_max, hi, max(1, int(np.ceil((hi - x_max) / step))) + 1)[1:]
-        x_grid = np.concatenate([left, x_grid, right])
+        if x_min == x_max:
+            # A single retained bin still has a finite interval for the stored spline.
+            x_grid = np.linspace(lo, hi, 200)
+        else:
+            # Retain the original samples throughout the measured interval.
+            step = (x_max - x_min) / (len(x_grid) - 1)
+            left = np.linspace(lo, x_min, max(1, int(np.ceil((x_min - lo) / step))) + 1)[:-1]
+            right = np.linspace(x_max, hi, max(1, int(np.ceil((hi - x_max) / step))) + 1)[1:]
+            x_grid = np.concatenate([left, x_grid, right])
 
     # UPDATED: build correct query points based on dimension_mode
     if(str(args.x_mode).lower() == "z"):
@@ -1344,7 +1387,7 @@ def style_graph(gr, color_val, marker_val, line_width=2):
     # gr.SetMarkerSize(2.0)
     gr.SetMarkerSize(1.75)
 
-def build_global_title(args, fit_set, y_par):
+def build_global_title(args, fit_set, y_par, *, subtitle="Fully corrected"):
     if(args.title_mode == "none"):
         return ""
     if(args.title_mode == "text_only"):
@@ -1364,7 +1407,7 @@ def build_global_title(args, fit_set, y_par):
         y_label = str(args.y_title)
     line1 = f"{y_label} vs {x_label}"
     if(getattr(args, "thesis_title", False)):
-        return "%s\nFully corrected" % line1
+        return f"{line1}\n{subtitle}"
     line2 = f"{fit_label}"
     if(str(args.title_text).strip() != ""):
         line1 = f"{args.title_text} {line1}"
@@ -1459,8 +1502,65 @@ def stagger_display_x(args, series_map, sid_list):
             drawn[(sid, ip)] = float(xx) + (rank - zero_rank) * step
     return drawn
 
-def draw_mosaic(args, grouped, fit_dict, info_map, q2y_ranges, fit_set, y_par, x_range, y_range, spline_models={}, y_axis_title_override=None, canvas_name_suffix="", title_space_override=None, force_log_y=False, prepared_series=None):
+def keep_last_tick_inside_canvas(axis, pad):
+    """Right-align a centered numeric x label when it would cross the canvas edge."""
+    low, high = axis.GetXmin(), axis.GetXmax()
+    first, last, step = (ctypes.c_double() for _ in range(3))
+    divisions = ctypes.c_int()
+    ROOT.THLimitsFinder.Optimize(low, high, axis.GetNdivisions() % 100,
+                                 first, last, divisions, step)
+    pad.Update()
+    text = ROOT.TLatex(0, 0, f"{last.value:g}")
+    text.SetTextFont(axis.GetLabelFont())
+    text.SetTextSize(axis.GetLabelSize())
+    if last.value + 0.5 * text.GetXsize() > high:
+        axis.ChangeLabel(-1, -1, -1, 33)
+
+
+def mosaic_column_x_ranges(mapping, panel_x_extents, *, legend=False, origin=None):
+    """Pool the occupied panels by their physical column, keeping room for panel legends."""
+    by_column = {}
+    for q, bounds in panel_x_extents.items():
+        if q in mapping:
+            by_column.setdefault(mapping[q][1], []).extend(bounds)
+    ranges = {}
+    for col, values in by_column.items():
+        low, high = min(values), max(values)
+        if origin is not None:
+            low = min(low, origin)
+        span = high - low or max(0.01, 0.1 * abs(high))
+        xmin = low if low == origin else low - 0.05 * span
+        ranges[col] = (xmin, high + (0.36 if legend else 0.05) * span)
+    return ranges
+
+
+def mosaic_panel_x_extent(args, panel, info_map):
+    """Include physical bin boundaries, displayed markers, and the drawn curve endpoints."""
+    offsets = stagger_display_x(args, panel, sorted(panel, key=int))
+    xs = []
+    for sid, series in panel.items():
+        for index, (x, y, err, key) in enumerate(series["points"]):
+            xs.append(offsets.get((sid, index), x))
+            info = info_map.get(key, {})
+            if args.x_mode == "z":
+                xs.extend(info.get("z_range", [])[1:])
+            else:
+                xs.extend(transverse_displayed_edge(edge, args) for edge in info.get("pTrange", [])[1:])
+        xs.extend(x for x, y in series.get("fit_segment", ()))
+        for _, curve in series.get("model_curves", ()):
+            xs.extend(x for x, y in curve)
+    return (min(xs), max(xs)) if xs else None
+
+
+def draw_mosaic(args, grouped, fit_dict, info_map, q2y_ranges, fit_set, y_par, x_range, y_range, spline_models={}, y_axis_title_override=None, canvas_name_suffix="", title_space_override=None, force_log_y=False, prepared_series=None, column_x_ranges=None):
     mapping, max_cols, nrows = build_layout_map(args)
+    if args.column_x_ranges and column_x_ranges is None and args.global_x_range is None:
+        if prepared_series is None:
+            prepared_series = {q: build_series_for_q2y(args, grouped, fit_dict, info_map, q, y_par) for q in mapping}
+        panel_extents = {q: bounds for q, series in prepared_series.items()
+                         if (bounds := mosaic_panel_x_extent(args, series, info_map)) is not None}
+        column_x_ranges = mosaic_column_x_ranges(mapping, panel_extents, legend=args.draw_legends,
+                                                  origin=0.0 if use_pT2(args) else None)
     cname = f"c_mosaic_{y_par}{canvas_name_suffix}"
     c1 = ROOT.TCanvas(cname, cname, int(args.canvas_width), int(args.canvas_height))
     c1.SetFillColor(0)
@@ -1592,7 +1692,8 @@ def draw_mosaic(args, grouped, fit_dict, info_map, q2y_ranges, fit_set, y_par, x
         pad.Draw()
         pad.cd()
 
-        frame = pad.DrawFrame(xmin, gymin, xmax, gymax)
+        pad_xmin, pad_xmax = (column_x_ranges or {}).get(col, (xmin, xmax))
+        frame = pad.DrawFrame(pad_xmin, gymin, pad_xmax, gymax)
         c1._keepalive.append(frame)
 
         frame.SetTitle("")
@@ -1612,6 +1713,8 @@ def draw_mosaic(args, grouped, fit_dict, info_map, q2y_ranges, fit_set, y_par, x
 
         frame.GetXaxis().SetNdivisions(505)
         frame.GetYaxis().SetNdivisions(505)
+        if column_x_ranges and is_rightmost_present and frame.GetXaxis().GetLabelSize() > 0:
+            keep_last_tick_inside_canvas(frame.GetXaxis(), pad)
 
         if prepared_series is None:
             series_map = build_series_for_q2y(args, grouped, fit_dict, info_map, q2y_bin, y_par)
@@ -1633,12 +1736,15 @@ def draw_mosaic(args, grouped, fit_dict, info_map, q2y_ranges, fit_set, y_par, x
                 gr_spline.Draw("L SAME")
                 c1._keepalive.append(gr_spline)
 
-            segment = series_map[sid].get("fit_segment")
-            if segment:
-                line = ROOT.TGraph(2)
-                for index, (xx, yy) in enumerate(segment):
+            curves = list(series_map[sid].get("model_curves", ()))
+            if series_map[sid].get("fit_segment"):
+                curves.append((1, series_map[sid]["fit_segment"]))
+            for line_style, samples in curves:
+                line = ROOT.TGraph(len(samples))
+                for index, (xx, yy) in enumerate(samples):
                     line.SetPoint(index, xx, yy)
                 line.SetLineColorAlpha(int(series_map[sid]["color"]), args.fit_opacity)
+                line.SetLineStyle(line_style)
                 line.SetLineWidth(2)
                 line.Draw("L SAME")
                 c1._keepalive.append(line)
@@ -3671,7 +3777,8 @@ def draw_systematic_rms_mosaics(args):
         nominal_bc = systematic_report.load_json(nominal_path)["Fit_Pars_from_3D_BC_RC_Bayesian"]
         retained = list(shares["per_bin"].keys())
         per_source = []
-        for source_id in source_titles:
+        plotted_sources = shares["sources"] if args.rms_thesis_only else source_titles
+        for source_id in plotted_sources:
             rms_values = {}
             for key, block in shares["per_bin"].items():
                 rms_values[key] = {}
@@ -3684,10 +3791,12 @@ def draw_systematic_rms_mosaics(args):
         sources, nominal_bc, _scale, _path_unw_bc = systematic_report.build_sources()
         retained, _skipped = systematic_report.read_border_rows(systematic_report.BORDER_PATH)
         per_source = systematic_report.evaluate(sources, retained)
-    if(len(per_source) != 24):
+    if args.reported_keys is not None:
+        retained = [key for key in retained if key in args.reported_keys]
+    if(not args.rms_thesis_only and len(per_source) != 24):
         raise SystemExit("Expected 24 systematic sources, found %d." % len(per_source))
     archive_path = os.path.join(systematic_report.CAMP, "corrected/spline/normalized_bc_before_bc_families_20261103.json")
-    archive = systematic_report.load_json(archive_path)["Fit_Pars_from_3D_BC_RC_Bayesian"]
+    archive = systematic_report.load_json(args.rms_nominal or archive_path)["Fit_Pars_from_3D_BC_RC_Bayesian"]
 
     reference = {}
     for key in retained:
@@ -3842,7 +3951,7 @@ def draw_systematic_rms_mosaics(args):
         kind   = payload["kind"]
         if((rms_source != "") and (payload["source_id"] != rms_source)):
             continue
-        if((rms_source == "sector") and ((letter, kind) not in thesis_sector_kinds)):
+        if((args.rms_thesis_only or rms_source == "sector") and ((letter, kind) not in thesis_sector_kinds)):
             continue
         y_range = y_ranges[(letter, kind)]
         largest = 0.0
