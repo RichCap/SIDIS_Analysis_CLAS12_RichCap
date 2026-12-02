@@ -2746,9 +2746,9 @@
         "-mbids",
         "1-168"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 1490755,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15784654",
       "external_merge": false,
       "auto_merge": false,
@@ -3432,9 +3432,9 @@
         "-mbids",
         "1-171"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 171446,
-      "reason": "",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630307",
       "external_merge": false,
       "auto_merge": false,
@@ -3519,9 +3519,9 @@
         "-mbids",
         "1-168"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 1490843,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15784669",
       "external_merge": false,
       "auto_merge": false,
@@ -3607,9 +3607,9 @@
         "1-168",
         "-rtb"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 1490858,
-      "reason": "waiting for the other streams",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630289",
       "external_merge": false,
       "auto_merge": false,
@@ -3776,9 +3776,9 @@
         "-mbids",
         "1-168"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 1490871,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15784684",
       "external_merge": false,
       "auto_merge": false,
@@ -3946,9 +3946,9 @@
         "-mbids",
         "1-171"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 1490904,
-      "reason": "waiting for the other streams",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15784670",
       "external_merge": false,
       "auto_merge": false,
@@ -4033,9 +4033,9 @@
         "-mbids",
         "1-168"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 1490923,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15784671",
       "external_merge": false,
       "auto_merge": false,
@@ -4290,9 +4290,9 @@
         "-mbids",
         "1-168"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 1490954,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15784674",
       "external_merge": false,
       "auto_merge": false,
@@ -4460,9 +4460,9 @@
         "-mbids",
         "1-171"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 171611,
-      "reason": "",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630313",
       "external_merge": false,
       "auto_merge": false,
@@ -4547,9 +4547,9 @@
         "-mbids",
         "1-168"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 1490981,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15784673",
       "external_merge": false,
       "auto_merge": false,
@@ -4804,9 +4804,9 @@
         "-mbids",
         "1-168"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 1491029,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15784685",
       "external_merge": false,
       "auto_merge": false,
@@ -4974,9 +4974,9 @@
         "-mbids",
         "1-171"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 171748,
-      "reason": "",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630295",
       "external_merge": false,
       "auto_merge": false,
@@ -5061,9 +5061,9 @@
         "-mbids",
         "1-168"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 1491056,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15784695",
       "external_merge": false,
       "auto_merge": false,
@@ -5317,9 +5317,9 @@
         "-mbids",
         "1-168"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 1491105,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15784687",
       "external_merge": false,
       "auto_merge": false,
@@ -5745,9 +5745,9 @@
         "-mbids",
         "1-171"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 1491177,
-      "reason": "waiting for the other streams",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15784690",
       "external_merge": false,
       "auto_merge": false,
@@ -5833,9 +5833,9 @@
         "1-168",
         "-rtb"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 1491196,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15630300",
       "external_merge": false,
       "auto_merge": false,
@@ -6090,9 +6090,9 @@
         "-mbids",
         "1-168"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 1491257,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15784696",
       "external_merge": false,
       "auto_merge": false,
@@ -6518,9 +6518,9 @@
         "-mbids",
         "1-171"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 172355,
-      "reason": "",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15630306",
       "external_merge": false,
       "auto_merge": false,
@@ -6605,9 +6605,9 @@
         "-mbids",
         "1-168"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 1491334,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15784702",
       "external_merge": false,
       "auto_merge": false,
@@ -6692,9 +6692,9 @@
         "-mbids",
         "1-168"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 1491358,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15784698",
       "external_merge": false,
       "auto_merge": false,
@@ -6861,9 +6861,9 @@
         "-mbids",
         "1-168"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 1491401,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15784705",
       "external_merge": false,
       "auto_merge": false,
@@ -7031,9 +7031,9 @@
         "-mbids",
         "1-171"
       ],
-      "status": "stream_ready",
+      "status": "blocked",
       "pid": 1491441,
-      "reason": "waiting for the other streams",
+      "reason": "merge blocked because another stream failed",
       "array_id": "15784700",
       "external_merge": false,
       "auto_merge": false,
@@ -7119,9 +7119,9 @@
         "-mbids",
         "1-168"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 1491456,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15784697",
       "external_merge": false,
       "auto_merge": false,
@@ -9774,7 +9774,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -9879,7 +9879,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -10016,7 +10016,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -10121,7 +10121,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -10258,7 +10258,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -10363,7 +10363,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -10500,7 +10500,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -10605,7 +10605,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -10863,7 +10863,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -10968,7 +10968,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -11226,7 +11226,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -11331,7 +11331,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false
     },
     {
@@ -11468,7 +11468,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -11573,7 +11573,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": true
     }
   ],
