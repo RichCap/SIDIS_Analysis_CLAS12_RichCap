@@ -7207,9 +7207,9 @@
         "-mbids",
         "1-168"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 1491480,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "15784704",
       "external_merge": false,
       "auto_merge": false,
