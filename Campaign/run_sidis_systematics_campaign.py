@@ -22,6 +22,9 @@ from Campaign.systematics_campaign import (
     final_is_ready, part_is_ready, recovery_failure_text, recovery_phase1_command, regen_command, response_matrix_ready,
     root_key_names, sbatch_script, submission_ids_for_config, systematic_batch_paths, unfold_bin_ok, unfold_command,
     unfold_final_ok, worker_cap, write_manifest, written_output_path,
+    archived_campaign_directory, archived_input_report, archived_unfolder_root, archived_uses_local_pickup,
+    archived_worker_argv, analysis_checkout, build_archived_manifest, command_weight_token, ensure_archived_unfolder,
+    link_handoff, merged_group_ok,
 )
 from Campaign.systematics_worker_ledger import bind_worker, pid_alive, release, try_acquire
 
@@ -72,6 +75,8 @@ def slurm_helpers():
 
 
 def fill_commands(manifest, python):
+    if(manifest.get("archived_phase2")):
+        return
     for row in manifest["phase1"]:
         config = {"id": row["id"], "cut": row["cut"], "unsmeared": row["unsmeared"], "nominal": row["nominal"], "nominal_complete": row.get("nominal_complete")}
         if(row.get("nominal_only")):
@@ -212,9 +217,32 @@ def print_plan(manifest, regen_cmd):
         else:
             print("  hadd after listed batches")
             print("  %s" % command_text(row["command"]))
-    camp = campaign_directory(manifest["data_root"], manifest["campaign"])
+    camp = manifest.get("campaign_dir") or campaign_directory(manifest["data_root"], manifest["campaign"])
     logs = os.path.join(camp, "slurm_logs")
     for row in manifest["phase2"]:
+        if(manifest.get("archived_phase2")):
+            token = command_weight_token(row.get("weight_tag"))
+            effective = "Spline" if(token == "SplineOnly") else ("untagged" if(token == "Unweighted") else token)
+            method = "bin" if(row.get("branch") == "BinByBin") else "Bayesian"
+            sample = archived_worker_argv(sys.executable, manifest.get("unfolder_root") or "", manifest["data_root"], row["response"], row["bins"]["1"]["root"], 1, row["branch"], row.get("weight_tag"), row.get("spline_amplitude_correction", "off"))
+            print("PHASE2 %s %s %s" % (row["key"], row["branch"], row["weight_label"]))
+            print("  response %s" % row["response"])
+            print("  requested %s" % token)
+            print("  effective %s" % effective)
+            print("  method %s" % method)
+            print("  sac %s" % row.get("spline_amplitude_correction"))
+            print("  bins 1-17")
+            print("  iterations kBayesIter3D without -bi" if(row.get("branch") != "BinByBin") else "  iterations none")
+            print("  final %s" % row["final"])
+            print("  handoff %s" % (row.get("handoff") or row["final"]))
+            print("  bin1 %s" % command_text(sample))
+            if(manifest.get("execution") == "local"):
+                print("  execution local")
+            else:
+                script = sbatch_script(job_stem(row), logs, sys.executable, manifest.get("unfolder_launcher") or unfold_program(row["branch"]), manifest["data_root"], row["response"], os.path.dirname(row["bins"]["1"]["root"]), job_stem(row), row["branch"], row["weight_tag"], row.get("unsmeared"), correction=row.get("spline_amplitude_correction", "off"))
+                print("  sbatch %s" % script.splitlines()[3])
+                print("  array %s" % [line for line in script.splitlines() if(line.startswith("#SBATCH --array="))][0])
+            continue
         if(row.get("status") == "deferred"):
             print("PHASE2 %s deferred" % row["key"])
             continue
@@ -294,6 +322,8 @@ def settle_saved_phase1(manifest, row, enabled_mail, camp):
 
 
 def phase1_needs_start(row):
+    if(row.get("archived_response")):
+        return False
     if(not fresh_stream_required(row)):
         return False
     # A recorded fresh failure stays stopped until --retry-missing-batches selects it.
@@ -388,8 +418,9 @@ def write_sbatch(camp, manifest, row, array_spec="1-17"):
     os.makedirs(parts, exist_ok=True)
     path = os.path.join(camp, "sbatch", job_stem(row) + ".sh")
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    program = manifest.get("unfolder_launcher") if(manifest.get("archived_phase2")) else unfold_program(row["branch"])
     text = sbatch_script(
-        job_stem(row), logs, sys.executable, unfold_program(row["branch"]), manifest["data_root"],
+        job_stem(row), logs, sys.executable, program, manifest["data_root"],
         row["response"], parts, job_stem(row), row["branch"], row["weight_tag"], row.get("unsmeared"), array_spec,
         correction=row.get("spline_amplitude_correction", "off"),
     )
@@ -593,6 +624,9 @@ def run_live(args, manifest):
     os.makedirs(os.path.join(camp, "final"), exist_ok=True)
     manifest["email"] = bool(args.email)
     reconcile_existing(manifest)
+    if(manifest.get("archived_phase2")):
+        for row in manifest["phase1"]:
+            settle_saved_phase1(manifest, row, args.email, camp)
     block_failed_fresh_cuts(manifest)
     watched_streams = live_stream_watch(manifest)
     if(args.resume and manifest.get("nominal_only")):
@@ -619,8 +653,8 @@ def run_live(args, manifest):
             continue
         procs[row["id"]] = start_phase1(manifest, row, args.email, camp)
     write_manifest(camp, manifest)
-    compiled = False
-    compile_failed = False
+    compiled = bool(manifest.get("archived_phase2") and manifest.get("unfolder_feature"))
+    compile_failed = bool(manifest.get("archived_phase2") and (not manifest.get("unfolder_feature")))
     running_local = {}
     five_d_running = {}
     merge_procs = {}
@@ -711,6 +745,8 @@ def run_live(args, manifest):
         for five_key in finished_5d:
             del five_d_running[five_key]
         needs_simple = any(not item.get("local_5d") for item in manifest["phase2"])
+        if(manifest.get("archived_phase2")):
+            needs_simple = False
         if((not compiled) and needs_simple and any(row["status"] == "success" for row in manifest["phase1"])):
             compile_rc = subprocess.run([sys.executable, UNFOLD_SCRIPT, "--compile_only"]).returncode
             compiled = compile_rc == 0
@@ -763,7 +799,12 @@ def run_live(args, manifest):
                 row["status"] = "submitted"
                 append_log(camp, "phase2", row["config_id"], row["branch"], row["weight_label"], "", "saved", "reused", "submitted", "all part files already valid", row["final"])
                 continue
-            script_path = write_sbatch(camp, manifest, row, ",".join([str(index) for index in missing]))
+            if(manifest.get("archived_phase2") and (manifest.get("execution") == "local")):
+                row["status"] = "running"
+                row["array_id"] = "local"
+                continue
+            array_spec = "1-17" if(list(missing) == list(Q2Y_BINS)) else ",".join([str(index) for index in missing])
+            script_path = write_sbatch(camp, manifest, row, array_spec)
             array_id, message = submit_sbatch(script_path)
             if(array_id in [None, ""]):
                 row["status"] = "failed"
@@ -803,7 +844,13 @@ def run_live(args, manifest):
         for lineage in done_local:
             del running_local[lineage]
         now = time.time()
-        row, q2y = choose_local(manifest["phase2"], running_local, query_state, now)
+        if(manifest.get("archived_phase2") and (manifest.get("execution") == "local")):
+            start_archived_local(manifest, camp, running_local, manifest.get("max_local_workers") or 0)
+            row, q2y = None, None
+        elif(not archived_uses_local_pickup(manifest)):
+            row, q2y = None, None
+        else:
+            row, q2y = choose_local(manifest["phase2"], running_local, query_state, now)
         if((row is not None) and (q2y is not None)):
             state_now = query_state(row["array_id"], q2y)
             if(state_now == "PD"):
@@ -828,7 +875,8 @@ def run_live(args, manifest):
         for row in manifest["phase2"]:
             if(row["status"] in ["success", "failed", "waiting_phase1", "deferred"]):
                 continue
-            if(row.get("array_id") in [None, ""]):
+            local_only = manifest.get("archived_phase2") and (manifest.get("execution") == "local")
+            if((row.get("array_id") in [None, ""]) and (not local_only)):
                 continue
             pending = False
             failed_bin = False
@@ -845,6 +893,9 @@ def run_live(args, manifest):
                     slot["status"] = "success"
                     slot["where"] = slot.get("where") or "slurm"
                     slot["missing_polls"] = 0
+                    continue
+                if(local_only):
+                    pending = True
                     continue
                 if(row.get("array_id") == "reused"):
                     pending = True
@@ -884,8 +935,10 @@ def run_live(args, manifest):
                     send_mail(args.email, "SIDIS systematics Phase 2 success %s" % row["key"], row["final"] + "\n")
                     continue
                 if(merge_bins(row)):
-                    if(unfold_final_ok(row["final"])):
+                    merged_ok = merged_group_ok(row) if(row.get("branch") == "BinByBin") else unfold_final_ok(row["final"])
+                    if(merged_ok):
                         row["status"] = "success"
+                        link_handoff(row)
                         append_log(camp, "phase2", row["config_id"], row["branch"], row["weight_label"], "", "local", row.get("array_id"), "success", "", row["final"])
                         send_mail(args.email, "SIDIS systematics Phase 2 success %s" % row["key"], row["final"] + "\n")
                     else:
@@ -1160,12 +1213,53 @@ def merge_bins(row):
     return True
 
 
+def start_archived_local(manifest, camp, running_local, cap):
+    # Local Mac workers. No SLURM query and no cancel.
+    if(len(running_local) >= int(cap)):
+        return
+    for row in manifest["phase2"]:
+        if(row["status"] in ["success", "failed", "waiting_phase1", "deferred"]):
+            continue
+        if(row["lineage"] in running_local):
+            continue
+        if(cut_parent(manifest, row["config_id"])["status"] != "success"):
+            continue
+        chosen = None
+        for q2y in Q2Y_BINS:
+            slot = row["bins"][str(q2y)]
+            if(slot.get("status") in ["success", "failed"]):
+                continue
+            ready, written = bin_output_ready(row, q2y)
+            if(ready):
+                slot["written"] = written
+                slot["status"] = "success"
+                slot["where"] = "local"
+                continue
+            chosen = q2y
+            break
+        if(chosen is None):
+            continue
+        settings = branch_settings(row["branch"], chosen, row["weight_tag"])
+        settings["spline_amplitude_correction"] = row.get("spline_amplitude_correction", "off")
+        settings["unsmeared"] = False
+        cmd = unfold_command(sys.executable, manifest.get("unfolder_launcher") or unfold_program(row["branch"]), manifest["data_root"], row["response"], row["bins"][str(chosen)]["root"], chosen, settings)
+        os.makedirs(os.path.join(camp, "slurm_logs"), exist_ok=True)
+        log_handle = open(os.path.join(camp, "slurm_logs", "%s_q2y%02d.local.log" % (job_stem(row), chosen)), "w")
+        proc = subprocess.Popen(cmd, stdout=log_handle, stderr=subprocess.STDOUT)
+        running_local[row["lineage"]] = {"proc": proc, "token": "", "row": row, "q2y": chosen}
+        row["status"] = "running"
+        row["array_id"] = "local"
+        append_log(camp, "phase2", row["config_id"], row["branch"], row["weight_label"], chosen, "local", "", "started", "", row["bins"][str(chosen)]["root"])
+        return
+
+
 def collect_finals(camp, manifest):
     final_dir = os.path.join(camp, "final")
     os.makedirs(final_dir, exist_ok=True)
     for row in manifest["phase2"]:
         if(row["status"] != "success"):
             continue
+        link_handoff(row)
         if(not unfold_final_ok(row["final"])):
             continue
         dest = os.path.join(final_dir, os.path.basename(row["final"]))
@@ -1180,6 +1274,15 @@ def collect_finals(camp, manifest):
             import shutil
             shutil.copy2(row["final"], dest)
         row["collected"] = dest
+        alias = row.get("handoff") or ""
+        if((alias not in ["", None]) and os.path.isfile(alias)):
+            alias_dest = os.path.join(final_dir, os.path.basename(alias))
+            if(not os.path.isfile(alias_dest)):
+                try:
+                    os.link(alias, alias_dest)
+                except OSError:
+                    import shutil
+                    shutil.copy2(alias, alias_dest)
         append_log(camp, "final", row["config_id"], row["branch"], row["weight_label"], "", "local", row.get("array_id"), "collected", "", dest)
 
 
@@ -1208,6 +1311,9 @@ def parse_args(argv):
     parser.add_argument("-5ds", "--only_5d_spline", action="store_true")
     parser.add_argument("-p6b", "--pips6o_batch111", action="store_true")
     parser.add_argument("-sac", "--spline_amplitude_correction", default="auto", choices=["auto", "on", "off"])
+    parser.add_argument("-ap2", "--archived_phase2", action="store_true")
+    parser.add_argument("-xu", "--execution", default=None, choices=["slurm", "local"])
+    parser.add_argument("-ci", "--check_inputs", action="store_true")
     parser.add_argument("-inr", "--include-non-nominal-rec2", "--include_non_nominal_rec2", dest="include_non_nominal_rec2", action="store_true")
     parser.add_argument("-src", "--source-campaign", "--source_campaign", dest="source_campaign", default=None)
     parser.add_argument("-sb", "--secondary-batches", "--secondary_batches", dest="secondary_batches", default=None)
@@ -1705,6 +1811,88 @@ def secondary_lookup_job(identity):
     return None
 
 
+def run_archived_if_selected(args):
+    # Returns None when this launch is an ordinary campaign. A handled launch returns its exit code.
+    other = (
+        args.nominal_only or args.only_5d_spline or args.pips6o_batch111
+        or (args.recovery_batches not in [None, ""]) or args.shared_unfold_output
+        or args.physics_spline_weights or args.include_nominal
+        or args.regenerate_nominal_spline_hpp or args.retry_missing_batches
+        or args.include_non_nominal_rec2
+    )
+    probe = archived_campaign_directory(args.data_root, args.campaign, create=False)
+    probe_manifest = read_manifest(probe) if(os.path.isfile(manifest_path(probe))) else None
+    resume_archived = args.resume and isinstance(probe_manifest, dict) and probe_manifest.get("archived_phase2")
+    if(args.check_inputs):
+        args.archived_phase2 = True
+    if((not args.archived_phase2) and (not resume_archived)):
+        return None
+    if(other):
+        print("archived_phase2 does not combine with the other campaign selectors", file=sys.stderr)
+        return 1
+    if(args.archived_phase2 and isinstance(probe_manifest, dict) and (not probe_manifest.get("archived_phase2"))):
+        print("archived_phase2 cannot be applied to an ordinary campaign manifest", file=sys.stderr)
+        return 1
+    if(resume_archived):
+        args.archived_phase2 = True
+    if(args.execution is None):
+        stored = probe_manifest.get("execution") if(isinstance(probe_manifest, dict)) else ""
+        if(stored in ["slurm", "local"]):
+            args.execution = stored
+        else:
+            print("archived_phase2 requires --execution slurm or local", file=sys.stderr)
+            return 1
+    if(args.execution == "slurm"):
+        args.max_local_workers = 0
+    elif(args.max_local_workers is None):
+        stored_cap = probe_manifest.get("max_local_workers") if(isinstance(probe_manifest, dict)) else None
+        args.max_local_workers = int(stored_cap) if(stored_cap not in [None, ""]) else 2
+    if((int(args.max_local_workers) < 1) and (args.execution == "local")):
+        print("local archived execution needs at least one worker", file=sys.stderr)
+        return 1
+    create_dir = (not args.dry_run) and (not args.check_inputs)
+    camp = archived_campaign_directory(args.data_root, args.campaign, create=create_dir)
+    previous = probe_manifest if(os.path.abspath(camp) == os.path.abspath(probe)) else None
+    if((previous is None) and os.path.isfile(manifest_path(camp))):
+        previous = read_manifest(camp)
+    if(isinstance(previous, dict) and (not previous.get("archived_phase2"))):
+        print("archived_phase2 cannot be applied to an ordinary campaign manifest", file=sys.stderr)
+        return 1
+    if(args.resume and (previous is None)):
+        print("no manifest to resume at %s" % manifest_path(camp), file=sys.stderr)
+        return 1
+    kept = previous if(isinstance(previous, dict) and previous.get("archived_phase2")) else None
+    try:
+        manifest = build_archived_manifest(
+            args.data_root, args.campaign, args.execution, args.max_local_workers,
+            args.spline_amplitude_correction, archived_unfolder_root(args.execution),
+            camp, analysis_checkout(), previous=kept,
+        )
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    manifest["campaign_dir"] = camp
+    global last_manifest
+    last_manifest = manifest
+    if(args.dry_run):
+        print_plan(manifest, None)
+        return 0
+    if(args.check_inputs):
+        failed, text = archived_input_report(manifest["phase1"])
+        print(text)
+        return 1 if(failed) else 0
+    ready, detail = ensure_archived_unfolder(manifest, sys.executable)
+    if(not ready):
+        print(detail, file=sys.stderr)
+        print("archived unfolder was not built", file=sys.stderr)
+        return 1
+    failed, text = archived_input_report(manifest["phase1"])
+    print(text)
+    if(failed):
+        return 1
+    return run_live(args, manifest)
+
+
 def main(argv=None):
     global last_manifest
     last_manifest = None
@@ -1761,6 +1949,9 @@ def main(argv=None):
         except ValueError as exc:
             print(str(exc), file=sys.stderr)
             return 1
+    archived_code = run_archived_if_selected(args)
+    if(archived_code is not None):
+        return archived_code
     camp = campaign_directory(args.data_root, args.campaign)
     previous = read_manifest(camp) if(args.resume or os.path.isfile(manifest_path(camp))) else None
     if(args.resume and (previous is None)):

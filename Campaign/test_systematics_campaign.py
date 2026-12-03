@@ -2679,6 +2679,130 @@ def secondary_launcher_cli():
                     shutil.rmtree(os.path.join(root, name), ignore_errors=True)
 
 
+def archived_and_ordinary_weight_commands():
+    # Command text only. No compile, no sbatch, no response open, no write into sys3d_recs3.
+    import json
+    import shutil
+    import tempfile
+    from contextlib import redirect_stdout
+    from Campaign.systematics_campaign import (
+        ARCHIVED_IFARM_UNFOLDER, ARCHIVED_MAC_UNFOLDER, analysis_checkout, archived_uses_local_pickup,
+        archived_worker_argv, build_archived_manifest, branch_settings, command_weight_token, sbatch_script, unfold_command,
+    )
+    checkout = analysis_checkout()
+    active_launcher = os.path.join(checkout, "run_Simple_Unfold.py")
+    active_binary = os.path.join(checkout, "Cpp_Simple_Unfold", "Simple_Unfold")
+    mac = build_archived_manifest("work_b", "archived_cmd_mac", "local", 2, "auto", ARCHIVED_MAC_UNFOLDER, os.path.join("/tmp", "archived_cmd_mac"), checkout)
+    farm = build_archived_manifest("work_b", "archived_cmd_ifarm", "slurm", 0, "auto", ARCHIVED_IFARM_UNFOLDER, os.path.join("/tmp", "archived_cmd_ifarm"), checkout)
+    if((len(mac["phase2"]) != 9) or (len(farm["phase2"]) != 9)):
+        raise SystemExit("archived selection is not nine groups")
+    if(len(set(row["response"] for row in mac["phase1"])) != 7):
+        raise SystemExit("archived selection does not use seven response files")
+    if(len([row for row in mac["phase2"] if(row["config_id"] == "nominal_only_20261030")]) != 3):
+        raise SystemExit("nominal response is not shared by three groups")
+    if(mac.get("archived_phase2") is not True):
+        raise SystemExit("archived manifest flag missing")
+    spline = 0
+    unweighted = 0
+    for label, manifest, root in [("mac", mac, ARCHIVED_MAC_UNFOLDER), ("ifarm", farm, ARCHIVED_IFARM_UNFOLDER)]:
+        for row in manifest["phase2"]:
+            argv = archived_worker_argv("python3", root, "work_b", row["response"], row["bins"]["1"]["root"], 1, row["branch"], row["weight_tag"], row["spline_amplitude_correction"])
+            text = " ".join(str(token) for token in argv)
+            if((active_launcher in argv) or (active_binary in text)):
+                raise SystemExit("archived command uses the active unfolder")
+            if(os.path.join(root, "run_Simple_Unfold.py") not in argv):
+                raise SystemExit("%s command does not use its archived launcher" % label)
+            if("--skip_compile" not in argv):
+                raise SystemExit("archived worker dropped --skip_compile")
+            if(("-bi" in argv) or ("-bbo" in argv) or ("RecS" in text) or ("RecW" in text)):
+                raise SystemExit("archived command changed thesis iterations or weight %s" % text)
+            requested = argv[argv.index("-wt") + 1]
+            sac = argv[argv.index("-sac") + 1]
+            if(row["weight_tag"] == "Spline"):
+                spline += 1
+                if((requested != "SplineOnly") or (sac != "on")):
+                    raise SystemExit("spline group resolved %s %s" % (requested, sac))
+            else:
+                unweighted += 1
+                if((requested != "Unweighted") or (sac != "off")):
+                    raise SystemExit("unweighted group resolved %s %s" % (requested, sac))
+            if(label == "ifarm"):
+                script = sbatch_script("job", "/logs", "python3", os.path.join(root, "run_Simple_Unfold.py"), "work_b", row["response"], "/parts", "job", row["branch"], row["weight_tag"], correction=row["spline_amplitude_correction"])
+                if(os.path.join(root, "run_Simple_Unfold.py") not in script):
+                    raise SystemExit("slurm array does not call the ifarm archived launcher")
+                if(("#SBATCH --array=1-17" not in script) or ("/farm_out/richcap/" not in script)):
+                    raise SystemExit("slurm array header changed")
+                if("cancel_slurm_array_task" in script):
+                    raise SystemExit("slurm script cancels array tasks")
+    if((spline != 16) or (unweighted != 2)):
+        raise SystemExit("expected eight spline groups and one unweighted group on each platform, got %s %s" % (spline, unweighted))
+    if(archived_uses_local_pickup({"archived_phase2": True, "execution": "slurm"})):
+        raise SystemExit("slurm archived execution still picks up local bins")
+    if((command_weight_token("RecS3") != "RecS3") or (command_weight_token("RecS2") != "RecS2") or (command_weight_token("RecW3") != "RecW3")):
+        raise SystemExit("ordinary weight tokens changed")
+    if(command_weight_token("Spline") != "SplineOnly"):
+        raise SystemExit("spline token changed")
+    quiet = open(os.devnull, "w")
+    try:
+        with redirect_stdout(quiet):
+            fresh_code = runner.main(["-n", "-c", "ordinary_weight_check_archived_plan", "-droot", "work_b", "-mlw", "56"])
+        if(fresh_code != 0):
+            raise SystemExit("ordinary fresh launch exit %s" % fresh_code)
+        fresh = runner.last_manifest
+        if(fresh.get("archived_phase2")):
+            raise SystemExit("ordinary launch became archived")
+        nominal = [row for row in fresh["phase2"] if(row["config_id"] == "nominal")]
+        nominal_pairs = [(row["branch"], row["weight_tag"]) for row in nominal]
+        for pair in [("inherited", "RecS3"), ("RecS2", "RecS2"), ("RecW3", "RecW3")]:
+            if(pair not in nominal_pairs):
+                raise SystemExit("ordinary nominal missing %s" % (pair,))
+        if(len([pair for pair in nominal_pairs if(pair[1] == "RecS3")]) != 7):
+            raise SystemExit("ordinary nominal RecS3 count changed")
+        for branch, tag in [("inherited", "RecS3"), ("RecS2", "RecS2"), ("RecW3", "RecW3")]:
+            row = [item for item in nominal if((item["branch"] == branch) and (item["weight_tag"] == tag))][0]
+            settings = branch_settings(branch, 1, tag)
+            settings["spline_amplitude_correction"] = row.get("spline_amplitude_correction", "off")
+            argv = unfold_command("python3", active_launcher, "work_b", row["response"], "/out.root", 1, settings)
+            if(argv[argv.index("-wt") + 1] != tag):
+                raise SystemExit("ordinary command weight %s" % argv)
+            if(ARCHIVED_MAC_UNFOLDER in " ".join(argv)):
+                raise SystemExit("ordinary command points at the archived tree")
+        source = os.path.join(checkout, "SIDIS_Campaign", "systematics", "sys3d_recs3", "manifest.json")
+        folder = tempfile.mkdtemp(prefix="sys3d_recs3_copy_")
+        dest = os.path.join(folder, "manifest.json")
+        shutil.copy2(source, dest)
+        before = open(dest, "rb").read()
+        original_pairs = [(row.get("config_id"), row.get("branch"), row.get("weight_tag")) for row in json.loads(before)["phase2"]]
+        def fake_dir(data_root, campaign, create=True):
+            return folder
+        saved_dir = runner.campaign_directory
+        saved_arch = runner.archived_campaign_directory
+        try:
+            runner.campaign_directory = fake_dir
+            with redirect_stdout(quiet):
+                resume_code = runner.main(["-n", "-rs", "-c", "sys3d_recs3_copy", "-droot", "work_b", "-mlw", "56"])
+            if(resume_code != 0):
+                raise SystemExit("ordinary resume exit %s" % resume_code)
+            resumed_pairs = [(row.get("config_id"), row.get("branch"), row.get("weight_tag")) for row in runner.last_manifest["phase2"]]
+            if(sorted(resumed_pairs) != sorted(original_pairs)):
+                raise SystemExit("resume changed config, branch, or weight")
+            for pair in [("nominal", "inherited", "RecS3"), ("nominal", "RecS2", "RecS2"), ("nominal", "RecW3", "RecW3")]:
+                if(pair not in resumed_pairs):
+                    raise SystemExit("resumed rec manifest missing %s" % (pair,))
+            runner.archived_campaign_directory = fake_dir
+            reject_code = runner.main(["-ap2", "-xu", "slurm", "-c", "sys3d_recs3_copy", "-droot", "work_b"])
+            if(reject_code == 0):
+                raise SystemExit("archived selector accepted an ordinary rec manifest")
+            if(open(dest, "rb").read() != before):
+                raise SystemExit("archived selector wrote the ordinary rec manifest")
+        finally:
+            runner.campaign_directory = saved_dir
+            runner.archived_campaign_directory = saved_arch
+            shutil.rmtree(folder)
+    finally:
+        quiet.close()
+
+
 def main():
     self_test()
     spline_division_campaign_checks()
@@ -2699,6 +2823,7 @@ def main():
     fresh_retry_snapshot_and_workers()
     fresh_rec2_requirement()
     fresh_required_response_and_failed_resume()
+    archived_and_ordinary_weight_commands()
     print("systematics campaign self-test ok")
     return 0
 

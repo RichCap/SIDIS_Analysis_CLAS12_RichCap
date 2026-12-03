@@ -1334,6 +1334,406 @@ def campaign_directory(data_root, campaign):
     return base
 
 
+ARCHIVED_MAC_UNFOLDER = "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_phase2_archived9_unfolder_mac"
+ARCHIVED_IFARM_UNFOLDER = "/w/ceph24/hallb/clas12/users/richcap/SIDIS_phase2_archived9_unfolder_ifarm"
+MAC_ROOUNFOLD_DIR = "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/New_RooUnfold/RooUnfold"
+ARCHIVED_FEATURE = "generated_column_target_ratio"
+ARCHIVED_SOURCE_FILES = [
+    "dataframe_makeROOT_epip_SIDIS.py",
+    "MyCommonAnalysisFunction_richcap.py",
+    "jlab_work_paths.py",
+    "run_Simple_Unfold.py",
+    "Cpp_Simple_Unfold/Simple_Unfold.cxx",
+    "Cpp_Simple_Unfold/Makefile",
+    "Cpp_Dedicated_5D_Unfold/Dedicated_5D_Unfold_Helpers.h",
+    "Cpp_Dedicated_5D_Unfold/RecBinReduction.h",
+    "Cpp_Dedicated_5D_Unfold/rootconfig.mk",
+    "Cpp_Dedicated_5D_Unfold/generated/Dedicated_5D_Binning.h",
+]
+
+
+def analysis_checkout():
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+
+def archived_unfolder_root(execution):
+    if(execution == "local"):
+        return ARCHIVED_MAC_UNFOLDER
+    if(execution == "slurm"):
+        return ARCHIVED_IFARM_UNFOLDER
+    raise ValueError("archived execution must be slurm or local")
+
+
+def archived_launcher_path(unfolder_root):
+    return os.path.join(unfolder_root, "run_Simple_Unfold.py")
+
+
+def archived_binary_path(unfolder_root):
+    return os.path.join(unfolder_root, "Cpp_Simple_Unfold", "Simple_Unfold")
+
+
+def archived_campaign_directory(data_root, campaign, create=True):
+    # A missing work_b mount must not fall through to /tmp for this selection.
+    base = None
+    try:
+        from jlab_work_paths import data_root_path
+        root = data_root_path(data_root)
+        if(os.path.isdir(root)):
+            base = os.path.join(root, "SIDIS_Campaign", "systematics", str(campaign))
+    except Exception:
+        base = None
+    if(base is None):
+        base = os.path.join(analysis_checkout(), "SIDIS_Campaign", "systematics", str(campaign))
+    if(create):
+        os.makedirs(base, exist_ok=True)
+    return base
+
+
+def archived_phase2_specs():
+    # Eight pure-Spline groups and one unweighted group. Nominal supplies three of the nine.
+    specs = [("nominal_only_20261030", "", "inherited", "Spline")]
+    for sector in range(1, 7):
+        name = "eS%do" % sector
+        specs.append((name, name, "inherited", "Spline"))
+    specs.append(("nominal_only_20261030", "", "inherited", ""))
+    specs.append(("nominal_only_20261030", "", "BinByBin", "Spline"))
+    return specs
+
+
+def archived_response_file(data_root, config_id, cut, checkout):
+    primary = response_path(data_root, config_id, cut)
+    if(os.path.isfile(primary)):
+        return primary
+    return os.path.join(checkout, REL_HADD, os.path.basename(primary))
+
+
+def archived_uses_local_pickup(manifest):
+    if(not manifest.get("archived_phase2")):
+        return True
+    return manifest.get("execution") != "slurm"
+
+
+def build_archived_manifest(data_root, campaign, execution, cap, correction, unfolder_root, camp_dir, checkout, previous=None):
+    if(execution not in ["slurm", "local"]):
+        raise ValueError("archived execution must be slurm or local")
+    if(str(correction) not in ["auto", "on", "off"]):
+        raise ValueError("invalid spline_amplitude_correction: %s" % correction)
+    if(isinstance(previous, dict) and previous.get("archived_phase2") and ("spline_amplitude_correction" in previous)):
+        correction = previous.get("spline_amplitude_correction") or "auto"
+    old_phase1 = {}
+    old_phase2 = {}
+    if(isinstance(previous, dict)):
+        for row in previous.get("phase1", []):
+            old_phase1[row.get("id")] = row
+        for row in previous.get("phase2", []):
+            old_phase2[row.get("key")] = row
+    phase1 = []
+    seen = []
+    responses = {}
+    for config_id, suffix, branch, tag in archived_phase2_specs():
+        if(config_id in seen):
+            continue
+        seen.append(config_id)
+        cut = cut_name(suffix)
+        response = archived_response_file(data_root, config_id, cut, checkout)
+        old = old_phase1.get(config_id)
+        if(isinstance(old, dict) and (old.get("response") not in [None, ""])):
+            response = old.get("response")
+        responses[config_id] = response
+        phase1.append({
+            "id": config_id,
+            "cut": cut,
+            "nominal": config_id == NOMINAL_ONLY_ID,
+            "nominal_complete": False,
+            "nominal_only": False,
+            "only_5d": False,
+            "pips6o_batch111": False,
+            "unsmeared": False,
+            "hpp_nospline": "",
+            "hpp_spline": "",
+            "response": response,
+            "command": [],
+            "status": "planned",
+            "pid": None,
+            "reason": "",
+            "batch_ids": "",
+            "archived_response": True,
+        })
+    parts = os.path.join(camp_dir, "unfold_parts")
+    unfold = os.path.join(camp_dir, "unfolded")
+    phase2 = []
+    for config_id, suffix, branch, tag in archived_phase2_specs():
+        job = {
+            "config_id": config_id,
+            "branch": branch,
+            "weight_tag": tag,
+            "local_order": 0,
+            "lineage": "%s__%s__%s" % (config_id, branch, weight_label(tag)),
+            "unsmeared": False,
+        }
+        key = job_key(job)
+        bins = {}
+        for q2y in Q2Y_BINS:
+            bins[str(q2y)] = {"status": "pending", "root": bin_root(parts, job, q2y), "slurm_state": "", "where": ""}
+        job_correction = resolved_spline_correction(tag, correction)
+        logical = final_root(unfold, job)
+        final_path = written_output_path(logical, tag, job_correction) if(job_correction == "on") else logical
+        prow = {
+            "key": key,
+            "config_id": config_id,
+            "branch": branch,
+            "weight_tag": tag,
+            "weight_label": weight_label(tag),
+            "lineage": job["lineage"],
+            "local_order": 0,
+            "response": responses[config_id],
+            "final": final_path,
+            "handoff": logical if(final_path != logical) else "",
+            "spline_amplitude_correction": job_correction,
+            "array_id": "",
+            "submit_time": None,
+            "status": "waiting_phase1",
+            "bins": bins,
+            "reason": "",
+            "unsmeared": False,
+        }
+        old = old_phase2.get(key)
+        if(isinstance(old, dict)):
+            prow["status"] = old.get("status") or prow["status"]
+            prow["array_id"] = old.get("array_id") or ""
+            prow["submit_time"] = old.get("submit_time")
+            prow["reason"] = old.get("reason") or ""
+            old_bins = old.get("bins") or {}
+            for q2y in Q2Y_BINS:
+                if(str(q2y) in old_bins):
+                    prow["bins"][str(q2y)]["status"] = old_bins[str(q2y)].get("status") or "pending"
+                    prow["bins"][str(q2y)]["where"] = old_bins[str(q2y)].get("where") or ""
+                    prow["bins"][str(q2y)]["slurm_state"] = old_bins[str(q2y)].get("slurm_state") or ""
+                    if(old_bins[str(q2y)].get("written") not in [None, ""]):
+                        prow["bins"][str(q2y)]["written"] = old_bins[str(q2y)].get("written")
+        phase2.append(prow)
+    payload = {
+        "campaign": campaign,
+        "data_root": data_root,
+        "weight_mode": "archived",
+        "shared_unfold": False,
+        "max_local_workers": int(cap),
+        "hpp_tag": "",
+        "regenerate_nominal_spline_hpp": False,
+        "spline_amplitude_correction": str(correction),
+        "archived_phase2": True,
+        "execution": execution,
+        "campaign_dir": camp_dir,
+        "unfolder_root": unfolder_root,
+        "unfolder_launcher": archived_launcher_path(unfolder_root),
+        "unfolder_binary": archived_binary_path(unfolder_root),
+        "unfolder_source_root": checkout,
+        "unfolder_source_revision": "",
+        "unfolder_sources_dirty": False,
+        "unfolder_source_sha256": {},
+        "unfolder_feature": False,
+        "phase1": phase1,
+        "phase2": phase2,
+    }
+    if(isinstance(previous, dict) and previous.get("archived_phase2")):
+        for field in ["unfolder_source_revision", "unfolder_sources_dirty", "unfolder_source_sha256", "unfolder_feature", "unfolder_root", "unfolder_launcher", "unfolder_binary", "unfolder_source_root"]:
+            if(previous.get(field) not in [None, ""]):
+                payload[field] = previous.get(field)
+    return payload
+
+
+def archived_worker_argv(python, unfolder_root, data_root, response, root_out, q2y, branch, weight_tag, correction):
+    settings = branch_settings(branch, q2y, weight_tag)
+    settings["spline_amplitude_correction"] = resolved_spline_correction(weight_tag, correction)
+    settings["unsmeared"] = False
+    script = archived_launcher_path(unfolder_root)
+    return unfold_command(python, script, data_root, response, root_out, q2y, settings)
+
+
+def binary_has_column_feature(path):
+    if(not os.path.isfile(path)):
+        return False
+    handle = open(path, "rb")
+    try:
+        blob = handle.read()
+    finally:
+        handle.close()
+    return ARCHIVED_FEATURE.encode("ascii") in blob
+
+
+def archived_source_record(checkout):
+    import hashlib
+    import subprocess
+    revision = ""
+    dirty = False
+    try:
+        revision = subprocess.check_output(["git", "-C", checkout, "rev-parse", "HEAD"], text=True).strip()
+    except Exception:
+        revision = ""
+        dirty = True
+    hashes = {}
+    rels = ["Cpp_Simple_Unfold/Simple_Unfold.cxx", "Cpp_Dedicated_5D_Unfold/Dedicated_5D_Unfold_Helpers.h"]
+    for rel in rels:
+        current_path = os.path.join(checkout, rel)
+        handle = open(current_path, "rb")
+        try:
+            current = handle.read()
+        finally:
+            handle.close()
+        hashes[rel] = hashlib.sha256(current).hexdigest()
+        if(revision == ""):
+            continue
+        try:
+            shown = subprocess.check_output(["git", "-C", checkout, "show", "HEAD:%s" % rel])
+        except Exception:
+            dirty = True
+            continue
+        if(shown != current):
+            dirty = True
+    return revision, dirty, hashes
+
+
+def copy_archived_unfolder(checkout, unfolder_root):
+    import shutil
+    for rel in ARCHIVED_SOURCE_FILES:
+        source = os.path.join(checkout, rel)
+        if(not os.path.isfile(source)):
+            raise ValueError("archived unfolder source is missing: %s" % source)
+        dest = os.path.join(unfolder_root, rel)
+        parent = os.path.dirname(dest)
+        if(parent not in ["", None]):
+            os.makedirs(parent, exist_ok=True)
+        shutil.copy2(source, dest)
+    return archived_source_record(checkout)
+
+
+def compile_archived_unfolder(unfolder_root, python, roounfold_dir):
+    import subprocess
+    binary = archived_binary_path(unfolder_root)
+    make_dir = os.path.join(unfolder_root, "Cpp_Simple_Unfold")
+    make_cmd = ["make", "-C", make_dir]
+    if(roounfold_dir not in [None, ""]):
+        make_cmd.append("ROOUNFOLD_DIR=%s" % roounfold_dir)
+    make_proc = subprocess.run(make_cmd)
+    if(make_proc.returncode != 0):
+        return False, "make failed"
+    launcher = archived_launcher_path(unfolder_root)
+    command = [python, launcher, "--compile_only"]
+    if(roounfold_dir not in [None, ""]):
+        command.extend(["--roounfold_dir", roounfold_dir])
+    proc = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    output = proc.stdout or ""
+    if(proc.returncode != 0):
+        return False, output
+    if(binary not in output):
+        return False, output
+    if(not binary_has_column_feature(binary)):
+        if(os.path.isfile(binary)):
+            os.remove(binary)
+        rebuild = subprocess.run(make_cmd)
+        if((rebuild.returncode != 0) or (not binary_has_column_feature(binary))):
+            return False, "isolated binary is missing %s" % ARCHIVED_FEATURE
+    return True, output
+
+
+def ensure_archived_unfolder(manifest, python):
+    # Copies and compiles only the isolated tree. The active checkout binary is not a make target.
+    root = manifest.get("unfolder_root") or ""
+    binary = manifest.get("unfolder_binary") or archived_binary_path(root)
+    launcher = manifest.get("unfolder_launcher") or archived_launcher_path(root)
+    checkout = manifest.get("unfolder_source_root") or analysis_checkout()
+    manifest["unfolder_launcher"] = launcher
+    manifest["unfolder_binary"] = binary
+    if(os.path.isfile(launcher) and os.path.isfile(binary) and binary_has_column_feature(binary)):
+        revision, dirty, hashes = archived_source_record(checkout)
+        manifest["unfolder_source_revision"] = revision
+        manifest["unfolder_sources_dirty"] = dirty
+        manifest["unfolder_source_sha256"] = hashes
+        manifest["unfolder_feature"] = True
+        return True, ""
+    revision, dirty, hashes = copy_archived_unfolder(checkout, root)
+    manifest["unfolder_source_revision"] = revision
+    manifest["unfolder_sources_dirty"] = dirty
+    manifest["unfolder_source_sha256"] = hashes
+    roounfold = MAC_ROOUNFOLD_DIR if(manifest.get("execution") == "local") else ""
+    ok, detail = compile_archived_unfolder(root, python, roounfold)
+    manifest["unfolder_feature"] = bool(ok and binary_has_column_feature(binary))
+    return manifest["unfolder_feature"], detail
+
+
+def archived_input_report(phase1):
+    # Read-only. A cell-normalized marker would turn the column correction off, so it fails the check.
+    lines = []
+    failed = False
+    import ROOT
+    ROOT.gErrorIgnoreLevel = ROOT.kError
+    for row in phase1:
+        path = row.get("response") or ""
+        cut = row.get("cut") or ""
+        names = None
+        marker = ""
+        try:
+            handle = ROOT.TFile.Open(path, "READ")
+        except Exception:
+            handle = None
+        if((handle is None) or handle.IsZombie()):
+            lines.append("INPUT %s missing %s" % (row.get("id"), path))
+            failed = True
+            if(handle is not None):
+                handle.Close()
+            continue
+        marker_obj = handle.Get("spline_A_convention")
+        if(marker_obj):
+            marker = str(marker_obj.GetTitle())
+        keys = handle.GetListOfKeys()
+        names = []
+        if(keys is not None):
+            for key in keys:
+                names.append(str(key.GetName()))
+        handle.Close()
+        ready = response_names_ready(names, cut)
+        accspline = 0
+        rec_tags = 0
+        for name in names:
+            if(name.endswith("_(AccSpline)")):
+                accspline += 1
+            if(("_(Rec" in name)):
+                rec_tags += 1
+        if(marker == "original_mc_cell_normalized"):
+            ready = False
+        if(not ready):
+            failed = True
+        lines.append("INPUT %s ready %s accspline %s rec %s marker %s" % (row.get("id"), ready, accspline, rec_tags, marker or "absent"))
+        lines.append("  %s" % path)
+    return failed, "\n".join(lines)
+
+
+def merged_group_ok(row):
+    if(row.get("branch") == "BinByBin"):
+        for q2y in Q2Y_BINS:
+            if(not unfold_bin_ok(row.get("final"), q2y, "Bin")):
+                return False
+        return True
+    return unfold_final_ok(row.get("final"))
+
+
+def link_handoff(row):
+    alias = row.get("handoff") or ""
+    final = row.get("final") or ""
+    if(alias in ["", final]):
+        return ""
+    if(not os.path.isfile(final)):
+        return ""
+    if(os.path.isfile(alias)):
+        return alias
+    try:
+        os.link(final, alias)
+    except OSError:
+        import shutil
+        shutil.copy2(final, alias)
+    return alias
+
+
 def assign_hpp(configs, data_root, tag, campaign, stamp, regenerate):
     pure, comb = hpp_pair(data_root, tag)
     nominal_comb = comb
