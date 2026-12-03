@@ -2,6 +2,7 @@
 # One entry point for the SIDIS 3D systematic campaign.
 # --dry_run prints commands. It does not write the manifest, scan batches, or submit work.
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -1208,6 +1209,9 @@ def parse_args(argv):
     parser.add_argument("-p6b", "--pips6o_batch111", action="store_true")
     parser.add_argument("-sac", "--spline_amplitude_correction", default="auto", choices=["auto", "on", "off"])
     parser.add_argument("-inr", "--include-non-nominal-rec2", "--include_non_nominal_rec2", dest="include_non_nominal_rec2", action="store_true")
+    parser.add_argument("-src", "--source-campaign", "--source_campaign", dest="source_campaign", default=None)
+    parser.add_argument("-sb", "--secondary-batches", "--secondary_batches", dest="secondary_batches", default=None)
+    parser.add_argument("-slc", "--secondary-local-ceiling", "--secondary_local_ceiling", dest="secondary_local_ceiling", type=int, default=None)
     return parser.parse_args(argv)
 
 
@@ -1222,10 +1226,495 @@ def resolve_recovery_path(path):
     raise ValueError("recovery batch file was not found: %s" % path)
 
 
+def secondary_farm_from_disk(source_manifest, source_camp, data_root, campaign_name):
+    # Reads the source records. Slurm queries that fail stay uncertain and defer the batch.
+    from Campaign.secondary_recovery import read_batch_done_times, sacct_task_record
+    from Campaign.systematics_worker_ledger import ledger_folder, live_slots
+    if(DATAFRAMES_DIR not in sys.path):
+        sys.path.insert(0, DATAFRAMES_DIR)
+    import run_sidis_DataFrame_pipeline as pipeline
+
+    task_ends = {}
+
+    def query(array_id, task_id):
+        state, end = sacct_task_record(array_id, task_id)
+        task_ends[(str(array_id), str(task_id))] = end
+        return state
+
+    done = {}
+    for row in source_manifest.get("phase1") or []:
+        key = str(row.get("stream_name") or "")
+        if(key.startswith("Sys3D_")):
+            key = key[len("Sys3D_"):]
+        stamps = read_batch_done_times(source_camp, key)
+        if(len(stamps) > 0):
+            done[key] = stamps
+    history = []
+    history_path = os.path.join(source_camp, "submission_history.jsonl")
+    if(os.path.isfile(history_path)):
+        handle = open(history_path)
+        try:
+            for line in handle:
+                if(line.strip() == ""):
+                    continue
+                try:
+                    history.append(json.loads(line))
+                except Exception:
+                    continue
+        finally:
+            handle.close()
+
+    def output_valid(stream_row, batch_id):
+        from Campaign.secondary_recovery import secondary_output_path
+        path = secondary_output_path(stream_row, batch_id)
+        return pipeline.batch_root_is_valid(path, "MultiDim")
+
+    def ledger():
+        folder = ledger_folder(data_root, campaign_name)
+        workers = []
+        for slot in live_slots(folder):
+            pid = slot.get("worker_pid")
+            if(pid in [None, ""]):
+                pid = slot.get("parent_pid")
+            command = ""
+            if(pid not in [None, ""]):
+                proc = subprocess.run(["ps", "-p", str(int(pid)), "-o", "command="], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                command = (proc.stdout or "").strip()
+                if((proc.returncode != 0) and (command == "")):
+                    raise RuntimeError("ps failed for %s" % pid)
+            workers.append({"alive": True, "command": command, "pid": pid})
+        return workers
+
+    return {
+        "task_state": query,
+        "task_ends": task_ends,
+        "history": history,
+        "batch_done": done,
+        "ledger": ledger,
+        "pid_alive": pid_alive,
+        "output_valid": output_valid,
+        "campaign": str(campaign_name),
+        "require_timeout_end": True,
+    }
+
+
+def secondary_directory(data_root, campaign):
+    base = None
+    try:
+        from jlab_work_paths import data_root_path
+        root = data_root_path(data_root)
+        if(os.path.isdir(root)):
+            base = os.path.join(root, "SIDIS_Campaign", "systematics", str(campaign))
+    except Exception:
+        base = None
+    if(base is None):
+        base = os.path.join("/tmp", "SIDIS_systematics_campaign", str(data_root), str(campaign))
+    return base
+
+
+def run_secondary_cli(args, previous=None):
+    if args.dry_run or not args.email:
+        return run_secondary_campaign(args, previous)
+
+    label = "SIDIS secondary coordinator %s" % args.campaign
+    send_mail(True, label + " started", label + " started.\n")
+    try:
+        status = run_secondary_campaign(args, previous)
+    except (Exception, SystemExit, KeyboardInterrupt) as exc:
+        send_mail(True, label + " stopped", "%s stopped (%s): %s\n" % (label, type(exc).__name__, exc))
+        raise
+    send_mail(True, label + " finished (exit %s)" % status, "%s exited with status %s.\n" % (label, status))
+    return status
+
+
+def run_secondary_campaign(args, previous=None):
+    from Campaign.secondary_recovery import load_secondary_selection, preview_lines
+    source_name = args.source_campaign
+    if((source_name in [None, ""]) and isinstance(previous, dict)):
+        source_name = previous.get("source_campaign")
+    if(source_name in [None, ""]):
+        print("secondary recovery requires --source-campaign", file=sys.stderr)
+        return 1
+    if(os.path.abspath(secondary_directory(args.data_root, source_name)) == os.path.abspath(secondary_directory(args.data_root, args.campaign))):
+        print("source and secondary campaigns resolve to the same directory", file=sys.stderr)
+        return 1
+    source_camp = campaign_directory(args.data_root, source_name)
+    source_manifest = read_manifest(source_camp)
+    if(not isinstance(source_manifest, dict)):
+        print("no source manifest at %s" % manifest_path(source_camp), file=sys.stderr)
+        return 1
+    if(args.secondary_batches not in [None, ""]):
+        try:
+            entries = load_secondary_selection(args.secondary_batches)
+        except ValueError as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
+    elif(isinstance(previous, dict) and previous.get("entries")):
+        entries = previous.get("entries")
+    else:
+        print("secondary recovery requires --secondary-batches", file=sys.stderr)
+        return 1
+    farm = secondary_farm_from_disk(source_manifest, source_camp, args.data_root, source_name)
+    for line in preview_lines(entries, source_manifest, farm):
+        print(line)
+    if(args.dry_run):
+        return 0
+    from Campaign.secondary_recovery import secondary_advance_cuts, secondary_fill_slots, secondary_finish, secondary_materialize_merges, secondary_output_path, secondary_producer_command, secondary_worker_rc, source_stream_row
+    from Campaign.systematics_worker_ledger import bind_worker, release, try_acquire
+    if((args.secondary_local_ceiling in [None, ""]) and isinstance(previous, dict) and (previous.get("local_ceiling") not in [None, ""])):
+        ceiling = previous.get("local_ceiling")
+    elif(args.secondary_local_ceiling not in [None, ""]):
+        ceiling = args.secondary_local_ceiling
+    else:
+        ceiling = source_manifest.get("max_local_workers") or 56
+    phase2 = list(previous.get("phase2") or []) if(isinstance(previous, dict) and previous.get("phase2")) else [dict(row) for row in (source_manifest.get("phase2") or [])]
+    merge_log = list(previous.get("merges") or []) if(isinstance(previous, dict)) else []
+    submit_log = list(previous.get("submits") or []) if(isinstance(previous, dict)) else []
+    camp = campaign_directory(args.data_root, args.campaign)
+    worker_script = os.path.join(camp, "remove_then_produce.sh")
+    handle = open(worker_script, "w")
+    handle.write("#!/bin/bash\nset -u\nout=\"$1\"\nrcfile=\"$2\"\nshift 2\nrm -f \"$out\"\nset +e\n\"$@\"\nrc=$?\nmkdir -p \"$(dirname \"$rcfile\")\"\necho \"$rc\" > \"$rcfile\"\nexit \"$rc\"\n")
+    handle.close()
+    os.chmod(worker_script, 0o755)
+    procs = {}
+
+    def persist(payload):
+        write_manifest(camp, payload)
+
+    def current_payload():
+        return {
+            "secondary_recovery": True,
+            "source_campaign": source_name,
+            "data_root": args.data_root,
+            "local_ceiling": int(ceiling),
+            "entries": entries,
+            "phase2": phase2,
+            "merges": merge_log,
+            "submits": submit_log,
+        }
+
+    def refresh():
+        fresh = read_manifest(source_camp)
+        if(not isinstance(fresh, dict)):
+            raise RuntimeError("source manifest unreadable")
+        source_manifest.clear()
+        source_manifest.update(fresh)
+        rebuilt = secondary_farm_from_disk(source_manifest, source_camp, args.data_root, source_name)
+        for key in ["task_state", "task_ends", "history", "batch_done", "ledger", "campaign", "require_timeout_end", "output_valid"]:
+            farm[key] = rebuilt[key]
+
+    def acquire():
+        ok, token = try_acquire(args.data_root, source_name, int(ceiling), "histogram", "secondary-batch")
+        hook = os.environ.get("SIDIS_SECONDARY_AFTER_RESERVE")
+        if(ok and (hook not in [None, ""])):
+            subprocess.run([hook, str(token or "")], check=False)
+        return ok, token
+
+    def launch(entry):
+        stream_row = source_stream_row(source_manifest, entry["config_id"], entry["stream"])
+        producer_root = source_manifest.get("data_root") or args.data_root
+        try:
+            command = secondary_producer_command(sys.executable, stream_row, entry["batch_id"], producer_root)
+        except (Exception, SystemExit) as exc:
+            release(args.data_root, source_name, entry.get("slot_token"))
+            return {"pid": None, "reason": str(exc), "command": []}
+        override = os.environ.get("SIDIS_SECONDARY_PRODUCER")
+        if(override not in [None, ""]):
+            command = [override] + command
+        output = secondary_output_path(stream_row, entry["batch_id"])
+        rc_path = os.path.join(camp, "worker_rc", "%s_%s_%s.txt" % (entry["config_id"], entry["stream"], entry["batch_id"]))
+        try:
+            proc = subprocess.Popen([worker_script, output, rc_path] + command)
+        except Exception as exc:
+            release(args.data_root, source_name, entry.get("slot_token"))
+            return {"pid": None, "reason": str(exc), "command": command}
+        bind_worker(args.data_root, source_name, entry.get("slot_token"), proc.pid)
+        entry["pid"] = proc.pid
+        entry["status"] = "running"
+        entry["rc_path"] = rc_path
+        entry["command"] = command
+        persist(current_payload())
+        procs[proc.pid] = (entry, proc, stream_row)
+        return {"pid": proc.pid, "command": command, "rc_path": rc_path}
+
+    farm["release"] = lambda token: release(args.data_root, source_name, token)
+    farm["refresh"] = refresh
+
+    def settle_adopted():
+        still = False
+        changed = False
+        for entry in entries:
+            if(entry.get("status") != "running"):
+                continue
+            if(entry.get("pid") in procs):
+                continue
+            if(pid_alive(entry.get("pid"))):
+                still = True
+                continue
+            stream_row = source_stream_row(source_manifest, entry["config_id"], entry["stream"])
+            rc = secondary_worker_rc(entry)
+            changed = True
+            if(rc is None):
+                token = entry.get("slot_token")
+                if(token not in [None, ""]):
+                    farm["release"](token)
+                entry["slot_token"] = None
+                entry["pid"] = None
+                entry["status"] = "failed"
+                entry["reason"] = "producer exit was not recorded"
+                continue
+            valid = False if(stream_row is None) else farm["output_valid"](stream_row, entry["batch_id"])
+            secondary_finish(entry, rc, valid, farm["release"])
+        return still, changed
+
+    idle = 0
+    defer_limit = os.environ.get("SIDIS_SECONDARY_DEFER_POLLS")
+
+    def collect_finished():
+        finished = []
+        for pid, (entry, proc, stream_row) in list(procs.items()):
+            rc = proc.poll()
+            if(rc is None):
+                continue
+            valid = farm["output_valid"](stream_row, entry["batch_id"])
+            secondary_finish(entry, rc, valid, farm["release"])
+            finished.append(pid)
+        for pid in finished:
+            del procs[pid]
+        adopted, adopted_changed = settle_adopted()
+        return finished, adopted, adopted_changed
+
+    while(True):
+        finished, adopted, adopted_changed = collect_finished()
+        if((len(finished) > 0) or adopted_changed):
+            persist(current_payload())
+            idle = 0
+            continue
+        secondary_fill_slots(entries, source_manifest, farm, acquire, launch)
+        persist(current_payload())
+        if((len(procs) > 0) or adopted):
+            time.sleep(0.2)
+            idle = 0
+            continue
+        if(any(entry.get("status") == "deferred" for entry in entries)):
+            idle += 1
+            if(defer_limit in [None, ""]):
+                time.sleep(5)
+                continue
+            if(idle < int(defer_limit)):
+                time.sleep(0.2)
+                continue
+        break
+    try:
+        refresh()
+    except Exception as exc:
+        print("source refresh failed: %s" % exc, file=sys.stderr)
+        persist(current_payload())
+        return 1
+    secondary_advance_cuts(source_manifest, entries, phase2, farm, merge_log, submit_log)
+    failed_merges = secondary_materialize_merges(source_manifest, merge_log)
+    for config_id in failed_merges:
+        for row in phase2:
+            if((row.get("config_id") == config_id) and (row.get("status") == "waiting_phase1")):
+                row["status"] = "failed"
+                row["reason"] = "merged response failed the fresh weight check"
+        print("secondary merge did not validate %s" % config_id, file=sys.stderr)
+    for item in merge_log:
+        if(item.get("config_id") in failed_merges):
+            continue
+        from Campaign.secondary_recovery import required_stream_rows
+        rows = required_stream_rows(source_manifest, item.get("config_id"))
+        if(len(rows) == 0):
+            continue
+        response = rows[0].get("response")
+        for row in phase2:
+            if((row.get("config_id") == item.get("config_id")) and (row.get("status") == "waiting_phase1") and (response not in [None, ""])):
+                row["response"] = response
+    secondary_submit_unfolds(camp, source_manifest, phase2, submit_log, lambda: persist(current_payload()))
+    secondary_poll_unfolds(phase2, defer_limit)
+    persist(current_payload())
+    print("secondary manifest %s" % manifest_path(camp))
+    return 0
+
+
+def secondary_note_unfold_failures(row):
+    # A running unfold stays submitted. A finished task with no file is counted until it is clearly gone.
+    from Campaign.secondary_recovery import sacct_task_record
+    bins = row.get("bins") or {}
+    if(not all(str(q2y) in bins for q2y in Q2Y_BINS)):
+        return
+    failed = False
+    ended = ["FAILED", "F", "CANCELLED", "CA", "TIMEOUT", "TO", "NODE_FAIL", "NF", "OUT_OF_MEMORY", "OOM"]
+    for q2y in Q2Y_BINS:
+        slot = bins[str(q2y)]
+        if(slot.get("status") in ["success", "failed"]):
+            if(slot.get("status") == "failed"):
+                failed = True
+            continue
+        ready, _written = bin_output_ready(row, q2y)
+        if(ready):
+            continue
+        state, _end = sacct_task_record(row.get("array_id"), q2y)
+        slot["slurm_state"] = state
+        if(state in ended):
+            slot["status"] = "failed"
+            row["reason"] = "SLURM bin %s state %s" % (q2y, state)
+            failed = True
+            continue
+        if(state == "COMPLETED"):
+            slot["missing_polls"] = int(slot.get("missing_polls") or 0) + 1
+            if(slot["missing_polls"] >= 15):
+                slot["status"] = "failed"
+                row["reason"] = "Q2-y bin %s completed without an output file" % q2y
+                failed = True
+            continue
+        slot["missing_polls"] = 0
+    if(failed):
+        row["status"] = "failed"
+
+
+def secondary_poll_unfolds(phase2, limit):
+    # Stay with submitted unfolds until their bins merge, or until a bounded test poll ends.
+    idle = 0
+    while(True):
+        pending = False
+        for row in phase2:
+            if(row.get("status") != "submitted"):
+                continue
+            secondary_follow_submitted(row)
+            if(row.get("status") != "submitted"):
+                continue
+            secondary_note_unfold_failures(row)
+            if(row.get("status") == "submitted"):
+                pending = True
+        if(not pending):
+            return
+        idle += 1
+        if(limit not in [None, ""]):
+            if(idle >= int(limit)):
+                return
+            time.sleep(0.2)
+            continue
+        time.sleep(5)
+
+
+def secondary_follow_submitted(row):
+    if(row.get("final") not in [None, ""]):
+        if(unfold_final_ok(row["final"])):
+            row["status"] = "success"
+            row["reason"] = "existing final kept"
+            return
+    bins = row.get("bins") or {}
+    if(not all(str(q2y) in bins for q2y in Q2Y_BINS)):
+        return
+    if("final" not in row):
+        return
+    try:
+        missing = missing_part_bins(row)
+    except Exception:
+        return
+    if(len(missing) > 0):
+        return
+    if(merge_bins(row) and unfold_final_ok(row["final"])):
+        row["status"] = "success"
+        row["reason"] = ""
+        return
+    row["status"] = "failed"
+    row["reason"] = "merged file failed validation"
+
+
+def secondary_submit_unfolds(camp, source_manifest, phase2, submit_log, persist):
+    for row in phase2:
+        if(row.get("array_id") not in [None, ""]):
+            secondary_follow_submitted(row)
+            continue
+        if(row.get("final") not in [None, ""]):
+            if(unfold_final_ok(row["final"])):
+                row["status"] = "success"
+                row["reason"] = "existing final kept"
+                row["submitted"] = True
+                continue
+        if(row.get("status") not in ["waiting_phase1", "accepting"]):
+            continue
+        identity = row.get("unfold_identity") or "sec_%s_%s_%s" % (row.get("config_id"), row.get("branch"), row.get("weight_tag"))
+        row["unfold_identity"] = identity
+        found = secondary_lookup_job(identity)
+        if(found is None):
+            row["status"] = "deferred"
+            row["reason"] = "slurm acceptance uncertain"
+            continue
+        if(found not in [""]):
+            row["array_id"] = found
+            row["status"] = "submitted"
+            row["submitted"] = True
+            submit_log.append({"config_id": row.get("config_id"), "branch": row.get("branch"), "weight_tag": row.get("weight_tag"), "array_id": found, "adopted": True})
+            secondary_follow_submitted(row)
+            if(persist is not None):
+                persist()
+            continue
+        if("bins" not in row):
+            continue
+        row["status"] = "accepting"
+        row["submitted"] = False
+        if(persist is not None):
+            persist()
+        path = write_sbatch(camp, source_manifest, row)
+        script = open(path).read()
+        old_name = "#SBATCH --job-name=%s" % job_stem(row)
+        script = script.replace(old_name, "#SBATCH --job-name=%s" % identity, 1)
+        handle = open(path, "w")
+        handle.write(script)
+        handle.close()
+        job_id, message = submit_sbatch(path)
+        if(os.environ.get("SIDIS_SECONDARY_HALT_BEFORE_ID") not in [None, ""]):
+            sys.exit(0)
+        if(job_id in [None, ""]):
+            row["status"] = "failed"
+            row["reason"] = message or "sbatch failed"
+            continue
+        row["array_id"] = job_id
+        row["status"] = "submitted"
+        row["submitted"] = True
+        submit_log.append({"config_id": row.get("config_id"), "branch": row.get("branch"), "weight_tag": row.get("weight_tag"), "array_id": job_id})
+        secondary_follow_submitted(row)
+        if(persist is not None):
+            persist()
+
+
+def secondary_lookup_job(identity):
+    # None means the accounting query failed. An empty string means no accepted job.
+    try:
+        proc = subprocess.run(["sacct", "-n", "-X", "--name", identity, "--format=JobID", "-P"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    except Exception:
+        return None
+    if(proc.returncode != 0):
+        return None
+    parents = []
+    for line in (proc.stdout or "").splitlines():
+        text = line.strip()
+        if(text in ["", "JobID"]):
+            continue
+        parent = text.split("|")[0].strip().split("_")[0].split(".")[0]
+        if((parent not in ["", "JobID"]) and (parent not in parents)):
+            parents.append(parent)
+    if(len(parents) == 1):
+        return parents[0]
+    if(len(parents) == 0):
+        return ""
+    return None
+
+
 def main(argv=None):
     global last_manifest
     last_manifest = None
     args = parse_args(sys.argv[1:] if(argv is None) else argv)
+    if((args.source_campaign not in [None, ""]) or (args.secondary_batches not in [None, ""])):
+        return run_secondary_cli(args)
+    if(args.resume):
+        resume_camp = campaign_directory(args.data_root, args.campaign)
+        resume_manifest = read_manifest(resume_camp)
+        if(isinstance(resume_manifest, dict) and resume_manifest.get("secondary_recovery")):
+            return run_secondary_cli(args, resume_manifest)
     if((args.campaign in USED_CAMPAIGN_IDS) and (not args.dry_run)):
         print("campaign id %s has already been used; choose a new id" % args.campaign, file=sys.stderr)
         return 1

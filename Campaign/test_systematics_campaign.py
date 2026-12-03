@@ -1943,6 +1943,742 @@ def spline_division_campaign_checks():
         raise SystemExit("the superseded cell-division file was accepted")
 
 
+def secondary_recovery_fixture():
+    # Simulated farm state. The source manifest and log are not written by the secondary.
+    import json
+    import tempfile
+    import shutil
+    from Campaign.secondary_recovery import (
+        preview_lines, secondary_advance_cuts, secondary_entry_decision, secondary_fill_slots,
+        secondary_finish, secondary_producer_command,
+    )
+    from Campaign.systematics_worker_ledger import try_acquire
+    folder = tempfile.mkdtemp(prefix="sys3d_secondary_")
+    try:
+        def stream(config_id, name, status, nominal=False):
+            return {
+                "config_id": config_id,
+                "stream": name,
+                "nominal": nominal,
+                "required": nominal or (name != "rec2"),
+                "status": status,
+                "pid": None,
+                "reason": "",
+                "cut": "cut_Complete_SIDIS" if(nominal) else "cut_Complete_SIDIS_dcfid_loose_el",
+                "stream_name": "Sys3D_src_%s_%s" % (config_id, name),
+                "batch_ids": "1-171" if(name == "baseline") else "1-168",
+                "batch_output_dir": folder,
+                "unsmeared": False,
+            }
+        source = {"fresh_streams": True, "include_non_nominal_rec2": False, "max_local_workers": 56, "phase1": [
+            stream("piece", "baseline", "failed"),
+            stream("piece", "rec3", "failed"),
+            stream("piece", "rec2", "failed"),
+            stream("other", "baseline", "running"),
+        ], "phase2": [
+            {"config_id": "piece", "branch": "inherited", "weight_tag": "RecS3", "status": "failed", "reason": "phase1 failed", "submitted": False},
+            {"config_id": "piece", "branch": "BayesMinus1", "weight_tag": "RecS3", "status": "failed", "reason": "bin failed", "submitted": False},
+            {"config_id": "other", "branch": "inherited", "weight_tag": "RecS3", "status": "running", "reason": "", "submitted": False},
+        ]}
+        source_path = os.path.join(folder, "source_manifest.json")
+        handle = open(source_path, "w")
+        json.dump(source, handle)
+        handle.close()
+        before = open(source_path, "rb").read()
+        states = {("100", "30"): "R", ("100", "2"): "TIMEOUT", ("100", "9"): "TIMEOUT", ("200", "4"): "COMPLETED", ("200", "9"): "R", ("100", "4"): "TIMEOUT", ("100", "5"): "R", ("100", "7"): "TIMEOUT"}
+        asked = []
+
+        def task_state(array_id, task_id):
+            asked.append((str(array_id), str(task_id)))
+            return states.get((str(array_id), str(task_id)), "COMPLETED")
+
+        history = [
+            {"slurm_id": "100", "configuration": "piece", "stream": "baseline", "index_spec": "1-171", "time": "2026-01-01T00:00:00"},
+            {"slurm_id": "200", "configuration": "piece", "stream": "baseline", "index_spec": "4", "time": "2026-01-01T01:00:00"},
+            {"slurm_id": "100", "configuration": "piece", "stream": "rec3", "index_spec": "1-168", "time": "2026-01-01T00:00:00"},
+        ]
+        done = {"src_piece_baseline": {}, "src_piece_rec3": {}}
+        for batch_id in range(1, 172):
+            if(batch_id not in [2, 4, 5, 7, 9, 30]):
+                done["src_piece_baseline"][batch_id] = "2026-01-01T00:30:00"
+        done["src_piece_baseline"][7] = "2026-01-02T00:00:00"
+        for batch_id in range(1, 169):
+            done["src_piece_rec3"][batch_id] = "2026-01-01T00:30:00"
+        valid = set(done["src_piece_baseline"].keys()) | set((1000 + item) for item in done["src_piece_rec3"].keys())
+        live = set()
+
+        def output_valid(stream_row, batch_id):
+            if(stream_row.get("stream") == "rec3"):
+                return (1000 + int(batch_id)) in valid
+            return int(batch_id) in valid
+
+        def pid_alive(pid):
+            return pid in live
+
+        farm = {"task_state": task_state, "history": history, "batch_done": done, "ledger": [], "pid_alive": pid_alive, "output_valid": output_valid}
+        text = "\n".join(["100 30 piece baseline 30", "100 2 piece baseline 2", "100 9 piece baseline 9", "100 4 piece baseline 4", "100 7 piece baseline 7"])
+        from Campaign.secondary_recovery import parse_secondary_selection
+        entries = parse_secondary_selection(text)
+        held = {"n": 0}
+
+        def acquire():
+            if(held["n"] >= 1):
+                return False, None
+            held["n"] += 1
+            return True, "slot"
+
+        launched = []
+
+        def launch(entry):
+            launched.append(entry["batch_id"])
+            live.add(500 + entry["batch_id"])
+            return {"pid": 500 + entry["batch_id"], "command": ["--batch_id", str(entry["batch_id"]), entry["config_id"]]}
+
+        secondary_fill_slots(entries, source, farm, acquire, launch)
+        if(launched != [2]):
+            raise SystemExit("file order did not win the only open slot %s" % launched)
+        if(entries[0]["status"] != "deferred"):
+            raise SystemExit("the first deferred entry was started or dropped")
+        secondary_finish(entries[1], 0, True, lambda token: held.__setitem__("n", held["n"] - 1))
+        valid.add(2)
+        states[("100", "30")] = "TIMEOUT"
+        secondary_fill_slots(entries, source, farm, acquire, launch)
+        if(launched != [2, 30]):
+            raise SystemExit("the deferred entry did not take the next slot %s" % launched)
+        sibling = [entry for entry in entries if(entry["batch_id"] == 4)][0]
+        asked_before = len(asked)
+        decision, reason = secondary_entry_decision(sibling, source, farm)
+        if((decision != "eligible") or (("200", "9") in asked[asked_before:])):
+            raise SystemExit("a later array's sibling task deferred the selected batch %s %s" % (decision, reason))
+        reused = [entry for entry in entries if(entry["batch_id"] == 7)][0]
+        decision, reason = secondary_entry_decision(reused, source, farm)
+        if((decision != "reused") or (7 in launched)):
+            raise SystemExit("a later local success was rebuilt")
+        for batch_id in [2, 9, 30]:
+            done["src_piece_baseline"][batch_id] = "2026-01-01T00:30:00"
+            valid.add(batch_id)
+        states[("100", "9")] = "COMPLETED"
+        phase2 = [dict(row) for row in source["phase2"]]
+        merges = []
+        submits = []
+        action_entries = [dict(sibling)]
+        action_entries[0]["status"] = "success"
+        valid.add(4)
+        kind, outstanding = __import__("Campaign.secondary_recovery", fromlist=["secondary_cut_status"]).secondary_cut_status("piece", source, action_entries, farm)
+        if(kind != "wait"):
+            raise SystemExit("the cut did not wait for the running batch %s %s" % (kind, outstanding))
+        states[("100", "5")] = "FAILED"
+        kind, outstanding = __import__("Campaign.secondary_recovery", fromlist=["secondary_cut_status"]).secondary_cut_status("piece", source, action_entries, farm)
+        if((kind != "blocked") or ("baseline 5" not in outstanding)):
+            raise SystemExit("a failed original batch did not block the cut %s %s" % (kind, outstanding))
+        secondary_advance_cuts(source, action_entries, phase2, farm, merges, submits)
+        if((len(submits) != 0) or (len(merges) != 0)):
+            raise SystemExit("a blocked cut submitted work")
+        states[("100", "5")] = "COMPLETED"
+        done["src_piece_baseline"][5] = "2026-01-03T00:00:00"
+        valid.add(5)
+        phase2 = [dict(row) for row in source["phase2"]]
+        secondary_advance_cuts(source, action_entries, phase2, farm, merges, submits)
+        if(len(submits) != 0):
+            raise SystemExit("advance recorded a submission before Slurm returned an id")
+        released = [row for row in phase2 if(row.get("branch") == "inherited")][0]
+        if((released["status"] != "waiting_phase1") or released.get("submitted")):
+            raise SystemExit("the inherited Phase 1 failure was not waiting for submission")
+        baseline_merge = [item for item in merges if(item["stream"] == "baseline")][0]
+        if((baseline_merge["workers"] != 0) or (baseline_merge["batches"] != list(range(1, 172))) or (len(baseline_merge["batches"]) != len(set(baseline_merge["batches"])))):
+            raise SystemExit("the full baseline merge was not scheduled once")
+        if(any(item["stream"] == "rec2" for item in merges)):
+            raise SystemExit("a default non-nominal cut merged Rec2")
+        secondary_advance_cuts(source, action_entries, phase2, farm, merges, submits)
+        if((len(submits) != 0) or (len(merges) != 2) or (released["status"] != "waiting_phase1")):
+            raise SystemExit("restart submitted or merged the unfold again")
+        kept = [row for row in phase2 if(row.get("branch") == "BayesMinus1")][0]
+        if((kept["status"] != "failed") or (kept["reason"] != "bin failed")):
+            raise SystemExit("an independent unfold failure was cleared")
+        if(open(source_path, "rb").read() != before):
+            raise SystemExit("the secondary wrote the source manifest")
+        command = secondary_producer_command("python3", source["phase1"][0], 4)
+        if(("--batch_id" not in command) or ("4" not in command) or ("sbatch" in command) or ("-m" in command)):
+            raise SystemExit("the producer is not a single local batch %s" % command)
+        slot_dir = os.path.join(folder, "slots")
+        for index in range(6):
+            ok, _token = try_acquire("local_rule", "src", 71, "histogram", "occupied-%s" % index, folder=slot_dir)
+            if(not ok):
+                raise SystemExit("could not occupy the source ledger")
+        extra = 0
+        while(True):
+            ok, _token = try_acquire("local_rule", "src", 71, "histogram", "extra-%s" % extra, folder=slot_dir)
+            if(not ok):
+                break
+            extra += 1
+            if(extra > 70):
+                break
+        if(extra != 65):
+            raise SystemExit("six occupied slots allowed %s workers under a ceiling of 71" % extra)
+        lines = preview_lines(entries, source, farm)
+        if(not lines[0].startswith("SELECT 0 piece baseline 30")):
+            raise SystemExit("preview did not keep selection order")
+    finally:
+        shutil.rmtree(folder)
+
+
+def secondary_launcher_cli():
+    # Fresh processes, temporary campaigns, and simulated Slurm. No iFarm and no live sbatch.
+    import json
+    import shutil
+    import signal
+    import stat
+    import subprocess
+    import tempfile
+    import time
+    from Campaign.run_sidis_systematics_campaign import manifest_path, read_manifest
+    from Campaign.secondary_recovery import secondary_output_path
+    from Campaign.systematics_campaign import append_log, campaign_directory, fresh_response_matrix_ready
+    from Campaign.systematics_worker_ledger import ledger_folder, release, try_acquire
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    runner = os.path.join(repo, "Campaign", "run_sidis_systematics_campaign.py")
+    token = "%s_%s" % (os.getpid(), int(time.time()))
+    work = tempfile.mkdtemp(prefix="sidis_secondary_cli_")
+    fake_bin = os.path.join(work, "bin")
+    os.makedirs(fake_bin)
+    states = os.path.join(work, "states.tsv")
+    registry = os.path.join(work, "registry.txt")
+    counter = os.path.join(work, "sbatch_count.txt")
+    queries = os.path.join(work, "sacct_queries.txt")
+    open(counter, "w").write("0\n")
+    open(registry, "w").write("")
+    open(queries, "w").write("")
+    open(states, "w").write("\n".join([
+        "100_1\tRUNNING|Unknown",
+        "100_2\tTIMEOUT|2020-01-01T00:00:00",
+        "120_2\tTIMEOUT|2020-01-01T00:00:00",
+        "130_3\tTIMEOUT|2020-01-01T00:00:00",
+        "250_2\tCOMPLETED|2026-06-01T00:00:00",
+        "250_9\tRUNNING|Unknown",
+        "400_1\tTIMEOUT|2020-01-01T00:00:00",
+        "500_1\tTIMEOUT|2020-01-01T00:00:00",
+        "600_4\tCOMPLETED|2026-06-01T00:00:00",
+        "600_9\tTIMEOUT|2020-01-01T00:00:00",
+        "700_1\tTIMEOUT|2020-01-01T00:00:00",
+        "701_1\tTIMEOUT|2020-01-01T00:00:00",
+        "710_1\tTIMEOUT|2020-01-01T00:00:00",
+        "710_2\tFAILED|2026-06-01T00:00:00",
+        "",
+    ]))
+    sacct = "\n".join([
+        "#!/bin/bash",
+        "name=\"\"",
+        "job=\"\"",
+        "prev=\"\"",
+        "for arg in \"$@\"; do",
+        "  if [ \"$prev\" = \"--name\" ]; then name=\"$arg\"; fi",
+        "  if [ \"$prev\" = \"-j\" ]; then job=\"$arg\"; fi",
+        "  prev=\"$arg\"",
+        "done",
+        "echo \"$job $name\" >> \"$SIDIS_FAKE_QUERIES\"",
+        "if [ -n \"$name\" ]; then",
+        "  awk -v n=\"$name\" '$1==n {print $2; exit}' \"$SIDIS_FAKE_REGISTRY\"",
+        "  exit 0",
+        "fi",
+        "line=$(awk -F '\\t' -v j=\"$job\" '$1==j {print $2; exit}' \"$SIDIS_FAKE_STATES\")",
+        "if [ -n \"$line\" ]; then",
+        "  echo \"$line\"",
+        "  exit 0",
+        "fi",
+        "echo \"COMPLETED|2026-06-01T00:00:00\"",
+        "exit 0",
+        "",
+    ])
+    sbatch = "\n".join([
+        "#!/bin/bash",
+        "script=\"\"",
+        "for arg in \"$@\"; do script=\"$arg\"; done",
+        "name=$(sed -n 's/^#SBATCH --job-name=//p' \"$script\" | head -1)",
+        "count=$(cat \"$SIDIS_FAKE_COUNTER\")",
+        "count=$((count + 1))",
+        "echo \"$count\" > \"$SIDIS_FAKE_COUNTER\"",
+        "echo \"$name $count\" >> \"$SIDIS_FAKE_REGISTRY\"",
+        "echo \"$count\"",
+        "exit 0",
+        "",
+    ])
+    squeue = "#!/bin/bash\nexit 0\n"
+    for name, text in [("sacct", sacct), ("sbatch", sbatch), ("squeue", squeue)]:
+        path = os.path.join(fake_bin, name)
+        handle = open(path, "w")
+        handle.write(text)
+        handle.close()
+        os.chmod(path, os.stat(path).st_mode | stat.S_IEXEC)
+    marker = os.path.join(work, "marker")
+    os.makedirs(marker)
+    standin_py = os.path.join(work, "standin.py")
+    open(standin_py, "w").write("\n".join([
+        "import os, sys, time",
+        "argv = sys.argv[1:]",
+        "marker = os.environ['SIDIS_MARKER']",
+        "pid = str(os.getpid())",
+        "open(os.path.join(marker, 'argv_' + pid + '.txt'), 'w').write('\\n'.join(argv))",
+        "open(os.path.join(marker, 'pid_' + pid), 'w').write('1')",
+        "seen = 1",
+        "for _ in range(80):",
+        "    seen = len([name for name in os.listdir(marker) if name.startswith('pid_')])",
+        "    if(seen >= 2):",
+        "        break",
+        "    time.sleep(0.05)",
+        "open(os.path.join(marker, 'overlap_' + pid + '.txt'), 'w').write(str(seen))",
+        "hold = os.environ.get('SIDIS_HOLD', '')",
+        "while((hold != '') and (not os.path.isfile(hold))):",
+        "    time.sleep(0.05)",
+        "path = argv[argv.index('-r') + 1]",
+        "import ROOT",
+        "handle = ROOT.TFile.Open(path, 'RECREATE')",
+        "hist = ROOT.TH1F('MultiDim_marker', 'MultiDim_marker', 1, 0, 1)",
+        "hist.Write()",
+        "handle.Close()",
+        "raise SystemExit(0)",
+        "",
+    ]))
+    standin = os.path.join(work, "standin.sh")
+    open(standin, "w").write("#!/bin/bash\nexec \"%s\" \"%s\" \"$@\"\n" % (sys.executable, standin_py))
+    os.chmod(standin, os.stat(standin).st_mode | stat.S_IEXEC)
+
+    def run_cli(args, extra=None):
+        env = dict(os.environ)
+        env["PATH"] = fake_bin + os.pathsep + env.get("PATH", "")
+        env["SIDIS_FAKE_STATES"] = states
+        env["SIDIS_FAKE_REGISTRY"] = registry
+        env["SIDIS_FAKE_COUNTER"] = counter
+        env["SIDIS_FAKE_QUERIES"] = queries
+        env["SIDIS_MARKER"] = marker
+        env["SIDIS_SECONDARY_DEFER_POLLS"] = "2"
+        env.pop("SIDIS_SECONDARY_HALT_BEFORE_ID", None)
+        env.pop("SIDIS_SECONDARY_PRODUCER", None)
+        env.pop("SIDIS_SECONDARY_AFTER_RESERVE", None)
+        if(extra):
+            env.update(extra)
+        return subprocess.run([sys.executable, runner] + args, cwd=repo, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+    def popen_cli(args, extra=None):
+        env = dict(os.environ)
+        env["PATH"] = fake_bin + os.pathsep + env.get("PATH", "")
+        env["SIDIS_FAKE_STATES"] = states
+        env["SIDIS_FAKE_REGISTRY"] = registry
+        env["SIDIS_FAKE_COUNTER"] = counter
+        env["SIDIS_FAKE_QUERIES"] = queries
+        env["SIDIS_MARKER"] = marker
+        env["SIDIS_SECONDARY_DEFER_POLLS"] = "2"
+        env.pop("SIDIS_SECONDARY_HALT_BEFORE_ID", None)
+        env.pop("SIDIS_SECONDARY_PRODUCER", None)
+        env.pop("SIDIS_SECONDARY_AFTER_RESERVE", None)
+        if(extra):
+            env.update(extra)
+        return subprocess.Popen([sys.executable, runner] + args, cwd=repo, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+    def source_bytes(camp):
+        found = []
+        for name in ["manifest.json", "campaign.log", "submission_history.jsonl"]:
+            path = os.path.join(camp, name)
+            if(os.path.isfile(path)):
+                found.append(open(path, "rb").read())
+            else:
+                found.append(None)
+        return found
+
+    def write_json(path, payload):
+        parent = os.path.dirname(path)
+        if(parent not in ["", None]):
+            os.makedirs(parent, exist_ok=True)
+        handle = open(path, "w")
+        json.dump(payload, handle, indent=2)
+        handle.write("\n")
+        handle.close()
+
+    def history_line(campaign, config_id, stream, slurm_id, index_spec):
+        return {
+            "campaign": campaign,
+            "configuration": "%s_%s_%s" % (campaign, config_id, stream),
+            "phase": "phase1",
+            "job_name": "RMatrix_%s_%s" % (config_id, stream),
+            "slurm_id": str(slurm_id),
+            "index_spec": index_spec,
+            "memory": "4GB",
+            "wall": "12:00:00",
+            "cpus": "1",
+            "attempt": 1,
+            "time": "2020-01-01T00:00:00",
+        }
+
+    def stream(campaign, config_id, name, folder, batches, nominal=False):
+        return {
+            "config_id": config_id,
+            "stream": name,
+            "nominal": nominal,
+            "required": nominal or (name != "rec2"),
+            "status": "failed",
+            "pid": None,
+            "reason": "",
+            "cut": "cut_Complete_SIDIS" if(nominal) else "cut_Complete_SIDIS_dcfid_loose_el",
+            "stream_name": "Sys3D_%s_%s_%s" % (campaign, config_id, name),
+            "batch_ids": batches,
+            "batch_output_dir": folder,
+            "unsmeared": False,
+            "physics_spline_weights": True,
+            "physics_spline_file": os.path.join(work, "spline_weight.txt"),
+        }
+
+    def plant_source(campaign, phase1, phase2, history):
+        camp = campaign_directory("local_rule", campaign)
+        payload = {"campaign": campaign, "data_root": "work_b", "fresh_streams": True, "include_non_nominal_rec2": False, "physics_spline_weights": False, "max_local_workers": 56, "phase1": phase1, "phase2": phase2}
+        write_json(os.path.join(camp, "manifest.json"), payload)
+        if(os.path.isfile(os.path.join(camp, "campaign.log"))):
+            os.remove(os.path.join(camp, "campaign.log"))
+        history_path = os.path.join(camp, "submission_history.jsonl")
+        handle = open(history_path, "w")
+        for row in history:
+            handle.write(json.dumps(row, sort_keys=True) + "\n")
+        handle.close()
+        return camp
+
+    def sbatch_count():
+        return int(open(counter).read().strip() or "0")
+
+    try:
+        same = run_cli(["-c", "sec_same_%s" % token, "-droot", "local_rule", "-src", "sec_same_%s" % token, "-sb", os.path.join(work, "missing.txt"), "-n"])
+        if(same.returncode != 1):
+            raise SystemExit("same-directory preview returned %s\n%s" % (same.returncode, same.stderr))
+        if("same directory" not in same.stderr):
+            raise SystemExit("same-directory rejection did not explain the collision")
+        if(os.path.isdir(os.path.join("/tmp", "SIDIS_systematics_campaign", "local_rule", "sec_same_%s" % token))):
+            raise SystemExit("same-directory rejection created a campaign directory")
+
+        preview_name = "secprev_%s" % token
+        preview_dir = os.path.join(work, "preview_batches")
+        preview_phase1 = [stream(preview_name, "piece", "baseline", preview_dir, "1")]
+        preview_camp = plant_source(preview_name, preview_phase1, [], [history_line(preview_name, "piece", "baseline", "700", "1")])
+        before = source_bytes(preview_camp)
+        selection = os.path.join(work, "preview.txt")
+        open(selection, "w").write("700 1 piece baseline 1\n")
+        preview = run_cli(["-c", "secprevloc_%s" % token, "-droot", "local_rule", "-src", preview_name, "-sb", selection, "-n"])
+        if(preview.returncode != 0):
+            raise SystemExit("preview failed\n%s\n%s" % (preview.stdout, preview.stderr))
+        if("SELECT 0 piece baseline 1 eligible" not in preview.stdout):
+            raise SystemExit("preview did not keep the selection %s" % preview.stdout)
+        if(os.path.isfile(manifest_path(campaign_directory("local_rule", "secprevloc_%s" % token)))):
+            raise SystemExit("preview wrote the secondary manifest")
+        if(source_bytes(preview_camp) != before):
+            raise SystemExit("preview changed the source campaign")
+
+        overlap_name = "secover_%s" % token
+        overlap_dir = os.path.join(work, "overlap_batches")
+        os.makedirs(overlap_dir)
+        overlap_phase1 = [
+            stream(overlap_name, "piece", "baseline", overlap_dir, "1-3"),
+            stream(overlap_name, "piece", "rec2", overlap_dir, "1-3"),
+            stream(overlap_name, "piece", "rec3", overlap_dir, "1-3"),
+            stream(overlap_name, "other", "baseline", overlap_dir, "1-3"),
+        ]
+        overlap_history = [
+            history_line(overlap_name, "piece", "baseline", "100", "1-3"),
+            history_line(overlap_name, "piece", "rec2", "120", "1-3"),
+            history_line(overlap_name, "piece", "rec2", "250", "2,9"),
+            history_line(overlap_name, "piece", "rec3", "130", "1-3"),
+            history_line(overlap_name, "other", "baseline", "880", "2"),
+        ]
+        overlap_camp = plant_source(overlap_name, overlap_phase1, [], overlap_history)
+        reused_row = [row for row in overlap_phase1 if((row["config_id"] == "piece") and (row["stream"] == "baseline"))][0]
+        reused_path = secondary_output_path(reused_row, 2)
+        write_named_part(reused_path, ["MultiDim_marker"])
+        reused_before = open(reused_path, "rb").read()
+        key = reused_row["stream_name"][len("Sys3D_"):]
+        append_log(overlap_camp, "phase1", key, "", "", "2", "slurm", "100", "batch_done", "", reused_path)
+        other = [row for row in overlap_phase1 if(row["config_id"] == "other")][0]
+        append_log(overlap_camp, "phase1", other["stream_name"][len("Sys3D_"):], "", "", "2", "slurm", "880", "batch_done", "", "")
+        before = source_bytes(overlap_camp)
+        open(os.path.join(work, "overlap.txt"), "w").write("\n".join([
+            "100 1 piece baseline 1",
+            "120 2 piece rec2 2",
+            "130 3 piece rec3 3",
+            "100 2 piece baseline 2",
+            "",
+        ]))
+        overlap = run_cli(["-c", "secoverloc_%s" % token, "-droot", "local_rule", "-src", overlap_name, "-sb", os.path.join(work, "overlap.txt"), "-slc", "2"], {"SIDIS_SECONDARY_PRODUCER": standin})
+        if(overlap.returncode != 0):
+            raise SystemExit("overlap launch failed\n%s\n%s" % (overlap.stdout, overlap.stderr))
+        overlaps = [name for name in os.listdir(marker) if(name.startswith("overlap_"))]
+        if(len(overlaps) != 2):
+            raise SystemExit("two producers did not both record overlap %s" % overlaps)
+        for name in overlaps:
+            if(int(open(os.path.join(marker, name)).read().strip()) < 2):
+                raise SystemExit("producers did not overlap under the shared cap")
+        saved = read_manifest(campaign_directory("local_rule", "secoverloc_%s" % token))
+        by_batch = dict((int(entry["batch_id"]), entry) for entry in saved["entries"] if(entry["stream"] == "baseline"))
+        if(saved["entries"][0]["status"] != "deferred"):
+            raise SystemExit("the deferred entry lost its place")
+        if(by_batch[2]["status"] != "reused"):
+            raise SystemExit("a later source success was rebuilt %s" % by_batch[2])
+        if(open(reused_path, "rb").read() != reused_before):
+            raise SystemExit("a reused batch file was replaced")
+        if(int(saved["local_ceiling"]) != 2):
+            raise SystemExit("the launch ceiling was not stored")
+        asked = open(queries).read()
+        if("250_9" in asked):
+            raise SystemExit("a running sibling task was queried for this batch")
+        argv_text = ""
+        for name in os.listdir(marker):
+            if(name.startswith("argv_")):
+                argv_text += open(os.path.join(marker, name)).read() + "\n"
+        if(("--run_rho_weight" not in argv_text) or ("--campaign_stream\nrec2" not in argv_text) or ("--reconstruction_weight\nrecs" not in argv_text) or ("--book_recw" not in argv_text) or ("--cumulative_iteration\n2" not in argv_text) or ("--spline_weights" not in argv_text) or (os.path.join(work, "spline_weight.txt") not in argv_text)):
+            raise SystemExit("rec2 retry did not reproduce the physics settings\n%s" % argv_text)
+        if("--cumulative_iteration\n3" not in argv_text):
+            raise SystemExit("rec3 retry did not request iteration 3\n%s" % argv_text)
+        rec3_blocks = []
+        for name in os.listdir(marker):
+            if(not name.startswith("argv_")):
+                continue
+            text = open(os.path.join(marker, name)).read()
+            if("--campaign_stream\nrec3" in text):
+                rec3_blocks.append(text)
+        if((len(rec3_blocks) != 1) or ("--spline_weights" in rec3_blocks[0])):
+            raise SystemExit("rec3 received spline settings\n%s" % rec3_blocks)
+        if(source_bytes(overlap_camp) != before):
+            raise SystemExit("the overlap launch changed the source campaign")
+
+        live_name = "seclive_%s" % token
+        live_dir = os.path.join(work, "live_batches")
+        os.makedirs(live_dir)
+        live_phase1 = [
+            stream(live_name, "piece", "baseline", live_dir, "1-2"),
+            stream(live_name, "piece", "rec3", live_dir, "1-2"),
+        ]
+        live_history = [
+            history_line(live_name, "piece", "baseline", "160", "1"),
+            history_line(live_name, "piece", "rec3", "161", "2"),
+        ]
+        plant_source(live_name, live_phase1, [], live_history)
+        open(states, "a").write("160_1\tTIMEOUT|2020-01-01T00:00:00\n161_2\tTIMEOUT|2020-01-01T00:00:00\n")
+        open(os.path.join(work, "live.txt"), "w").write("160 1 piece baseline 1\n161 2 piece rec3 2\n")
+        live_marker = os.path.join(work, "live_marker")
+        os.makedirs(live_marker)
+        hold_file = os.path.join(work, "release_workers")
+        live_local = "secliveloc_%s" % token
+        live_env = {"SIDIS_SECONDARY_PRODUCER": standin, "SIDIS_MARKER": live_marker, "SIDIS_HOLD": hold_file}
+        first = popen_cli(["-c", live_local, "-droot", "local_rule", "-src", live_name, "-sb", os.path.join(work, "live.txt"), "-slc", "4"], live_env)
+        deadline = time.time() + 30
+        running = []
+        while(time.time() < deadline):
+            saved = read_manifest(campaign_directory("local_rule", live_local))
+            if(isinstance(saved, dict)):
+                running = [entry for entry in saved.get("entries") or [] if(entry.get("status") == "running")]
+                if(len(running) >= 2):
+                    break
+            time.sleep(0.05)
+        if(len(running) < 2):
+            first.kill()
+            raise SystemExit("two workers were not running before the interrupt")
+        os.kill(first.pid, signal.SIGKILL)
+        first.wait()
+        for entry in running:
+            try:
+                os.kill(int(entry["pid"]), 0)
+            except OSError:
+                raise SystemExit("the worker exited with the coordinator")
+        second = popen_cli(["-c", live_local, "-droot", "local_rule", "-rs"], live_env)
+        time.sleep(0.6)
+        if(len([name for name in os.listdir(live_marker) if(name.startswith("pid_"))]) != 2):
+            second.kill()
+            raise SystemExit("resume started another writer")
+        open(hold_file, "w").write("go\n")
+        finished = second.wait(timeout=30)
+        if(finished != 0):
+            raise SystemExit("resume of surviving workers failed\n%s" % (second.stderr.read() if(second.stderr) else ""))
+        saved = read_manifest(campaign_directory("local_rule", live_local))
+        if((int(saved["local_ceiling"]) != 4) or any(entry.get("status") != "success" for entry in saved["entries"])):
+            raise SystemExit("surviving workers were not kept and finished once %s" % saved["entries"])
+        if(len([name for name in os.listdir(live_marker) if(name.startswith("pid_"))]) != 2):
+            raise SystemExit("a later writer replaced a surviving worker")
+
+        full_name = "secfull_%s" % token
+        full_dir = os.path.join(work, "full_batches")
+        full_phase1 = [stream(full_name, "piece", "baseline", full_dir, "1")]
+        full_camp = plant_source(full_name, full_phase1, [], [history_line(full_name, "piece", "baseline", "400", "1")])
+        full_path = secondary_output_path(full_phase1[0], 1)
+        os.makedirs(os.path.dirname(full_path), exist_ok=True)
+        open(full_path, "wb").write(b"keep-full")
+        slot_dir = ledger_folder("local_rule", full_name)
+        ok, held_token = try_acquire("local_rule", full_name, 1, "histogram", "occupied", folder=slot_dir)
+        if(not ok):
+            raise SystemExit("could not fill the source ledger")
+        before = source_bytes(full_camp)
+        open(os.path.join(work, "full.txt"), "w").write("400 1 piece baseline 1\n")
+        full = run_cli(["-c", "secfullloc_%s" % token, "-droot", "local_rule", "-src", full_name, "-sb", os.path.join(work, "full.txt"), "-slc", "1"])
+        release("local_rule", full_name, held_token, folder=slot_dir)
+        if(full.returncode != 0):
+            raise SystemExit("full-ledger launch failed\n%s\n%s" % (full.stdout, full.stderr))
+        if(open(full_path, "rb").read() != b"keep-full"):
+            raise SystemExit("a full ledger replaced the existing file")
+        if(source_bytes(full_camp) != before):
+            raise SystemExit("the full-ledger launch changed the source campaign")
+
+        own_name = "secown_%s" % token
+        own_dir = os.path.join(work, "own_batches")
+        own_phase1 = [stream(own_name, "piece", "baseline", own_dir, "1")]
+        own_camp = plant_source(own_name, own_phase1, [], [history_line(own_name, "piece", "baseline", "500", "1")])
+        own_path = secondary_output_path(own_phase1[0], 1)
+        os.makedirs(os.path.dirname(own_path), exist_ok=True)
+        open(own_path, "wb").write(b"keep-own")
+        hook = os.path.join(work, "hook.py")
+        open(hook, "w").write("\n".join([
+            "import json, sys",
+            "path = sys.argv[1] if False else %r" % os.path.join(own_camp, "manifest.json"),
+            "handle = open(path)",
+            "payload = json.load(handle)",
+            "handle.close()",
+            "for row in payload['phase1']:",
+            "    row['status'] = 'running'",
+            "handle = open(path, 'w')",
+            "json.dump(payload, handle)",
+            "handle.close()",
+            "",
+        ]))
+        hook_sh = os.path.join(work, "hook.sh")
+        open(hook_sh, "w").write("#!/bin/bash\nexec \"%s\" \"%s\"\n" % (sys.executable, hook))
+        os.chmod(hook_sh, os.stat(hook_sh).st_mode | stat.S_IEXEC)
+        open(os.path.join(work, "own.txt"), "w").write("500 1 piece baseline 1\n")
+        owned = run_cli(["-c", "secownloc_%s" % token, "-droot", "local_rule", "-src", own_name, "-sb", os.path.join(work, "own.txt"), "-slc", "2"], {"SIDIS_SECONDARY_AFTER_RESERVE": hook_sh, "SIDIS_SECONDARY_PRODUCER": standin})
+        if(owned.returncode != 0):
+            raise SystemExit("ownership-change launch failed\n%s\n%s" % (owned.stdout, owned.stderr))
+        if(open(own_path, "rb").read() != b"keep-own"):
+            raise SystemExit("ownership changed after reservation and the file was removed")
+        own_saved = read_manifest(campaign_directory("local_rule", "secownloc_%s" % token))
+        if(own_saved["entries"][0]["status"] != "deferred"):
+            raise SystemExit("ownership change did not defer the batch %s" % own_saved["entries"][0])
+        leftover = [name for name in os.listdir(ledger_folder("local_rule", own_name)) if(name.endswith(".json"))]
+        if(len(leftover) != 0):
+            raise SystemExit("the reservation was not released %s" % leftover)
+
+        bad_name = "secbad_%s" % token
+        bad_dir = os.path.join(work, "bad_batches")
+        bad_phase1 = [stream(bad_name, "piece", "baseline", bad_dir, "4,9")]
+        bad_camp = plant_source(bad_name, bad_phase1, [], [history_line(bad_name, "piece", "baseline", "600", "4")])
+        bad_path = secondary_output_path(bad_phase1[0], 4)
+        os.makedirs(os.path.dirname(bad_path), exist_ok=True)
+        open(bad_path, "wb").write(b"keep-bad")
+        before = source_bytes(bad_camp)
+        open(os.path.join(work, "bad.txt"), "w").write("600 4 piece baseline 4\n")
+        bad = run_cli(["-c", "secbadloc_%s" % token, "-droot", "local_rule", "-src", bad_name, "-sb", os.path.join(work, "bad.txt"), "-slc", "2"], {"SIDIS_SECONDARY_PRODUCER": standin})
+        if(bad.returncode != 0):
+            raise SystemExit("mismatched-timeout launch failed\n%s\n%s" % (bad.stdout, bad.stderr))
+        bad_saved = read_manifest(campaign_directory("local_rule", "secbadloc_%s" % token))
+        if((len(bad_saved["entries"]) != 1) or (bad_saved["entries"][0]["status"] != "rejected") or (bad_saved["entries"][0]["batch_id"] != 4)):
+            raise SystemExit("a mismatched timeout selected another batch %s" % bad_saved["entries"])
+        if(open(bad_path, "rb").read() != b"keep-bad"):
+            raise SystemExit("a rejected timeout replaced its file")
+        if(source_bytes(bad_camp) != before):
+            raise SystemExit("the rejected launch changed the source campaign")
+
+        ready_name = "secready_%s" % token
+        ready_dir = os.path.join(work, "ready_batches")
+        response = os.path.join(work, "ready_response.root")
+        ready_part = os.path.join(work, "ready_baseline.root")
+        rec3_part = os.path.join(work, "ready_rec3.root")
+        held_part = os.path.join(work, "held_baseline.root")
+        held_rec3 = os.path.join(work, "held_rec3.root")
+        ready_phase1 = [
+            stream(ready_name, "ready", "baseline", ready_dir, "1"),
+            stream(ready_name, "ready", "rec3", ready_dir, "1"),
+            stream(ready_name, "ready", "rec2", ready_dir, "1"),
+            stream(ready_name, "held", "baseline", ready_dir, "1-2"),
+            stream(ready_name, "held", "rec3", ready_dir, "1-2"),
+        ]
+        for row in ready_phase1:
+            if(row["config_id"] == "ready"):
+                row["response"] = response
+                row["response_part"] = ready_part if(row["stream"] == "baseline") else rec3_part
+            else:
+                row["response"] = os.path.join(work, "held_response.root")
+                row["response_part"] = held_part if(row["stream"] == "baseline") else held_rec3
+        bins = {}
+        for q2y in range(1, 18):
+            bins[str(q2y)] = {"status": "pending", "root": os.path.join(work, "bins", "q2y%02d.root" % q2y), "slurm_state": "", "where": ""}
+        ready_phase2 = [
+            {"config_id": "ready", "branch": "inherited", "weight_tag": "RecS3", "weight_label": "RecS3", "lineage": "ready", "response": response, "final": os.path.join(work, "ready_final.root"), "array_id": "", "status": "failed", "reason": "phase1 failed", "submitted": False, "unsmeared": False, "spline_amplitude_correction": "off", "bins": bins},
+            {"config_id": "ready", "branch": "BayesMinus1", "weight_tag": "RecS3", "weight_label": "RecS3", "lineage": "ready", "response": response, "final": os.path.join(work, "ready_bayes.root"), "array_id": "", "status": "failed", "reason": "bin failed", "submitted": False, "unsmeared": False, "spline_amplitude_correction": "off", "bins": bins},
+            {"config_id": "held", "branch": "inherited", "weight_tag": "RecS3", "weight_label": "RecS3", "lineage": "held", "response": os.path.join(work, "held_response.root"), "final": os.path.join(work, "held_final.root"), "array_id": "", "status": "failed", "reason": "phase1 failed", "submitted": False, "unsmeared": False, "spline_amplitude_correction": "off", "bins": {}},
+        ]
+        ready_history = [
+            history_line(ready_name, "ready", "baseline", "700", "1"),
+            history_line(ready_name, "ready", "rec3", "701", "1"),
+            history_line(ready_name, "held", "baseline", "710", "1-2"),
+            history_line(ready_name, "held", "rec3", "711", "1-2"),
+        ]
+        ready_camp = plant_source(ready_name, ready_phase1, ready_phase2, ready_history)
+        cut = "cut_Complete_SIDIS_dcfid_loose_el"
+        for row, batch_id in [(ready_phase1[0], 1), (ready_phase1[1], 1), (ready_phase1[3], 1)]:
+            path = secondary_output_path(row, batch_id)
+            write_fresh_part(path, cut)
+            import ROOT
+            handle = ROOT.TFile.Open(path, "UPDATE")
+            hist = ROOT.TH1F("MultiDim_marker", "MultiDim_marker", 1, 0, 1)
+            hist.Write()
+            handle.Close()
+            append_log(ready_camp, "phase1", row["stream_name"][len("Sys3D_"):], "", "", str(batch_id), "slurm", row["stream"], "batch_done", "", path)
+        before = source_bytes(ready_camp)
+        open(os.path.join(work, "ready.txt"), "w").write("\n".join([
+            "700 1 ready baseline 1",
+            "701 1 ready rec3 1",
+            "710 1 held baseline 1",
+            "",
+        ]))
+        local_name = "secreadyloc_%s" % token
+        started = sbatch_count()
+        halted = run_cli(["-c", local_name, "-droot", "local_rule", "-src", ready_name, "-sb", os.path.join(work, "ready.txt"), "-slc", "71"], {"SIDIS_SECONDARY_HALT_BEFORE_ID": "1", "SIDIS_SECONDARY_PRODUCER": standin})
+        if(halted.returncode != 0):
+            raise SystemExit("halted launch failed\n%s\n%s" % (halted.stdout, halted.stderr))
+        if(not fresh_response_matrix_ready(response, cut, False, False)):
+            raise SystemExit("the merged cut response did not validate")
+        if(sbatch_count() != started + 1):
+            raise SystemExit("the ready cut did not submit exactly one unfold")
+        halted_saved = read_manifest(campaign_directory("local_rule", local_name))
+        accepting = [row for row in halted_saved["phase2"] if((row["config_id"] == "ready") and (row["branch"] == "inherited"))][0]
+        if((accepting.get("array_id") not in [None, ""]) or (accepting.get("status") != "accepting") or (accepting.get("unfold_identity") in [None, ""])):
+            raise SystemExit("the halt persisted the job id or dropped the identity %s" % accepting)
+        if(int(halted_saved["local_ceiling"]) != 71):
+            raise SystemExit("the halted launch did not keep ceiling 71")
+        held_row = [row for row in halted_saved["phase2"] if(row["config_id"] == "held")][0]
+        if((held_row.get("array_id") not in [None, ""]) or ("2" not in str(held_row.get("reason")))):
+            raise SystemExit("an unresolved required batch did not block its cut %s" % held_row)
+        kept = [row for row in halted_saved["phase2"] if(row["branch"] == "BayesMinus1")][0]
+        if((kept["status"] != "failed") or (kept["reason"] != "bin failed")):
+            raise SystemExit("an independent unfold failure was cleared")
+        if(source_bytes(ready_camp) != before):
+            raise SystemExit("the ready launch changed the source campaign")
+        resumed = run_cli(["-c", local_name, "-droot", "local_rule", "-rs"])
+        if(resumed.returncode != 0):
+            raise SystemExit("resume after acceptance failed\n%s\n%s" % (resumed.stdout, resumed.stderr))
+        if(sbatch_count() != started + 1):
+            raise SystemExit("resume submitted a second unfold")
+        resumed_saved = read_manifest(campaign_directory("local_rule", local_name))
+        adopted = [row for row in resumed_saved["phase2"] if((row["config_id"] == "ready") and (row["branch"] == "inherited"))][0]
+        if((str(adopted.get("array_id")) != "1") or (adopted.get("status") != "submitted") or (int(resumed_saved["local_ceiling"]) != 71)):
+            raise SystemExit("resume did not adopt the job and ceiling %s" % adopted)
+        again = run_cli(["-c", local_name, "-droot", "local_rule", "-rs"])
+        if(again.returncode != 0):
+            raise SystemExit("second resume failed\n%s\n%s" % (again.stdout, again.stderr))
+        if(sbatch_count() != started + 1):
+            raise SystemExit("a second resume submitted another unfold")
+        if(int(read_manifest(campaign_directory("local_rule", local_name))["local_ceiling"]) != 71):
+            raise SystemExit("the second resume changed the ceiling")
+        if(source_bytes(ready_camp) != before):
+            raise SystemExit("resume changed the source campaign")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+        root = os.path.join("/tmp", "SIDIS_systematics_campaign", "local_rule")
+        if(os.path.isdir(root)):
+            for name in os.listdir(root):
+                if(token in name):
+                    shutil.rmtree(os.path.join(root, name), ignore_errors=True)
+
+
 def main():
     self_test()
     spline_division_campaign_checks()
@@ -1959,6 +2695,7 @@ def main():
     pips6o_batch111_dry_run()
     nominal_local_concurrency()
     covariance_and_iteration_defaults()
+    secondary_recovery_fixture()
     fresh_retry_snapshot_and_workers()
     fresh_rec2_requirement()
     fresh_required_response_and_failed_resume()
