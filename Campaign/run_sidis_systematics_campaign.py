@@ -1317,13 +1317,14 @@ def run_secondary_cli(args, previous=None):
         return run_secondary_campaign(args, previous)
 
     label = "SIDIS secondary coordinator %s" % args.campaign
-    send_mail(True, label + " started", label + " started.\n")
+    message = (args.email_message + "\n") if args.email_message else ""
+    send_mail(True, label + " started", label + " started.\n" + message)
     try:
         status = run_secondary_campaign(args, previous)
     except (Exception, SystemExit, KeyboardInterrupt) as exc:
-        send_mail(True, label + " stopped", "%s stopped (%s): %s\n" % (label, type(exc).__name__, exc))
+        send_mail(True, label + " stopped", "%s stopped (%s): %s\n" % (label, type(exc).__name__, exc) + message)
         raise
-    send_mail(True, label + " finished (exit %s)" % status, "%s exited with status %s.\n" % (label, status))
+    send_mail(True, label + " finished (exit %s)" % status, "%s exited with status %s.\n" % (label, status) + message)
     return status
 
 
