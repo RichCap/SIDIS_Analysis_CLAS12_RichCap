@@ -1,0 +1,1575 @@
+{
+  "campaign": "systematics_3d_phase2_archived9_ifarm_20261203",
+  "data_root": "work_b",
+  "weight_mode": "archived",
+  "shared_unfold": false,
+  "max_local_workers": 0,
+  "hpp_tag": "",
+  "regenerate_nominal_spline_hpp": false,
+  "spline_amplitude_correction": "auto",
+  "archived_phase2": true,
+  "execution": "slurm",
+  "campaign_dir": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203",
+  "unfolder_root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_phase2_archived9_unfolder_ifarm",
+  "unfolder_launcher": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_phase2_archived9_unfolder_ifarm/run_Simple_Unfold.py",
+  "unfolder_binary": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_phase2_archived9_unfolder_ifarm/Cpp_Simple_Unfold/Simple_Unfold",
+  "unfolder_source_root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap",
+  "unfolder_source_revision": "69e2fbde2632f844b555bef714dd930c9057550c",
+  "unfolder_sources_dirty": false,
+  "unfolder_source_sha256": {
+    "Cpp_Simple_Unfold/Simple_Unfold.cxx": "52a39b86eb8b62f178e388b3589f78ebe743d7287d3cf4b1b6c20632242ab21a",
+    "Cpp_Dedicated_5D_Unfold/Dedicated_5D_Unfold_Helpers.h": "9d560522d3bf22712964b6c645c3c39cb1a206972b96b3d0e7fbacb0533ceb5a"
+  },
+  "unfolder_feature": true,
+  "phase1": [
+    {
+      "id": "nominal_only_20261030",
+      "cut": "cut_Complete_SIDIS",
+      "nominal": true,
+      "nominal_complete": false,
+      "nominal_only": false,
+      "only_5d": false,
+      "pips6o_batch111": false,
+      "unsmeared": false,
+      "hpp_nospline": "",
+      "hpp_spline": "",
+      "response": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_nominal_only_20261030_Bank_Response_Matrices_Final_Thesis_Files_All.root",
+      "command": [],
+      "status": "success",
+      "pid": null,
+      "reason": "",
+      "batch_ids": "",
+      "archived_response": true
+    },
+    {
+      "id": "eS1o",
+      "cut": "cut_Complete_SIDIS_eS1o",
+      "nominal": false,
+      "nominal_complete": false,
+      "nominal_only": false,
+      "only_5d": false,
+      "pips6o_batch111": false,
+      "unsmeared": false,
+      "hpp_nospline": "",
+      "hpp_spline": "",
+      "response": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_eS1o_Bank_cut_Complete_SIDIS_eS1o_Response_Matrices_Final_Thesis_Files_All.root",
+      "command": [],
+      "status": "success",
+      "pid": null,
+      "reason": "",
+      "batch_ids": "",
+      "archived_response": true
+    },
+    {
+      "id": "eS2o",
+      "cut": "cut_Complete_SIDIS_eS2o",
+      "nominal": false,
+      "nominal_complete": false,
+      "nominal_only": false,
+      "only_5d": false,
+      "pips6o_batch111": false,
+      "unsmeared": false,
+      "hpp_nospline": "",
+      "hpp_spline": "",
+      "response": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_eS2o_Bank_cut_Complete_SIDIS_eS2o_Response_Matrices_Final_Thesis_Files_All.root",
+      "command": [],
+      "status": "success",
+      "pid": null,
+      "reason": "",
+      "batch_ids": "",
+      "archived_response": true
+    },
+    {
+      "id": "eS3o",
+      "cut": "cut_Complete_SIDIS_eS3o",
+      "nominal": false,
+      "nominal_complete": false,
+      "nominal_only": false,
+      "only_5d": false,
+      "pips6o_batch111": false,
+      "unsmeared": false,
+      "hpp_nospline": "",
+      "hpp_spline": "",
+      "response": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_eS3o_Bank_cut_Complete_SIDIS_eS3o_Response_Matrices_Final_Thesis_Files_All.root",
+      "command": [],
+      "status": "success",
+      "pid": null,
+      "reason": "",
+      "batch_ids": "",
+      "archived_response": true
+    },
+    {
+      "id": "eS4o",
+      "cut": "cut_Complete_SIDIS_eS4o",
+      "nominal": false,
+      "nominal_complete": false,
+      "nominal_only": false,
+      "only_5d": false,
+      "pips6o_batch111": false,
+      "unsmeared": false,
+      "hpp_nospline": "",
+      "hpp_spline": "",
+      "response": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_eS4o_Bank_cut_Complete_SIDIS_eS4o_Response_Matrices_Final_Thesis_Files_All.root",
+      "command": [],
+      "status": "success",
+      "pid": null,
+      "reason": "",
+      "batch_ids": "",
+      "archived_response": true
+    },
+    {
+      "id": "eS5o",
+      "cut": "cut_Complete_SIDIS_eS5o",
+      "nominal": false,
+      "nominal_complete": false,
+      "nominal_only": false,
+      "only_5d": false,
+      "pips6o_batch111": false,
+      "unsmeared": false,
+      "hpp_nospline": "",
+      "hpp_spline": "",
+      "response": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_eS5o_Bank_cut_Complete_SIDIS_eS5o_Response_Matrices_Final_Thesis_Files_All.root",
+      "command": [],
+      "status": "success",
+      "pid": null,
+      "reason": "",
+      "batch_ids": "",
+      "archived_response": true
+    },
+    {
+      "id": "eS6o",
+      "cut": "cut_Complete_SIDIS_eS6o",
+      "nominal": false,
+      "nominal_complete": false,
+      "nominal_only": false,
+      "only_5d": false,
+      "pips6o_batch111": false,
+      "unsmeared": false,
+      "hpp_nospline": "",
+      "hpp_spline": "",
+      "response": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_eS6o_Bank_cut_Complete_SIDIS_eS6o_Response_Matrices_Final_Thesis_Files_All.root",
+      "command": [],
+      "status": "success",
+      "pid": null,
+      "reason": "",
+      "batch_ids": "",
+      "archived_response": true
+    }
+  ],
+  "phase2": [
+    {
+      "key": "nominal_only_20261030__inherited__Spline",
+      "config_id": "nominal_only_20261030",
+      "branch": "inherited",
+      "weight_tag": "Spline",
+      "weight_label": "Spline",
+      "lineage": "nominal_only_20261030__inherited__Spline",
+      "local_order": 0,
+      "response": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_nominal_only_20261030_Bank_Response_Matrices_Final_Thesis_Files_All.root",
+      "final": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded/Sys3D_nominal_only_20261030_inherited_Spline_WSpline_ColGenRatio.root",
+      "handoff": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded/Sys3D_nominal_only_20261030_inherited_Spline.root",
+      "spline_amplitude_correction": "on",
+      "array_id": "16004410",
+      "submit_time": 1796317419.7404659,
+      "status": "success",
+      "bins": {
+        "1": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y01.root",
+          "slurm_state": "PD",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y01_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "2": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y02.root",
+          "slurm_state": "PD",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y02_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "3": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y03.root",
+          "slurm_state": "PD",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y03_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "4": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y04.root",
+          "slurm_state": "PD",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y04_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "5": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y05.root",
+          "slurm_state": "R",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y05_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "6": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y06.root",
+          "slurm_state": "R",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y06_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "7": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y07.root",
+          "slurm_state": "R",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y07_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "8": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y08.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y08_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "9": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y09.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y09_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "10": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y10.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y10_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "11": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y11.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y11_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "12": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y12.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y12_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "13": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y13.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y13_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "14": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y14.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y14_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "15": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y15.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y15_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "16": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y16.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y16_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "17": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y17.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Spline_q2y17_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        }
+      },
+      "reason": "",
+      "unsmeared": false,
+      "collected": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/final/Sys3D_nominal_only_20261030_inherited_Spline_WSpline_ColGenRatio.root"
+    },
+    {
+      "key": "eS1o__inherited__Spline",
+      "config_id": "eS1o",
+      "branch": "inherited",
+      "weight_tag": "Spline",
+      "weight_label": "Spline",
+      "lineage": "eS1o__inherited__Spline",
+      "local_order": 0,
+      "response": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_eS1o_Bank_cut_Complete_SIDIS_eS1o_Response_Matrices_Final_Thesis_Files_All.root",
+      "final": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded/Sys3D_eS1o_inherited_Spline_WSpline_ColGenRatio.root",
+      "handoff": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded/Sys3D_eS1o_inherited_Spline.root",
+      "spline_amplitude_correction": "on",
+      "array_id": "16004411",
+      "submit_time": 1796317420.0260887,
+      "status": "success",
+      "bins": {
+        "1": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y01.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y01_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "2": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y02.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y02_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "3": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y03.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y03_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "4": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y04.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y04_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "5": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y05.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y05_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "6": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y06.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y06_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "7": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y07.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y07_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "8": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y08.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y08_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "9": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y09.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y09_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "10": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y10.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y10_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "11": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y11.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y11_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "12": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y12.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y12_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "13": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y13.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y13_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "14": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y14.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y14_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "15": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y15.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y15_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "16": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y16.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y16_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "17": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y17.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS1o_inherited_Spline_q2y17_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        }
+      },
+      "reason": "",
+      "unsmeared": false,
+      "collected": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/final/Sys3D_eS1o_inherited_Spline_WSpline_ColGenRatio.root"
+    },
+    {
+      "key": "eS2o__inherited__Spline",
+      "config_id": "eS2o",
+      "branch": "inherited",
+      "weight_tag": "Spline",
+      "weight_label": "Spline",
+      "lineage": "eS2o__inherited__Spline",
+      "local_order": 0,
+      "response": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_eS2o_Bank_cut_Complete_SIDIS_eS2o_Response_Matrices_Final_Thesis_Files_All.root",
+      "final": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded/Sys3D_eS2o_inherited_Spline_WSpline_ColGenRatio.root",
+      "handoff": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded/Sys3D_eS2o_inherited_Spline.root",
+      "spline_amplitude_correction": "on",
+      "array_id": "16004412",
+      "submit_time": 1796317420.2975008,
+      "status": "success",
+      "bins": {
+        "1": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y01.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y01_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "2": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y02.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y02_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "3": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y03.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y03_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "4": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y04.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y04_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "5": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y05.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y05_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "6": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y06.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y06_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "7": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y07.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y07_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "8": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y08.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y08_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "9": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y09.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y09_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "10": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y10.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y10_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "11": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y11.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y11_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "12": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y12.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y12_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "13": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y13.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y13_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "14": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y14.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y14_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "15": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y15.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y15_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "16": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y16.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y16_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "17": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y17.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS2o_inherited_Spline_q2y17_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        }
+      },
+      "reason": "",
+      "unsmeared": false,
+      "collected": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/final/Sys3D_eS2o_inherited_Spline_WSpline_ColGenRatio.root"
+    },
+    {
+      "key": "eS3o__inherited__Spline",
+      "config_id": "eS3o",
+      "branch": "inherited",
+      "weight_tag": "Spline",
+      "weight_label": "Spline",
+      "lineage": "eS3o__inherited__Spline",
+      "local_order": 0,
+      "response": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_eS3o_Bank_cut_Complete_SIDIS_eS3o_Response_Matrices_Final_Thesis_Files_All.root",
+      "final": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded/Sys3D_eS3o_inherited_Spline_WSpline_ColGenRatio.root",
+      "handoff": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded/Sys3D_eS3o_inherited_Spline.root",
+      "spline_amplitude_correction": "on",
+      "array_id": "16004413",
+      "submit_time": 1796317420.5159593,
+      "status": "success",
+      "bins": {
+        "1": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y01.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y01_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "2": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y02.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y02_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "3": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y03.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y03_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "4": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y04.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y04_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "5": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y05.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y05_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "6": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y06.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y06_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "7": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y07.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y07_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "8": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y08.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y08_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "9": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y09.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y09_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "10": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y10.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y10_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "11": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y11.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y11_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "12": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y12.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y12_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "13": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y13.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y13_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "14": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y14.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y14_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "15": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y15.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y15_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "16": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y16.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y16_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "17": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y17.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS3o_inherited_Spline_q2y17_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        }
+      },
+      "reason": "",
+      "unsmeared": false,
+      "collected": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/final/Sys3D_eS3o_inherited_Spline_WSpline_ColGenRatio.root"
+    },
+    {
+      "key": "eS4o__inherited__Spline",
+      "config_id": "eS4o",
+      "branch": "inherited",
+      "weight_tag": "Spline",
+      "weight_label": "Spline",
+      "lineage": "eS4o__inherited__Spline",
+      "local_order": 0,
+      "response": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_eS4o_Bank_cut_Complete_SIDIS_eS4o_Response_Matrices_Final_Thesis_Files_All.root",
+      "final": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded/Sys3D_eS4o_inherited_Spline_WSpline_ColGenRatio.root",
+      "handoff": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded/Sys3D_eS4o_inherited_Spline.root",
+      "spline_amplitude_correction": "on",
+      "array_id": "16004414",
+      "submit_time": 1796317420.7223928,
+      "status": "success",
+      "bins": {
+        "1": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y01.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y01_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "2": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y02.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y02_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "3": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y03.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y03_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "4": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y04.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y04_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "5": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y05.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y05_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "6": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y06.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y06_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "7": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y07.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y07_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "8": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y08.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y08_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "9": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y09.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y09_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "10": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y10.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y10_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "11": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y11.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y11_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "12": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y12.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y12_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "13": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y13.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y13_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "14": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y14.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y14_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "15": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y15.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y15_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "16": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y16.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y16_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "17": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y17.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS4o_inherited_Spline_q2y17_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        }
+      },
+      "reason": "",
+      "unsmeared": false,
+      "collected": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/final/Sys3D_eS4o_inherited_Spline_WSpline_ColGenRatio.root"
+    },
+    {
+      "key": "eS5o__inherited__Spline",
+      "config_id": "eS5o",
+      "branch": "inherited",
+      "weight_tag": "Spline",
+      "weight_label": "Spline",
+      "lineage": "eS5o__inherited__Spline",
+      "local_order": 0,
+      "response": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_eS5o_Bank_cut_Complete_SIDIS_eS5o_Response_Matrices_Final_Thesis_Files_All.root",
+      "final": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded/Sys3D_eS5o_inherited_Spline_WSpline_ColGenRatio.root",
+      "handoff": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded/Sys3D_eS5o_inherited_Spline.root",
+      "spline_amplitude_correction": "on",
+      "array_id": "16004415",
+      "submit_time": 1796317420.9967902,
+      "status": "success",
+      "bins": {
+        "1": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y01.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y01_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "2": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y02.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y02_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "3": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y03.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y03_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "4": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y04.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y04_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "5": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y05.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y05_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "6": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y06.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y06_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "7": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y07.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y07_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "8": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y08.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y08_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "9": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y09.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y09_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "10": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y10.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y10_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "11": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y11.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y11_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "12": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y12.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y12_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "13": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y13.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y13_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "14": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y14.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y14_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "15": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y15.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y15_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "16": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y16.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y16_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "17": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y17.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS5o_inherited_Spline_q2y17_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        }
+      },
+      "reason": "",
+      "unsmeared": false,
+      "collected": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/final/Sys3D_eS5o_inherited_Spline_WSpline_ColGenRatio.root"
+    },
+    {
+      "key": "eS6o__inherited__Spline",
+      "config_id": "eS6o",
+      "branch": "inherited",
+      "weight_tag": "Spline",
+      "weight_label": "Spline",
+      "lineage": "eS6o__inherited__Spline",
+      "local_order": 0,
+      "response": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_eS6o_Bank_cut_Complete_SIDIS_eS6o_Response_Matrices_Final_Thesis_Files_All.root",
+      "final": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded/Sys3D_eS6o_inherited_Spline_WSpline_ColGenRatio.root",
+      "handoff": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded/Sys3D_eS6o_inherited_Spline.root",
+      "spline_amplitude_correction": "on",
+      "array_id": "16004416",
+      "submit_time": 1796317421.1962368,
+      "status": "success",
+      "bins": {
+        "1": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y01.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y01_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "2": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y02.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y02_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "3": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y03.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y03_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "4": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y04.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y04_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "5": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y05.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y05_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "6": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y06.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y06_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "7": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y07.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y07_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "8": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y08.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y08_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "9": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y09.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y09_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "10": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y10.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y10_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "11": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y11.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y11_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "12": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y12.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y12_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "13": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y13.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y13_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "14": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y14.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y14_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "15": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y15.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y15_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "16": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y16.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y16_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "17": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y17.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_eS6o_inherited_Spline_q2y17_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        }
+      },
+      "reason": "",
+      "unsmeared": false,
+      "collected": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/final/Sys3D_eS6o_inherited_Spline_WSpline_ColGenRatio.root"
+    },
+    {
+      "key": "nominal_only_20261030__inherited__Unweighted",
+      "config_id": "nominal_only_20261030",
+      "branch": "inherited",
+      "weight_tag": "",
+      "weight_label": "Unweighted",
+      "lineage": "nominal_only_20261030__inherited__Unweighted",
+      "local_order": 0,
+      "response": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_nominal_only_20261030_Bank_Response_Matrices_Final_Thesis_Files_All.root",
+      "final": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded/Sys3D_nominal_only_20261030_inherited_Unweighted.root",
+      "handoff": "",
+      "spline_amplitude_correction": "off",
+      "array_id": "16004417",
+      "submit_time": 1796317421.398102,
+      "status": "success",
+      "bins": {
+        "1": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y01.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y01.root",
+          "missing_polls": 0
+        },
+        "2": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y02.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y02.root",
+          "missing_polls": 0
+        },
+        "3": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y03.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y03.root",
+          "missing_polls": 0
+        },
+        "4": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y04.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y04.root",
+          "missing_polls": 0
+        },
+        "5": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y05.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y05.root",
+          "missing_polls": 0
+        },
+        "6": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y06.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y06.root",
+          "missing_polls": 0
+        },
+        "7": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y07.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y07.root",
+          "missing_polls": 0
+        },
+        "8": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y08.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y08.root",
+          "missing_polls": 0
+        },
+        "9": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y09.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y09.root",
+          "missing_polls": 0
+        },
+        "10": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y10.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y10.root",
+          "missing_polls": 0
+        },
+        "11": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y11.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y11.root",
+          "missing_polls": 0
+        },
+        "12": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y12.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y12.root",
+          "missing_polls": 0
+        },
+        "13": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y13.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y13.root",
+          "missing_polls": 0
+        },
+        "14": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y14.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y14.root",
+          "missing_polls": 0
+        },
+        "15": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y15.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y15.root",
+          "missing_polls": 0
+        },
+        "16": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y16.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y16.root",
+          "missing_polls": 0
+        },
+        "17": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y17.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_inherited_Unweighted_q2y17.root",
+          "missing_polls": 0
+        }
+      },
+      "reason": "",
+      "unsmeared": false,
+      "collected": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/final/Sys3D_nominal_only_20261030_inherited_Unweighted.root"
+    },
+    {
+      "key": "nominal_only_20261030__BinByBin__Spline",
+      "config_id": "nominal_only_20261030",
+      "branch": "BinByBin",
+      "weight_tag": "Spline",
+      "weight_label": "Spline",
+      "lineage": "nominal_only_20261030__BinByBin__Spline",
+      "local_order": 0,
+      "response": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_nominal_only_20261030_Bank_Response_Matrices_Final_Thesis_Files_All.root",
+      "final": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded/Sys3D_nominal_only_20261030_BinByBin_Spline_WSpline_ColGenRatio.root",
+      "handoff": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded/Sys3D_nominal_only_20261030_BinByBin_Spline.root",
+      "spline_amplitude_correction": "on",
+      "array_id": "16004418",
+      "submit_time": 1796317421.6127725,
+      "status": "success",
+      "bins": {
+        "1": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y01.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y01_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "2": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y02.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y02_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "3": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y03.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y03_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "4": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y04.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y04_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "5": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y05.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y05_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "6": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y06.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y06_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "7": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y07.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y07_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "8": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y08.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y08_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "9": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y09.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y09_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "10": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y10.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y10_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "11": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y11.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y11_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "12": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y12.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y12_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "13": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y13.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y13_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "14": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y14.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y14_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "15": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y15.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y15_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "16": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y16.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y16_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        },
+        "17": {
+          "status": "success",
+          "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y17.root",
+          "slurm_state": "",
+          "where": "slurm",
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfold_parts/Sys3D_nominal_only_20261030_BinByBin_Spline_q2y17_WSpline_ColGenRatio.root",
+          "missing_polls": 0
+        }
+      },
+      "reason": "",
+      "unsmeared": false,
+      "collected": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/final/Sys3D_nominal_only_20261030_BinByBin_Spline_WSpline_ColGenRatio.root"
+    }
+  ],
+  "email": true
+}
