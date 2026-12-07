@@ -245,6 +245,11 @@ def parse_args():
                    type=str,
                    default=None,
                    help="Optional output path used with '--save_json'. If omitted, the name is still auto-derived from '--root'.\n")
+
+    p.add_argument('-rbk', '--reported_bin_keys',
+                   type=str,
+                   default=None,
+                   help="JSON file of (Q2_y_Bin_N)-(z_pT_Bin_M) keys. When set, only those pairs are fit and the saved family contains only this attempt. Unset, every pair in the selected Q2-y groups is fit and JSON merge is unchanged.\n")
     
     p.add_argument('-oj', '--old_json',
                    action='store_true',
@@ -2176,10 +2181,35 @@ def Save_Histos_To_ROOT(args, List_of_All_Histos_For_Unfolding, only_names=None)
     args.timer.time_elapsed()
     return List_of_All_Histos_For_Unfolding
 
+def note_fitted_bin(args, q2y_bin, zpt_bin):
+    fitted = getattr(args, "fitted_this_attempt", None)
+    if(fitted is None):
+        return
+    fitted.add("(Q2_y_Bin_%s)-(z_pT_Bin_%s)" % (q2y_bin, zpt_bin))
+
+def load_reported_bin_keys(args):
+    args.reported_bin_key_set = None
+    args.fitted_this_attempt = None
+    path = getattr(args, "reported_bin_keys", None)
+    if(path in [None, "", "None", "none"]):
+        return
+    if(not os.path.isfile(path)):
+        print(f"{color.Error}ERROR: --reported_bin_keys file does not exist: {path}{color.END}")
+        sys.exit(1)
+    with open(path, "r") as handle:
+        payload = json.load(handle)
+    pairs = payload.get("pairs") if(isinstance(payload, dict)) else payload
+    if(not isinstance(pairs, list) or (len(pairs) == 0)):
+        print(f"{color.Error}ERROR: --reported_bin_keys must be a non-empty list, or a dict with 'pairs'.{color.END}")
+        sys.exit(1)
+    args.reported_bin_key_set = set(str(item) for item in pairs)
+    args.fitted_this_attempt = set()
+    print(f"\n{color.BBLUE}Reported-bin allow-list: {len(args.reported_bin_key_set)} pairs. This attempt replaces the saved fit family.{color.END}\n")
+
 def Construct_Run_Info(args):
     Run_Info = {"Start_Time": args.timer.start_find(return_Q=True)}
     for name, value in vars(args).items():
-        if(str(name) in ["timer", "sector_list", "sectors_to_unfold", "allow_other_variables", "bins", "smear", "standard_histogram_title_addition"]):
+        if(str(name) in ["timer", "sector_list", "sectors_to_unfold", "allow_other_variables", "bins", "smear", "standard_histogram_title_addition", "reported_bin_key_set", "fitted_this_attempt"]):
             continue
         Run_Info[name] = value
     return Run_Info
@@ -2223,6 +2253,13 @@ def Save_Fit_Pars_To_JSON(args, List_of_All_Histos_For_Unfolding, cor_type="Baye
         if(str(q2_y_bin) not in args.Q2_y_Bin_List):
             continue
         z_pt_bin = z_pt_bin.replace("z_pT_Bin_", "")
+        reported_bins = getattr(args, "reported_bin_key_set", None)
+        bin_key_now = f"(Q2_y_Bin_{q2_y_bin})-(z_pT_Bin_{z_pt_bin})"
+        if((reported_bins is not None) and (bin_key_now not in reported_bins)):
+            continue
+        fitted_now = getattr(args, "fitted_this_attempt", None)
+        if((fitted_now is not None) and (bin_key_now not in fitted_now)):
+            continue
         val, err = List_of_All_Histos_For_Unfolding[key_name]
         if(args.old_json):
             Fit_Pars_JSON[f"{par}_{q2_y_bin}_{z_pt_bin}"]     = val
@@ -2269,7 +2306,9 @@ def Save_Fit_Pars_To_JSON(args, List_of_All_Histos_For_Unfolding, cor_type="Baye
                 Update_Email(args, update_message=f"{color.BYELLOW}WARNING:{color.END} Existing JSON is not a dict. Will overwrite with a dict: {str(json_path)}", verbose_override=True)
         except:
             Crash_Report(args, crash_message=f"{color.Error}WARNING: Failed reading existing JSON.{color.END} Will overwrite: {str(json_path)}\nERROR MESSAGE:\n\n{traceback.format_exc()}", continue_run=True)
-    if((Common_Key in existing_json) and isinstance(existing_json[Common_Key], dict)):
+    # A reported-bin run replaces this family with the current attempt. Merging would keep a stale fit for an empty, failed, or unselected bin.
+    fresh_family = getattr(args, "reported_bin_key_set", None) is not None
+    if((not fresh_family) and (Common_Key in existing_json) and isinstance(existing_json[Common_Key], dict)):
         merged_set = dict(existing_json[Common_Key])
         merged_set.update(Fit_Pars_JSON[Common_Key])
         Fit_Pars_JSON[Common_Key] = merged_set
@@ -2403,6 +2442,7 @@ def main_start():
         args.background_source = "None"
         print(f"\n{color.BBLUE}Optional exclusive rho0 unfolding: lundvpk response, acceptance only, no SIDIS-minus-rho0 subtraction.{color.END}\n")
     print(f"\nRunning for Q2-xB/Q2-y Bins: {str(args.Q2_y_Bin_List).replace('[', '')}".replace(']', ''))
+    load_reported_bin_keys(args)
     if(args.Common_Int_Bins):
         print(f"\n\n{color.BGREEN}Will ONLY be running the z-pT Bins that have been selected as per the 'Commom Integration Region' given by 'Common_Ranges_for_Integrating_z_pT_Bins'{color.END}\n\n")
 
@@ -3952,6 +3992,11 @@ def Create_Fits_and_Apply_RC_and_BC(args, List_of_All_Histos_For_Unfolding):
                     if(str(Q2_Y_Bin_Fitting) not in args.Q2_y_Bin_List):
                         # print(f"\n{color.RED}Not Using Histograms from Q2-y Bin {color.UNDERLINE}{Q2_Y_Bin_Fitting}{color.END}")
                         continue
+                    reported_bins = getattr(args, "reported_bin_key_set", None)
+                    if(reported_bins is not None):
+                        reported_key = f"(Q2_y_Bin_{Q2_Y_Bin_Fitting})-(z_pT_Bin_{Z_PT_Bin_Fitting})"
+                        if(reported_key not in reported_bins):
+                            continue
                     if((args.Add_Uncertainties) and (not hasattr(Histo_Original, "asym_errors"))):
                         Histo_Original = Apply_PreBin_Uncertainties(Histo_In=Histo_Original, Q2_y_Bin=Q2_Y_Bin_Fitting, z_pT_Bin=Z_PT_Bin_Fitting, Uncertainty_File_In=Uncertainty_File)
                     Dimensions_Original = "1D" if("1D" in Histo_Name_General) else "MultiDim_3D_Histo" if("MultiDim_3D_Histo" in Histo_Name_General) else "MultiDim_5D_Histo" if("MultiDim_5D_Histo" in Histo_Name_General) else "Error"
@@ -3980,6 +4025,7 @@ def Create_Fits_and_Apply_RC_and_BC(args, List_of_All_Histos_For_Unfolding):
                         Histogram_Fit_List_All[str(Histo_Name_General).replace(Dimensions_Original, "Fit_Par_A")]      = TTree_Fit_Par_A
                         Histogram_Fit_List_All[str(Histo_Name_General).replace(Dimensions_Original, "Fit_Par_B")]      = TTree_Fit_Par_B
                         Histogram_Fit_List_All[str(Histo_Name_General).replace(Dimensions_Original, "Fit_Par_C")]      = TTree_Fit_Par_C
+                        note_fitted_bin(args, Q2_Y_Bin_Fitting, Z_PT_Bin_Fitting)
                         fit_count += 1
                         #FIND SINGLE FILE FITS
                     if(args.Apply_RC and ("BC_" not in str(List_of_All_Histos_For_Unfolding_ii)) and ((not RC_included) or ("RC_Bin" in Histo_Name_Rad_Cor))):
@@ -3992,6 +4038,7 @@ def Create_Fits_and_Apply_RC_and_BC(args, List_of_All_Histos_For_Unfolding):
                         Histogram_Fit_List_All[str(Histo_Name_Rad_Cor).replace(Dimensions_Original, "Fit_Par_A")]      = RC_TTree_Fit_Par_A
                         Histogram_Fit_List_All[str(Histo_Name_Rad_Cor).replace(Dimensions_Original, "Fit_Par_B")]      = RC_TTree_Fit_Par_B
                         Histogram_Fit_List_All[str(Histo_Name_Rad_Cor).replace(Dimensions_Original, "Fit_Par_C")]      = RC_TTree_Fit_Par_C
+                        note_fitted_bin(args, Q2_Y_Bin_Fitting, Z_PT_Bin_Fitting)
                         fit_count += 1
                         if(("Bayesian" in str(List_of_All_Histos_For_Unfolding_ii)) and ("1D" in Histo_Name_General)):
                             print(f"\n{color.BBLUE}Grabbing the RC vs phi_h plot for {color.END_B}Bin {Q2_Y_Bin_Fitting}-{Z_PT_Bin_Fitting}{color.BLUE}...{color.END}\n")

@@ -661,6 +661,24 @@ def build_q2y_ranges(grouped, info_map):
             q2y_ranges[q2y_bin] = {"Q2range": info_map[first_key]["Q2range"], "y_range": info_map[first_key]["y_range"]}
     return q2y_ranges
 
+def fill_missing_q2y_ranges(args, q2y_ranges):
+    # A Q2-y group with no reported points still needs borders for its empty pad.
+    for q2y_bin in range(1, int(args.q2y_count) + 1):
+        if(q2y_bin in q2y_ranges):
+            continue
+        extra = {}
+        for zpt_bin in range(1, 80):
+            if(skip_condition_z_pT_bins(Q2_Y_BIN=q2y_bin, Z_PT_BIN=zpt_bin, BINNING_METHOD="_Y_bin", Common_z_pT_Range_Q=False)):
+                continue
+            Construct_JSON_Info(Q2_y_Bin=str(q2y_bin), z_pT_Bin=str(zpt_bin), return_info=extra)
+            if(len(extra) == 0):
+                continue
+            extra_key = list(extra.keys())[0]
+            q2y_ranges[q2y_bin] = {"Q2range": extra[extra_key]["Q2range"], "y_range": extra[extra_key]["y_range"]}
+            break
+        if(q2y_bin not in q2y_ranges):
+            raise SystemExit("No kinematic range for Q2-y bin %d." % q2y_bin)
+
 def zpt_matches_row_or_column(args, q2y_bin, zpt_bin):
     # None keeps every series. Versus z, N is pT_group (column 1 = lowest pT). Versus pT, N is z__group (row 1 = highest z).
     n_sel = getattr(args, "select_row_or_column", None)
@@ -3770,11 +3788,15 @@ def draw_systematic_rms_mosaics(args):
 
     print("Loading per-bin systematic RMS contributions.")
     budget_dir = getattr(args, "rms_budget", None)
+    nominal_override = getattr(args, "rms_nominal", None) or ""
     if(budget_dir):
         share_path = os.path.join(budget_dir, "per_bin_source_shares.json")
         shares = systematic_report.load_json(share_path)
-        nominal_path = os.path.join(systematic_report.CAMP, "corrected/spline/bc/fit.json")
-        nominal_bc = systematic_report.load_json(nominal_path)["Fit_Pars_from_3D_BC_RC_Bayesian"]
+        if(nominal_override != ""):
+            nominal_bc = systematic_report.load_json(nominal_override)["Fit_Pars_from_3D_BC_RC_Bayesian"]
+        else:
+            nominal_path = os.path.join(systematic_report.CAMP, "corrected/spline/bc/fit.json")
+            nominal_bc = systematic_report.load_json(nominal_path)["Fit_Pars_from_3D_BC_RC_Bayesian"]
         retained = list(shares["per_bin"].keys())
         per_source = []
         plotted_sources = shares["sources"] if args.rms_thesis_only else source_titles
@@ -3795,8 +3817,11 @@ def draw_systematic_rms_mosaics(args):
         retained = [key for key in retained if key in args.reported_keys]
     if(not args.rms_thesis_only and len(per_source) != 24):
         raise SystemExit("Expected 24 systematic sources, found %d." % len(per_source))
-    archive_path = os.path.join(systematic_report.CAMP, "corrected/spline/normalized_bc_before_bc_families_20261103.json")
-    archive = systematic_report.load_json(args.rms_nominal or archive_path)["Fit_Pars_from_3D_BC_RC_Bayesian"]
+    if(nominal_override != ""):
+        archive = systematic_report.load_json(nominal_override)["Fit_Pars_from_3D_BC_RC_Bayesian"]
+    else:
+        archive_path = os.path.join(systematic_report.CAMP, "corrected/spline/normalized_bc_before_bc_families_20261103.json")
+        archive = systematic_report.load_json(archive_path)["Fit_Pars_from_3D_BC_RC_Bayesian"]
 
     reference = {}
     for key in retained:
@@ -4106,6 +4131,7 @@ def main():
     grouped       = group_by_q2y(fit_dict)
     info_map      = build_info_map(args, fit_dict)
     q2y_ranges    = build_q2y_ranges(grouped, info_map)
+    fill_missing_q2y_ranges(args, q2y_ranges)
     validate_row_or_column_selection(args, grouped)
 
     spline_models = load_spline_models(args, fit_set)
