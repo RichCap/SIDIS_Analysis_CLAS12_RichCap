@@ -1,0 +1,35 @@
+{
+  "fresh": [
+    "sector",
+    "acceptance_method",
+    "physics_injection"
+  ],
+  "archived": [
+    "momentum_smearing",
+    "acceptance_threshold",
+    "bayes_iterations",
+    "rc_model",
+    "bc_sampling",
+    "spline_bc",
+    "phi_binning",
+    "electron_dc_edges",
+    "pion_dc_edges",
+    "electron_dc_refinement",
+    "pcal_volume",
+    "pion_dc_extra"
+  ],
+  "dropped": [
+    "sampling_fraction",
+    "pcal_ep",
+    "electron_vz",
+    "vertex_separation"
+  ],
+  "archived_5d_fit": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/refinement_20261108/unweighted/dimension/5D/fit.json",
+  "archived_5d_reference": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/refinement_20261108/unweighted/nominal/acceptance/fit.json",
+  "archived_5d_omitted": [
+    "(Q2_y_Bin_1)-(z_pT_Bin_1)"
+  ],
+  "scale_definition": "archived spline A0 / pre-refinement spline BC raw A; unweighted scale only for 5D and physics-injection A0",
+  "reference_sha256": "547804d4ec7896f8b8757f667418d4288111db73dbf7c1106582f9a9ef7c4435",
+  "comparison": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/refinement_20261203/physics_injection/comparison.json"
+}

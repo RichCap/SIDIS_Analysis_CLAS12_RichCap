@@ -1,0 +1,143 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{siunitx}
+
+\title{December 3, 2026 fit refinement}
+\subtitle{Thesis Version 3 compared with the December copy}
+\author{SIDIS \(\phi_h\) moments}
+\date{December 3, 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{What was checked}
+  \small
+  \begin{itemize}
+    \item December thesis PDF: 286 pages, 40.7~MB. The log records the xdv output and has no emergency stop.
+    \item Bin table: 269 numeric rows, 183 Dropped, 94 Skipped. All 2{,}421 printed \(A_0\), \(B\), and \(C\) values and uncertainties match \texttt{normalized\_bc.json} to half a unit in the last digit.
+    \item All 60 printed \(\kappa_T^2\) widths match \texttt{kt2\_results.tsv} at the printed precision.
+    \item Viewer collection \texttt{fit\_review\_20261203}: 3{,}115 \texttt{file://} links, all present. The default collection is still the November RMS mosaics.
+  \end{itemize}
+  Version 3 was not edited. Ninety-six of the ninety-nine December \texttt{.tex} files are byte-identical to it.
+\end{frame}
+
+\begin{frame}{The three text files that differ}
+  \small
+  \begin{itemize}
+    \item Coverage paragraph only, in \texttt{Systematic\_Uncertainties.tex}.
+    \item Every numeric moment cell in the appendix bin table.
+    \item All sixty \(\kappa_T^2\) rows, plus one sentence in the width-figure caption: a star marks a fit whose uncertainty is at least half the width.
+  \end{itemize}
+  \vspace{0.4em}
+  Version 3 demanded \(225^\circ\) of populated \(\phi_h\) for every variation. December passes a variation when its populated width is at least \(\min(225^\circ,\) the matching nominal\()\). Equality passes.
+  \vspace{0.4em}
+  Bin \(1/1\) is the equality case: the acceptance nominal and the bin-by-bin variation both populate \(195^\circ\), so bin-by-bin passes. The six electron sectors are \(90^\circ\), \(105^\circ\), \(105^\circ\), \(90^\circ\), \(75^\circ\), and \(90^\circ\), and all six fail.
+\end{frame}
+
+\begin{frame}{Printed moments, Version 3 to December}
+  \scriptsize
+  \(A_0\) uses the archived per-bin spline scale. \(B\) and \(C\) are not scaled. Medians are of the printed values.
+  \vspace{0.3em}
+  \begin{tabular}{lrrrr}
+    \toprule
+    Quantity & Down & Up & Median \(|\Delta|\) & Largest \(|\Delta|\) \\
+    \midrule
+    \(A_0\) & 253 & 16 & 0.0115 & 0.171 at \(6/25\) \\
+    \(\delta A_0\) & 241 & 27 & \(5.6\times 10^{-5}\) & 0.00766 at \(1/15\) \\
+    \(\Delta A_0\) & 53 & 216 & 0.00309 & 0.197 at \(1/31\) \\
+    \(B\) & 135 & 133 & 0.00886 & 0.151 at \(1/15\) \\
+    \(\Delta B\) & 63 & 206 & 0.00544 & 0.144 at \(1/15\) \\
+    \(C\) & 162 & 105 & 0.00611 & 0.097 at \(1/4\) \\
+    \(\Delta C\) & 95 & 174 & 0.00315 & 0.057 at \(16/26\) \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.4em}
+  \(A_0\) falls in most bins. The cosine moments scatter in sign. Systematic uncertainties rise in most bins, usually by a few thousandths, with a long tail.
+\end{frame}
+
+\begin{frame}{Budget versus the summary table}
+  \small
+  December carries twelve archived sources, replaces sector, acceptance method, and physics injection, and drops sampling fraction, PCAL \(E/p\), electron \(v_z\), and vertex separation.
+  \vspace{0.3em}
+  The summary longtable was not rewritten. Its carried-source digits still match the December carried RMS. Its replaced rows and combined row are still the Version 3 numbers, and the four dropped sources are still printed. They contribute to no December bin.
+  \vspace{0.4em}
+  \scriptsize
+  \begin{tabular}{lcc}
+    \toprule
+    Source RMS \((A_0,\,B,\,C)\) & Still printed & December budget \\
+    \midrule
+    Sector & 0.0104, 0.0386, 0.0300 & 0.0329, 0.0482, 0.0356 (\(n=175\)) \\
+    Acceptance method & 0.0160, 0.0152, 0.00928 & 0.0144, 0.0169, 0.00925 (\(n=269\)) \\
+    Physics injection & 0.0160, 0.0225, 0.0130 & 0.0324, 0.0426, 0.0182 (\(n=269\)) \\
+    Table combined row & 0.0284, 0.0556, 0.0392 & not updated \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Where the December uncertainty actually sits}
+  \small
+  \begin{itemize}
+    \item Quadrature of the fifteen December source-level RMS values: \(0.0506\), \(0.0756\), \(0.0482\).
+    \item The three replaced sources are 91.5\%, 77.4\%, and 72.4\% of that summed square.
+    \item RMS of the 269 per-bin totals in the bin table: \(0.0467\), \(0.0700\), \(0.0433\). Medians: \(0.0176\), \(0.0448\), \(0.0345\).
+    \item Sector is missing in 94 bins. Acceptance method and physics injection are present in all 269.
+  \end{itemize}
+  \vspace{0.3em}
+  Read the bin table, not the summary longtable, for a December uncertainty. The longtable is still a Version 3 page.
+\end{frame}
+
+\begin{frame}{\(\kappa_T^2\) and the redrawn figures}
+  \small
+  All sixty systematic-only widths change. The median absolute change is \(0.006\,\mathrm{GeV}^2\).
+  \begin{itemize}
+    \item Bin 4, \(z=0.295\): \(0.283\pm 0.111\) to \(0.153\pm 0.087\).
+    \item Bin 13, \(z=0.180\): \(0.204\pm 0.037\) to \(0.271\pm 0.141\).
+    \item Bin 9, \(z=0.180\): \(0.227\pm 0.032\) to \(0.291\pm 0.167\).
+    \item Bin 1, \(z=0.175\): \(0.191\pm 0.024\) to \(0.244\pm 0.100\).
+  \end{itemize}
+  \vspace{0.3em}
+  PDFs that differ: the live \(\kappa_T^2\) and \(\ln A_0\) figures, six spline systematic mosaics, 45 RMS mosaics for the fifteen December sources, the world \(P_T\) comparison, and the four theory comparisons.
+  \vspace{0.3em}
+  The spline statistical mosaics and the unweighted mosaics are still the Version 3 files. The dated 2026-11-03 width copies are unchanged.
+\end{frame}
+
+\begin{frame}{Fits that feed the replaced sources}
+  \small
+  \begin{itemize}
+    \item 269 reported bins in \(Q^2\)--\(y\) groups 1--11, 13, 14, and 16. Every disposition file accounts for all 269 IDs.
+    \item Fully corrected spline nominal: 269 fits. Disposition matches the fit record. Median \(\chi^2/\mathrm{NDF}=1.45\); 18 bins are above 3, and the maximum is 4.39.
+    \item Bin-by-bin: 269 fits, including bin \(1/1\).
+    \item Sectors, fits versus coverage failures: 148/111, 160/99, 171/88, 166/93, 155/104, 156/103, plus ten zero-integral histograms in each file.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Physics injection}
+  \small
+  The comparison file, not a second disposition, is what the budget reads. Every row stores the fully corrected spline SHA256 \(547804\mathrm{d}4\ldots\), the same hash as the budget provenance.
+  \vspace{0.4em}
+  \begin{itemize}
+    \item 257 bins: one acceptable variation-only candidate.
+    \item 12 bins: \texttt{unresolved\_tie}, test blocked on a boundary. The bins are \(1/8\), \(1/15\), \(1/16\), \(1/32\), \(2/14\), \(2/21\), \(2/25\), \(5/7\), \(5/13\), \(5/19\), \(7/8\), and \(9/11\).
+    \item The selected coefficients are variation-only in all 269 bins. The nominal seed was fit and hashed. It was not selected. There is no \texttt{tie\_nominal} row.
+  \end{itemize}
+  \vspace{0.4em}
+  The viewer index includes an unresolved-tie series so both curves remain available for those twelve bins.
+\end{frame}
+
+\begin{frame}{What to treat as December}
+  \small
+  \begin{itemize}
+    \item December: bin-table central values, fit errors, and per-bin systematics; the relative coverage rule, including the \(195^\circ\) equality; the sixty \(\kappa_T^2\) widths; the live width figures; the six systematic mosaics; the 45 replaced-or-carried RMS mosaics; the world and theory comparisons that were regenerated.
+    \item Still Version 3: the systematic-source longtable and the subsection sentences that quote it; the spline statistical mosaics; the unweighted mosaics.
+  \end{itemize}
+  \vspace{0.6em}
+  The per-bin December total does not include the four sources that the old summary table still lists.
+\end{frame}
+
+\end{document}

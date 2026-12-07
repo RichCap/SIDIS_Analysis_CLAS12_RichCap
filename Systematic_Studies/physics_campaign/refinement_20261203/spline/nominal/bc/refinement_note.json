@@ -1,0 +1,33 @@
+{
+  "scope": "December nominal-corrections on the spline copy. Event-ratio RC then the existing 2026-10-26 event BC, then 3D RC_Bayesian and BC_RC_Bayesian on the reported pairs only, Q2-y 1 2 3 4 5 6 7 8 9 10 11 13 14 16. The fully corrected BC_RC_Bayesian fit is the reported nominal and the physics-injection reference. The unweighted file was not fit. Bayesian, Bin, and 5D were not created in the corrected files. No publication. The shared Phi_h guides were not edited. This is not a November refinement.",
+  "start_mode": "BC pass 1 is spline. start=auto: a BC_RC histogram selects (q, z, 3D, BC), then (q, z, BC), then (q, z). Of these 269, 266 select an untagged key, 2 select a BC key, and 1 selects a 3D BC key. The finite B windows have median width 0.15 and 5 are narrower than 0.05, so they do not pin the fit. Pass 1 passed --use_spline_init. Pass 2 used bc/refine_init.py, which copies that spline set and opens only the 11 trapped bins, and did not also pass --use_spline_init. The RC stage was manual: all 269 select (q, z, 3D, RC), median B width 0.0112, 265 narrower than 0.05. RC pass 1 omitted --use_spline_init. RC pass 2 used rc/refine_init.py.",
+  "error_source": "histogram",
+  "changed": "RC pass 1 left 13 histograms off the cosine the points support, because the manual window or the default second-pass limits trapped B or C. The worst were (Q2_y_Bin_6)-(z_pT_Bin_25), chi-squared 116.77 to 67.96, and (Q2_y_Bin_10)-(z_pT_Bin_11), 70.65 to 25.39. RC pass 2 started those 13 on the unconstrained cosine of that RC histogram, with limits 0.25 wide, and refit all fourteen Q2-y groups so the reported-bin JSON replacement still contains every reported pair. All 13 improved and the other 256 did not move. BC was then divided by the existing event BC_Factor once. BC pass 1 left 11 histograms off their own cosine. The worst were (Q2_y_Bin_10)-(z_pT_Bin_11), 56.16 to 13.74, and (Q2_y_Bin_6)-(z_pT_Bin_25), 92.35 to 57.53. (Q2_y_Bin_1)-(z_pT_Bin_8) was held by the legacy BC key, B [-0.03, 0.05] and C [0, 0.1], and moved from B=-0.045, C=0.021 to this histogram's cosine B=-0.258, C=-0.095. Those are not the acceptance or RC coefficients. BC pass 2 opened only those 11 (q, z, 3D, BC) keys and refit all fourteen groups. All 11 improved and the other 258 did not move. JSON has 269 BC_RC_Bayesian bins and no dropped or skipped neighbors.",
+  "left_bins": "No 5D family is in this file, so nothing was left from a 3D-versus-5D disagreement. (Q2_y_Bin_9)-(z_pT_Bin_14) keeps B=-0.456 and C=0.080 because that is the cosine the points support. (Q2_y_Bin_1)-(z_pT_Bin_15) stays at B=-0.219 and C=-0.078. Its free cosine is only 3.01 lower in chi-squared and about 1.5 standard deviations away, and the overlay already follows the points. (Q2_y_Bin_1)-(z_pT_Bin_9) and (Q2_y_Bin_2)-(z_pT_Bin_14) stay at a flat B because the free cosine is consistent with zero. Seven bins still have a parameter error that collapses because the second pass lands on zero: (1,9) B and C, (1,10) C, (1,32) C, (2,14) B, (2,21) C, (5,7) C, and (5,31) C. (10,11) C is also at zero with an error near 0.0002, smaller than the free-cosine error. The collapsed errors are a stability note, not a smaller uncertainty.",
+  "unresolved": "The remaining high chi-squared is the histogram shape. Those curves already match an unconstrained cosine, so another guide change would not help. (Q2_y_Bin_9)-(z_pT_Bin_14) 4.391 (chi2 92.216, NDF 21); (Q2_y_Bin_1)-(z_pT_Bin_15) 4.215 (chi2 54.791, NDF 13); (Q2_y_Bin_1)-(z_pT_Bin_8) 3.972 (chi2 51.639, NDF 13); (Q2_y_Bin_6)-(z_pT_Bin_8) 3.932 (chi2 66.840, NDF 17); (Q2_y_Bin_3)-(z_pT_Bin_14) 3.821 (chi2 72.597, NDF 19); (Q2_y_Bin_2)-(z_pT_Bin_14) 3.796 (chi2 60.731, NDF 16). No empty histograms. Limited coverage does not remove a nominal bin. Alternative BC factors were not applied.",
+  "input_path": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/refinement_20261203/inputs/Sys3D_nominal_only_20261030_inherited_Spline.root",
+  "input_sha256": "235d88c8ab2b6b102bd19b5807642032e6db67dd0dd4a3498bf5e3f94e50c122",
+  "reference_path": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/refinement_20261203/spline/nominal/rc/corrected.root",
+  "reference_sha256": "e52a5b930f806f5fb16b1e1d94e60884b608abf50b708df32b480dc84b75c03c",
+  "fitted_root_sha256": "172233729d1ad03625b1576de4798a65950df7a96b52c34a80e14605a42b284a",
+  "fit_json_sha256": "547804d4ec7896f8b8757f667418d4288111db73dbf7c1106582f9a9ef7c4435",
+  "rc_fit_json_sha256": "fd9c40f0880a63fd28ac1f617f8f3a2c07ce2cce7c32f2a44179a20e0ea7a19c",
+  "reported_bin_keys_sha256": "f2b78c9eb9bee920a6085f8258e62c069aa793a2022002ddd3dc2277290a27b6",
+  "reported_ids": 269,
+  "fit_configuration": "RC then BC with apply_nominal_corrections.py --stage rc and --stage bc. Fits: Simple_RooUnfold_SelfContained.py --Use_TTree --fit --remake_fit --smear --save_json --fit_error_source histogram --unfolding_3D --reported_bin_keys reported_bin_keys.json Q2-y 1 2 3 4 5 6 7 8 9 10 11 13 14 16. RC pass 1 has --fit_corrections RC_Bayesian and no --use_spline_init. RC pass 2 adds --fit_init_file rc/refine_init.py. BC pass 1 has --fit_corrections BC_RC_Bayesian and --use_spline_init. BC pass 2 adds --fit_init_file bc/refine_init.py and does not pass --use_spline_init. No --Apply_RC, no --Apply_BC, no --Add_Uncertainties.",
+  "eligible": 269,
+  "overlay": "overlays/bc_final.png",
+  "changed_bins": [
+    "(Q2_y_Bin_10)-(z_pT_Bin_11)",
+    "(Q2_y_Bin_6)-(z_pT_Bin_25)",
+    "(Q2_y_Bin_1)-(z_pT_Bin_4)",
+    "(Q2_y_Bin_3)-(z_pT_Bin_29)",
+    "(Q2_y_Bin_1)-(z_pT_Bin_8)",
+    "(Q2_y_Bin_1)-(z_pT_Bin_5)",
+    "(Q2_y_Bin_1)-(z_pT_Bin_17)",
+    "(Q2_y_Bin_9)-(z_pT_Bin_29)",
+    "(Q2_y_Bin_2)-(z_pT_Bin_19)",
+    "(Q2_y_Bin_10)-(z_pT_Bin_17)",
+    "(Q2_y_Bin_10)-(z_pT_Bin_31)"
+  ]
+}

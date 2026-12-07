@@ -1,0 +1,30 @@
+{
+  "scope": "December spline bin-by-bin acceptance only. 3D phi_h on the copy of inputs/Sys3D_nominal_only_20261030_BinByBin_Spline.root, reported pairs only, Q2-y 1 2 3 4 5 6 7 8 9 10 11 13 14 16. The file has rdf, mdf, gdf, Background, and Bin histograms. Bayesian, RC_Bayesian, BC_RC_Bayesian, and 5D were absent and were not created. No RC, no BC, no publication. The shared Phi_h guides were not edited. This job uses the acceptance-stage spline nominal and does not wait for the fully corrected nominal.",
+  "start_mode": "manual, seeded by the acceptance nominal. start=auto: the 3D spline B windows for these 269 histograms have median width 0.014 and 263 of 269 are narrower than 0.05, and the C windows have median width 0.0056 with 266 of 269 narrower than 0.05, so they can pin a fit. --use_spline_init was not passed. The run-local refine_init.py puts the December acceptance-stage spline nominal B and C on each (q, z, 3D) key, with limits +/-0.55 in B and +/-0.45 in C, clipped to [-0.98, 0.98]. Allow_Multiple_Fits is off so the second pass uses the parameter error instead of half the amplitude. That nominal value is a start, not a reason to keep a candidate.",
+  "error_source": "histogram",
+  "changed": "One pass fit the 269 reported histograms. None is off its unconstrained cosine: the largest absolute chi-squared gap is 1.28e-05, and no parameter sits on a limit. Histogram contents match the December input. JSON has 269 bins and no dropped or skipped neighbors. The fitter's default family loop also wrote empty RC_Bin and BC_RC_Bin JSON objects; those keys were removed. Those families were not fit and no corrected histograms were created. No guide was changed after this pass.",
+  "left_bins": "No 5D family is in this file, so nothing was left from a 3D-versus-5D disagreement. A difference from the acceptance nominal was not used to move a bin. The largest B differences stay on this histogram's cosine: (Q2_y_Bin_1)-(z_pT_Bin_15) B=-0.15342 versus nominal -0.32111; (Q2_y_Bin_1)-(z_pT_Bin_8) B=-0.11211 versus nominal -0.23999; (Q2_y_Bin_1)-(z_pT_Bin_22) B=-0.12829 versus nominal -0.21419; (Q2_y_Bin_5)-(z_pT_Bin_25) B=-0.13024 versus nominal -0.19598. (Q2_y_Bin_9)-(z_pT_Bin_14) keeps B=-0.54061 rather than the nominal -0.56098 because the points support that cosine.",
+  "unresolved": "The remaining high chi-squared is the histogram shape. Each retained curve matches an unconstrained cosine, so another guide change would not help. (Q2_y_Bin_1)-(z_pT_Bin_8) 6.709 (chi2 87.223, NDF 13); (Q2_y_Bin_9)-(z_pT_Bin_14) 6.452 (chi2 135.487, NDF 21); (Q2_y_Bin_2)-(z_pT_Bin_14) 5.391 (chi2 86.256, NDF 16); (Q2_y_Bin_2)-(z_pT_Bin_13) 5.087 (chi2 91.566, NDF 18); (Q2_y_Bin_6)-(z_pT_Bin_8) 4.800 (chi2 81.598, NDF 17); (Q2_y_Bin_3)-(z_pT_Bin_29) 4.635 (chi2 88.056, NDF 19). (Q2_y_Bin_1)-(z_pT_Bin_8) has a pull of -4.64 at 67.5 deg and (Q2_y_Bin_9)-(z_pT_Bin_14) has a pull of -6.46 at 352.5 deg; those points sit off a cosine that otherwise follows the histogram. No empty histograms in the 269. Coverage passes for every reported bin, including (Q2_y_Bin_1)-(z_pT_Bin_1) at 195 deg on both this histogram and the acceptance nominal.",
+  "input_sha256": "c885142eb1fd679956a44d62bf304b0c959c252cd35943a155e051c4964a2f87",
+  "reference_sha256": "235d88c8ab2b6b102bd19b5807642032e6db67dd0dd4a3498bf5e3f94e50c122",
+  "seed_fit_sha256": "57caa844ed37cac727342c6f19c971a700f4d85c43f55f1cc9aac2ba3eae7976",
+  "fitted_root_sha256": "b2525cee9dff8904b5289ce7f4ead28551e60a3776f864ac39189ef0bff5d48c",
+  "fit_json_sha256": "4cbb2f1decd8c92c005c6f33137f248550bc1e5e52c929ff44193e1ed2697c93",
+  "reported_bin_keys_sha256": "f2b78c9eb9bee920a6085f8258e62c069aa793a2022002ddd3dc2277290a27b6",
+  "reported_ids": 269,
+  "fit_configuration": "Simple_RooUnfold_SelfContained.py --Use_TTree --fit --remake_fit --smear --save_json --fit_error_source histogram --unfolding_3D --Unfold_Methods (Bin) --reported_bin_keys reported_bin_keys.json --fit_init_file refine_init.py Q2-y 1 2 3 4 5 6 7 8 9 10 11 13 14 16. No --fit_corrections, no --Apply_RC, no --Apply_BC, no --Add_Uncertainties, no --use_spline_init.",
+  "changed_bins": [],
+  "eligible": 269,
+  "coverage_fail": 0,
+  "zero_integral": 0,
+  "overlay": "overlays/binbybin_review_worst12.png",
+  "bin_1_1": {
+    "populated_deg": 195.0,
+    "nominal_populated_deg": 195.0,
+    "passes_on_equality": true,
+    "Fit_Par_B": -0.06853682346120771,
+    "Fit_Par_C": 0.018057585171833805,
+    "Chi2": 8.161232822105493,
+    "NDF": 10.0
+  }
+}

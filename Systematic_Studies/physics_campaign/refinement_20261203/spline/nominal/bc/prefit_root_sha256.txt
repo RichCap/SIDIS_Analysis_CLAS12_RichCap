@@ -1,0 +1,1 @@
+a6b3c9348b40175c3c4dbb3c910f910dcf98894f630462af3380e8bc36ff945a  /Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/refinement_20261203/spline/nominal/bc/corrected.root

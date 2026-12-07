@@ -1,0 +1,18 @@
+{
+  "scope": "December physics injection. Both fully corrected fit.json files were already present. The nominal-seeded candidate was fit to the unweighted BC_RC_Bayesian histograms only after that, on a copy of unweighted/nominal/bc/corrected.root, reported pairs, Q2-y 1 2 3 4 5 6 7 8 9 10 11 13 14 16. Selection is physics_injection/comparison.json. The unweighted variation-only fit.json was not replaced. No publication. The shared Phi_h guides were not edited. This is not a November refinement.",
+  "start_mode": "fully corrected spline nominal. refine_init.py sets (q, z, 3D, BC) to that bin's BC B and C, with windows +/-0.60 in B and +/-0.50 in C so the seed is not a boundary. --use_spline_init was not passed. The histogram still chooses the cosine.",
+  "error_source": "histogram",
+  "changed": "One nominal-seed pass wrote nominal_seed_fit.json with 269 BC_RC_Bayesian bins. On the 12 bins that already had an unconstrained candidate, the seed landed on that unconstrained cosine and not on the spline coefficients. The largest curve separation from variation-only is 0.42 histogram errors, at (Q2_y_Bin_1)-(z_pT_Bin_8). The other 257 seeds reproduce the variation-only cosine. Every one of the 12 has a boundary-limited variation-only B or C, so the agreement test is blocked. Those 12 stay on the variation-only coefficients with reason unresolved_tie, and both curves are kept. The nominal seed is not selected.",
+  "left_bins": "No candidate was chosen because it started at the nominal. Closeness to the nominal was not applied. The 257 single-candidate bins keep the variation-only fit.",
+  "unresolved": "12 unresolved ties: (1,8), (1,15), (1,16), (1,32), (2,14), (2,21), (2,25), (5,7), (5,13), (5,19), (7,8), (9,11). Coverage failures on the fully corrected histograms: 0. Bin 1/1 passes at 210 degrees against the 195 degree BC spline width.",
+  "reference_path": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/refinement_20261203/spline/nominal/bc/fit.json",
+  "reference_sha256": "547804d4ec7896f8b8757f667418d4288111db73dbf7c1106582f9a9ef7c4435",
+  "nominal_seed_sha256": "547804d4ec7896f8b8757f667418d4288111db73dbf7c1106582f9a9ef7c4435",
+  "unweighted_fit_sha256": "be47158edd0c2851370a01845e14fc934fdf9d9d998df309ce5a1aa5bfe37362",
+  "reported_ids": 269,
+  "eligible": 269,
+  "unresolved_tie": 12,
+  "variation_only": 257,
+  "fit_configuration": "Simple_RooUnfold_SelfContained.py --Use_TTree --fit --remake_fit --smear --save_json --fit_error_source histogram --fit_corrections BC_RC_Bayesian --unfolding_3D --reported_bin_keys reported_bin_keys.json --json_name physics_injection/nominal_seed_fit.json --fit_init_file physics_injection/refine_init.py Q2-y 1 2 3 4 5 6 7 8 9 10 11 13 14 16. No --Apply_RC, no --Apply_BC, no --Add_Uncertainties, no --use_spline_init.",
+  "comparison": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/refinement_20261203/physics_injection/comparison.json"
+}

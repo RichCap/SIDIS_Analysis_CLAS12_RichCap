@@ -1,0 +1,21 @@
+{
+  "scope": "December electron sector eS4o. 3D Bayesian phi_h on the copy of inputs/Sys3D_eS4o_inherited_Spline.root, reported pairs only, Q2-y 1 2 3 4 5 6 7 8 9 10 11 13 14 16. The file has rdf, mdf, gdf, Background, and Bayesian histograms. RC_Bayesian, BC_RC_Bayesian, Bin, and 5D were absent and were not created. No RC, no BC, no publication. The shared Phi_h guides and sector_fit_exclusions_20261106.json were not edited. Compared with the acceptance-stage spline nominal, not the fully corrected nominal.",
+  "start_mode": "acceptance nominal. start=auto would have used the manual baseline: the acceptance job measured these 269 spline B windows at median width 0.014, with 263 narrower than 0.05. --use_spline_init was not passed. The run-local refine_init.py keeps Phi_h_Fit_Parameters_Initialize.py and starts each reported bin at the December acceptance B and C, with windows +/-0.60 in B and +/-0.50 in C so that seed is not a boundary.",
+  "error_source": "histogram",
+  "changed": "One pass. 259 nonzero reported histograms were fit and the 10 empty histograms were skipped by the fitter. A wide-limit cosine on the same phi interval, limits [-1.8, 1.8], agrees with every coverage-passing bin: the largest |delta B| is 2.3e-5, the largest |delta C| is 2.6e-5, and the largest chi-squared difference is 9.3e-7. No second pass. Histogram contents match the December input on all 259 fitted histograms. The fit JSON has 259 bins and no dropped or skipped neighbors.",
+  "left_bins": "No 5D family is in this file, so nothing was left from a 3D-versus-5D disagreement. Eligible shapes that differ from the acceptance nominal were kept. Largest |B| shifts versus that nominal are (Q2_y_Bin_16)-(z_pT_Bin_26) deltaB -0.232, (Q2_y_Bin_16)-(z_pT_Bin_27) deltaB -0.156, and (Q2_y_Bin_11)-(z_pT_Bin_18) deltaB -0.135. Their points support the stored cosine. (Q2_y_Bin_9)-(z_pT_Bin_14) keeps B=-0.527 because that deep cosine is the one the points support. All 26 reported eS4o exclusions fail the coverage cut or are the zero-integral bin (Q2_y_Bin_3)-(z_pT_Bin_29), so they stay omitted and were not tuned.",
+  "unresolved": "Further guide changes do not help the coverage-passing bins. The high chi-squared is scatter around the cosine: (Q2_y_Bin_16)-(z_pT_Bin_26) chi2 78.024 NDF 17; (Q2_y_Bin_5)-(z_pT_Bin_28) chi2 76.826 NDF 21; (Q2_y_Bin_1)-(z_pT_Bin_24) chi2 68.116 NDF 18. Ten zero-integral histograms are omitted: (3,25) (3,26) (3,27) (3,28) (3,29) (4,31) (4,32) (4,33) (8,31) (8,32). 93 reported bins fail min(225 degrees, the acceptance populated width), including bin 1/1 at 90 degrees against the 195 degree acceptance width. Two coverage failures, both also excluded, disagree with a wide-limit cosine. (Q2_y_Bin_5)-(z_pT_Bin_2) runs to B=-1.8. (Q2_y_Bin_11)-(z_pT_Bin_24) moves C from -0.744 to -1.034. Neither was given the nominal coefficients.",
+  "input_sha256": "121d3f60dcf295f1023e9a860907faa9d97dd356609110046e36f9fd8f5e64d0",
+  "reference_sha256": "89ddc9ded188cac1b4276113bb174b7cde5c96c3494c8b1e59aba7eb1b68d1ae",
+  "reference_fit_sha256": "57caa844ed37cac727342c6f19c971a700f4d85c43f55f1cc9aac2ba3eae7976",
+  "fitted_root_sha256": "66db0638aa2d18a33ca407a8e4a870297f81db7f5a25538fe3be663e3c383d72",
+  "fit_json_sha256": "d41d9293d13de739476552566d1199f61c9990afe8fae1a304ac3e82dfc7c80e",
+  "reported_bin_keys_sha256": "f2b78c9eb9bee920a6085f8258e62c069aa793a2022002ddd3dc2277290a27b6",
+  "reported_ids": 269,
+  "fit_configuration": "Simple_RooUnfold_SelfContained.py --Use_TTree --fit --remake_fit --smear --save_json --fit_error_source histogram --fit_corrections Bayesian --unfolding_3D --reported_bin_keys reported_bin_keys.json --json_name fit.json --fit_init_file refine_init.py Q2-y 1 2 3 4 5 6 7 8 9 10 11 13 14 16. No --Apply_RC, no --Apply_BC, no --use_spline_init, no --Add_Uncertainties.",
+  "eligible": 166,
+  "zero_integral": 10,
+  "coverage": 93,
+  "excluded_reported_also_coverage": 25,
+  "overlay": "overlays/eS4o_worst12.png and overlays/eS4o_largest_dB.png"
+}

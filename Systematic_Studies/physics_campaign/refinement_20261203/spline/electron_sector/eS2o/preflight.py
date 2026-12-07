@@ -1,0 +1,122 @@
+# Read-only inventory of the December eS2o copy before the fit.
+import json
+import os
+import shutil
+import sys
+
+STUDIES = "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies"
+if(STUDIES not in sys.path):
+    sys.path.insert(0, STUDIES)
+
+import december_20261203_resolve as december
+
+JOB = os.path.dirname(os.path.abspath(__file__))
+RUN = december.RUN_ROOT
+SRC = os.path.join(RUN, "inputs", "Sys3D_eS2o_inherited_Spline.root")
+DST = os.path.join(JOB, "Sys3D_eS2o_inherited_Spline.root")
+NOMINAL_ROOT = os.path.join(RUN, "spline", "nominal", "acceptance", "Sys3D_nominal_only_20261030_inherited_Spline.root")
+KEYS_PATH = os.path.join(RUN, "reported_bin_keys.json")
+EXCLUSIONS = os.path.join(december.CAMP, "budgets", "sector_fit_exclusions_20261106.json")
+
+
+def family_counts(path):
+    ROOT = december.open_root()
+    handle = ROOT.TFile.Open(path, "READ")
+    counts = {}
+    if((handle is None) or handle.IsZombie()):
+        raise SystemExit("unreadable %s" % path)
+    try:
+        for key in handle.GetListOfKeys():
+            name = str(key.GetName())
+            if("Bin_All" in name):
+                token = "Bin_All"
+            elif("_(Normalized)" in name):
+                token = "Normalized"
+            elif("_AsymErr" in name):
+                token = "AsymErr"
+            elif("MultiDim_5D_Histo" in name):
+                token = "5D"
+            elif("MultiDim_3D_Histo" in name):
+                if("BC_RC_Bayesian" in name):
+                    token = "3D_BC_RC_Bayesian"
+                elif("RC_Bayesian" in name):
+                    token = "3D_RC_Bayesian"
+                elif(")_(Bayesian)_(" in name):
+                    token = "3D_Bayesian"
+                elif(")_(Bin)_(" in name):
+                    token = "3D_Bin"
+                else:
+                    token = "3D_other"
+            elif("(Fit_" in name) or ("Fit_Function" in name) or ("Chi_Squared" in name):
+                token = "existing_fit_object"
+            else:
+                token = "other"
+            counts[token] = counts.get(token, 0) + 1
+    finally:
+        handle.Close()
+    return counts
+
+
+def main():
+    if(not os.path.isfile(DST)):
+        shutil.copy2(SRC, DST)
+    pairs = json.load(open(KEYS_PATH))["pairs"]
+    if(len(pairs) != 269):
+        raise SystemExit("reported count %d" % len(pairs))
+    sector_rows = december.measure_file(DST, "Bayesian", pairs)
+    nominal_rows = december.measure_file(NOMINAL_ROOT, "Bayesian", pairs)
+    excluded = set(json.load(open(EXCLUSIONS))["exclusions"]["eS2o"])
+    summary = {
+        "input_sha256": december.sha256(SRC),
+        "copy_sha256": december.sha256(DST),
+        "reference_root_sha256": december.sha256(NOMINAL_ROOT),
+        "families": family_counts(DST),
+        "zero_integral": [],
+        "missing": [],
+        "coverage_fail": [],
+        "coverage_pass": [],
+        "excluded_and_reported": [],
+    }
+    for pair in pairs:
+        row = sector_rows[pair]
+        nominal = nominal_rows[pair]
+        if(pair in excluded):
+            summary["excluded_and_reported"].append(pair)
+        if(row.get("status") == "missing"):
+            summary["missing"].append(pair)
+            continue
+        if(float(row.get("integral", 0.0)) == 0.0):
+            summary["zero_integral"].append(pair)
+            continue
+        nominal_width = float(nominal["populated_deg"])
+        threshold = min(225.0, nominal_width)
+        populated = float(row["populated_deg"])
+        item = {
+            "bin": pair,
+            "populated_deg": populated,
+            "nominal_populated_deg": nominal_width,
+            "threshold_deg": threshold,
+            "excluded": pair in excluded,
+        }
+        if(populated + 1.0e-6 < threshold):
+            summary["coverage_fail"].append(item)
+        else:
+            summary["coverage_pass"].append(pair)
+    out_path = os.path.join(JOB, "preflight.json")
+    with open(out_path, "w") as handle:
+        json.dump(summary, handle, indent=2)
+        handle.write("\n")
+    print("input", summary["input_sha256"])
+    print("copy", summary["copy_sha256"])
+    print("reference", summary["reference_root_sha256"])
+    print("families", json.dumps(summary["families"], sort_keys=True))
+    print("zero", len(summary["zero_integral"]))
+    print("missing", len(summary["missing"]))
+    print("coverage_fail", len(summary["coverage_fail"]))
+    print("coverage_pass", len(summary["coverage_pass"]))
+    print("excluded_reported", len(summary["excluded_and_reported"]))
+    print("zero_keys", summary["zero_integral"])
+
+
+if(__name__ == "__main__"):
+    main()

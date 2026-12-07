@@ -1,0 +1,21 @@
+{
+  "scope": "December electron sector eS5o. 3D Bayesian phi_h on the copy of inputs/Sys3D_eS5o_inherited_Spline.root, reported pairs only, Q2-y 1 2 3 4 5 6 7 8 9 10 11 13 14 16. The file has rdf, mdf, gdf, Background, and Bayesian histograms. RC_Bayesian, BC_RC_Bayesian, Bin, and 5D were absent and were not created. No RC, no BC, no publication. The shared Phi_h guides and sector_fit_exclusions_20261106.json were not edited. Compared with the acceptance-stage spline nominal, not the fully corrected nominal.",
+  "start_mode": "acceptance nominal. start=auto would have used the manual baseline: the acceptance job measured these 269 spline B windows at median width 0.014, with 263 narrower than 0.05. --use_spline_init was not passed. The run-local refine_init.py keeps Phi_h_Fit_Parameters_Initialize.py and starts each reported bin at the December acceptance B and C, with windows +/-0.60 in B and +/-0.50 in C so that seed is not a boundary. The nominal seed is not a reason to keep a shape.",
+  "error_source": "histogram",
+  "changed": "One pass. 259 nonzero reported histograms were fit and the 10 empty histograms were skipped by the fitter. A wide-limit cosine on the same phi interval, limits [-1.8, 1.8], agrees with every coverage-passing bin: the largest |delta B| is 3.75e-05, the largest |delta C| is 1.90e-05, and the largest chi-squared difference is 1.93e-06. No second pass. Histogram contents match the December input on all 259 fitted histograms. The fit JSON has 259 bins and no dropped or skipped neighbors.",
+  "left_bins": "No 5D family is in this file, so nothing was left from a 3D-versus-5D disagreement. Eligible shapes that differ from the acceptance nominal were kept. Largest |B| shifts versus that nominal are (Q2_y_Bin_10)-(z_pT_Bin_26) deltaB +0.166, (Q2_y_Bin_16)-(z_pT_Bin_27) deltaB -0.105, (Q2_y_Bin_14)-(z_pT_Bin_33) deltaB +0.104. Their points support the stored cosine. (Q2_y_Bin_9)-(z_pT_Bin_14) keeps B=-0.595 because that cosine is the one the points support. The nominal seed was not used to choose those shapes. All 23 reported eS5o exclusions fail the coverage cut, so they stay omitted and were not tuned.",
+  "unresolved": "Further guide changes do not help the coverage-passing bins. The high chi-squared is scatter around the cosine: (Q2_y_Bin_14)-(z_pT_Bin_34) chi2 161.439 NDF 19; (Q2_y_Bin_16)-(z_pT_Bin_26) chi2 65.465 NDF 17; (Q2_y_Bin_14)-(z_pT_Bin_21) chi2 58.134 NDF 16. Ten zero-integral histograms are omitted: (3,25) (3,26) (3,27) (3,28) (3,29) (4,31) (4,32) (4,33) (8,31) (8,32). 104 reported bins fail min(225 degrees, the acceptance populated width), including bin 1/1 at 75 degrees against the 195 degree acceptance width. (Q2_y_Bin_5)-(z_pT_Bin_2) is a coverage failure and is not excluded. A wide-limit cosine moves B from -0.979 to -1.473 and C from -0.146 to -0.305, but chi-squared only changes by 0.050 on NDF 3, so the points do not distinguish the two cosines. It stays omitted and was not given the nominal coefficients.",
+  "input_sha256": "a78edbc2341f347b6c4e804c96a23df6246b932db3d8fc8d200d8038c75f08c3",
+  "reference_sha256": "89ddc9ded188cac1b4276113bb174b7cde5c96c3494c8b1e59aba7eb1b68d1ae",
+  "reference_fit_sha256": "57caa844ed37cac727342c6f19c971a700f4d85c43f55f1cc9aac2ba3eae7976",
+  "fitted_root_sha256": "6c92a2a2da9e6e6114288c443f93c29b8fdf386b1e6fd7ee04b567cecacb6f26",
+  "fit_json_sha256": "0870553b6adac83505bfb1ec8d2deda19dd7134b4419f158e15f22d467cfbedd",
+  "reported_bin_keys_sha256": "f2b78c9eb9bee920a6085f8258e62c069aa793a2022002ddd3dc2277290a27b6",
+  "reported_ids": 269,
+  "fit_configuration": "Simple_RooUnfold_SelfContained.py --Use_TTree --fit --remake_fit --smear --save_json --fit_error_source histogram --fit_corrections Bayesian --unfolding_3D --reported_bin_keys reported_bin_keys.json --json_name fit.json --fit_init_file refine_init.py Q2-y 1 2 3 4 5 6 7 8 9 10 11 13 14 16. No --Apply_RC, no --Apply_BC, no --use_spline_init, no --Add_Uncertainties.",
+  "eligible": 155,
+  "zero_integral": 10,
+  "coverage": 104,
+  "excluded_reported_also_coverage": 23,
+  "overlay": "overlays/eS5o_worst12.png and overlays/eS5o_largest_dB.png"
+}
