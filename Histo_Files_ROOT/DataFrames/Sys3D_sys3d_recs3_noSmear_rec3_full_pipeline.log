@@ -702,3 +702,42 @@ FAIL [Only_3D-parallel] cut=cut_Complete_SIDIS_noSmear rc=1 wall=236878.1s
 [Only_3D-parallel] 
 [Only_3D-parallel]     
 --- end child output snippet ---
+
+===== Submit_Full_Histogram_Creation_Pipeline.py start 2026-12-07T20:15:21 name=Sys3D_sys3d_recs3_noSmear_rec3 mode=parallel email=none =====
+
+Submit_Full_Histogram_Creation_Pipeline.py ready.
+Execution repository: work_b (/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap)
+Data root: work_b (/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap)
+  name=Sys3D_sys3d_recs3_noSmear_rec3  mode=parallel  email=none  skip_acceptance=True  run_all_cuts=False  systematic_runs=False  matching_criteria=Bank  unsmeared=True  no_run_rho_weight=False  rho0_source=rho0_new
+  master log: /w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/Sys3D_sys3d_recs3_noSmear_rec3_full_pipeline.log
+  time log:   /w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/Sys3D_sys3d_recs3_noSmear_rec3_full_pipeline.time
+  default --jobs=1  overrides: jobs_2D=0  jobs_3D=56  jobs_5D=0  jobs_recw=0  jobs_iter1=0  jobs_Binning=0
+rho0_source for Acceptance: rho0_new
+
+=== Stage 1: Acceptance SKIPPED (-sa / -rac / defaults) ===
+  HPP cut=cut_Complete_SIDIS_noSmear: using child-script defaults
+
+=== Stage 2: Response-matrix products (Only_3D×56 when parallel) ===
+Phase-2 product job plan:
+  2D_Presentation: SKIPPED (jobs_2D=0)
+  Only_3D: jobs=56 (from --jobs_3D)
+  Only_5D: SKIPPED (jobs_5D=0)
+  RecW_Creation: SKIPPED (jobs_recw=0)
+  Iter1_AllWeights: SKIPPED (jobs_iter1=0)
+  Binning_Presentation_Only: SKIPPED (jobs_Binning=0)
+  CH4_Diagnostics: SKIPPED (jobs_ch4=0)
+  Delta_Phi_h: SKIPPED (jobs_dphi=0)
+  Only_1D: SKIPPED (jobs_1d=0)
+  Diagnostic_1D: SKIPPED (jobs_diag=0)
+
+Products for cut cut_Complete_SIDIS_noSmear matching=Bank unsmeared=True
+SKIP product 2D_Presentation for cut cut_Complete_SIDIS_noSmear (jobs_2D=0)
+SKIP product Only_5D for cut cut_Complete_SIDIS_noSmear (jobs_5D=0)
+SKIP product RecW_Creation for cut cut_Complete_SIDIS_noSmear (jobs_recw=0)
+SKIP product Iter1_AllWeights for cut cut_Complete_SIDIS_noSmear (jobs_iter1=0)
+SKIP product Binning_Presentation_Only for cut cut_Complete_SIDIS_noSmear (jobs_Binning=0)
+SKIP product CH4_Diagnostics for cut cut_Complete_SIDIS_noSmear (jobs_ch4=0)
+SKIP product Delta_Phi_h for cut cut_Complete_SIDIS_noSmear (jobs_dphi=0)
+SKIP product Only_1D for cut cut_Complete_SIDIS_noSmear (jobs_1d=0)
+SKIP product Diagnostic_1D for cut cut_Complete_SIDIS_noSmear (jobs_diag=0)
+CMD [Only_3D]: ./run_sidis_DataFrame_pipeline.py --data_root work_b -m parallel -cn cut_Complete_SIDIS_noSmear -n Only_3D_Sys3D_sys3d_recs3_noSmear_rec3_Bank_cut_Complete_SIDIS_noSmear_Response_Matrices --name_in *Final_Thesis_Files*.root *lundvpk*.root *lundrho*.root --unsmeared --matching_criteria Bank --run_rho_weight --no_make_2D_rho --no_make_2D --no_unfold_5D --jobs 56 --batch_output_dir /lustre24/expphy/volatile/clas12/richcap/RDataFrames_to_Delete_from_work/Only_3D_Sys3D_sys3d_recs3_noSmear_rec3_Bank_cut_Complete_SIDIS_noSmear_Response_Matrices_Final_Thesis_Files_11_28_2026 --run_subdir_name Only_3D_Sys3D_sys3d_recs3_noSmear_rec3_Bank_cut_Complete_SIDIS_noSmear_Response_Matrices_Final_Thesis_Files_11_28_2026 --slurm_mem 4GB --slurm_cpus 1 -crm Only_3D --campaign_worker_cap 56 --campaign_worker_name sys3d_recs3 --slurm_time 24:00:00 --batch_ids 2-3,111 --listed_batches_complete --merge_batch_ids 1-168 --replace_timeout_batches -scf sys3d_recs3_noSmear_rec3 --extra --run_rho_weight --reconstruction_weight recs --book_recw --cumulative_iteration 3 --recw_header /w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/RecW_Output/RecW_Tables.hpp --campaign_stream rec3
