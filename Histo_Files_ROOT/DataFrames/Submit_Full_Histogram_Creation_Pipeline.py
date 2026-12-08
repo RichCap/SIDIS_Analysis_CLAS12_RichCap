@@ -979,6 +979,8 @@ def build_pipeline_cmd(args, cut_name, product, pure_hpp, comb_hpp, mode=None, s
     recovery_ids = getattr(args, "recw_retry", {}).get(getattr(args, "recw_task", None))
     if((local_allweights or recovery_ids or (getattr(args, "recs3_only", False) and run_mode == "slurm")) and batch_output_dir is None):
         batch_output_dir, run_subdir_name = hybrid_batch_paths(args, cut_name, product)
+    batch_output_dir = getattr(args, "batch_output_dir", None) or batch_output_dir
+    run_subdir_name = getattr(args, "run_subdir_name", None) or run_subdir_name
     if(batch_output_dir not in [None, ""]):
         cmd.extend(["--batch_output_dir", str(batch_output_dir)])
     if(run_subdir_name not in [None, ""]):

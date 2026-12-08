@@ -132,6 +132,7 @@ def fill_commands(manifest, python):
                     slurm_time=manifest.get("phase1_slurm_time"),
                     merge_batch_ids=row.get("merge_batch_ids"),
                     replace_timeout_batches=bool(row.get("replace_timeout_batches")),
+                    run_mode=manifest.get("phase1_mode", "hybrid"),
                 )
         else:
             row["command"] = phase1_command(
@@ -1312,7 +1313,7 @@ def parse_args(argv):
     parser.add_argument("-p6b", "--pips6o_batch111", action="store_true")
     parser.add_argument("-sac", "--spline_amplitude_correction", default="auto", choices=["auto", "on", "off"])
     parser.add_argument("-ap2", "--archived_phase2", action="store_true")
-    parser.add_argument("-xu", "--execution", default=None, choices=["slurm", "local"])
+    parser.add_argument("-xu", "--execution", default=None, choices=["slurm", "local", "hybrid"], help="Fresh campaign Phase 1 execution, or archived Phase 2 execution (local/slurm).")
     parser.add_argument("-ci", "--check_inputs", action="store_true")
     parser.add_argument("-inr", "--include-non-nominal-rec2", "--include_non_nominal_rec2", dest="include_non_nominal_rec2", action="store_true")
     parser.add_argument("-src", "--source-campaign", "--source_campaign", dest="source_campaign", default=None)
@@ -1842,6 +1843,9 @@ def run_archived_if_selected(args):
         else:
             print("archived_phase2 requires --execution slurm or local", file=sys.stderr)
             return 1
+    if args.execution == "hybrid":
+        print("archived Phase 2 supports local or slurm execution", file=sys.stderr)
+        return 1
     if(args.execution == "slurm"):
         args.max_local_workers = 0
     elif(args.max_local_workers is None):
@@ -1989,6 +1993,12 @@ def main(argv=None):
         )
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
+        return 1
+    if manifest.get("fresh_streams"):
+        previous_mode = (resume_previous or {}).get("phase1_mode", "hybrid")
+        manifest["phase1_mode"] = "parallel" if args.execution == "local" else (args.execution or previous_mode)
+    elif args.execution is not None and not (manifest.get("recovery") and args.execution == "slurm"):
+        print("This Phase 1 campaign type does not support the requested execution override", file=sys.stderr)
         return 1
     retry_rows = None
     if(args.retry_missing_batches):

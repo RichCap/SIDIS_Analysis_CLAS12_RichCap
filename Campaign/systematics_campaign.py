@@ -55,28 +55,17 @@ def phase1_row(config_id, suffix, unsmeared=False):
 
 def phase1_configs():
     rows = [phase1_row("nominal", "")]
-    # Dropped 2026-11-24: existing DataFrames used electron momentum for this cut
-    # instead of the Groovy tight-pion PID decision.
+    # Dropped 2026-11-24: existing DataFrames used electron momentum for this cut instead of the Groovy tight-pion PID decision.
     # rows.append(phase1_row("chi2_strict_pip", "chi2_strict_pip"))
-    pairs = [
-        "dcfid_loose_el", "dcfid_tight_el",
-        "dcfid_loose_pip", "dcfid_tight_pip",
-        "pip_testdc_loose", "pip_testdc_tight",
-        "dcv_loose_el", "dcv_tight_el",
-        "dvz_loose_pip", "dvz_tight_pip",
-        "pcalvol_loose", "pcalvol_tight",
-        "ecband_loose_el", "ecband_tight_el",
-        "ecthr_loose_el", "ecthr_tight_el",
-        "dcfidref_loose_el", "dcfidref_tight_el",
-    ]
+    pairs = ["dcfid_loose_el", "dcfid_tight_el", "dcfid_loose_pip", "dcfid_tight_pip", "pip_testdc_loose", "pip_testdc_tight", "dcv_loose_el", "dcv_tight_el", "dvz_loose_pip", "dvz_tight_pip", "pcalvol_loose", "pcalvol_tight", "ecband_loose_el", "ecband_tight_el", "ecthr_loose_el", "ecthr_tight_el", "dcfidref_loose_el", "dcfidref_tight_el"]
     for suffix in pairs:
         rows.append(phase1_row(suffix, suffix))
     for sector in range(1, 7):
         rows.append(phase1_row("eS%do" % sector, "eS%do" % sector))
         # Dropped 2026-11-24: the pion-sector systematic was retired.
         # rows.append(phase1_row("pipS%do" % sector, "pipS%do" % sector))
-    for suffix in ["no_sector_pcal", "no_valerii_knockout"]:
-        rows.append(phase1_row(suffix, suffix))
+    # for suffix in ["no_sector_pcal", "no_valerii_knockout"]:
+    #     rows.append(phase1_row(suffix, suffix))
     rows.append(phase1_row("noSmear", "noSmear", unsmeared=True))
     return rows
 
@@ -98,10 +87,7 @@ def recovery_catalog():
 
 
 def phase2_branches():
-    return [
-        "BayesMinus1", "BayesPlus1", "Acc015", "Acc025",
-        "Phi12", "NoRho0",
-    ]
+    return ["BayesMinus1", "BayesPlus1", "Acc015", "Acc025", "Phi12", "NoRho0",]
 
 
 def nominal_iterations(q2y):
@@ -171,29 +157,7 @@ def nominal_sysregen_hpp(data_root):
 
 
 def phase1_command(python, submit_script, data_root, campaign, cap, config, hpp_pure, hpp_spline):
-    cmd = [
-        python, submit_script,
-        "-droot", data_root,
-        "-m", "hybrid",
-        "-mac", "Bank",
-        "-cn", config["cut"],
-        "-n", "Sys3D_%s" % config["id"],
-        "-sa",
-        "-hpf", hpp_pure,
-        "-hps", hpp_spline,
-        "-j", "1",
-        "-j3D", "1",
-        "-j2D", "0",
-        "-j5D", "0",
-        "-jBin", "0",
-        "-jch4", "0",
-        "-jdph", "0",
-        "-j1D", "0",
-        "-jdiag", "0",
-        "-cwc", str(cap),
-        "-cwn", campaign,
-        "-e", "none",
-    ]
+    cmd = [python, submit_script, "-droot", data_root, "-m", "hybrid", "-mac", "Bank", "-cn", config["cut"], "-n", "Sys3D_%s" % config["id"], "-sa", "-hpf", hpp_pure, "-hps", hpp_spline, "-j", "1", "-j3D", "1", "-j2D", "0", "-j5D", "0", "-jBin", "0", "-jch4", "0", "-jdph", "0", "-j1D", "0", "-jdiag", "0", "-cwc", str(cap), "-cwn", campaign, "-e", "none"]
     if(config["unsmeared"]):
         cmd.append("-us")
     return cmd
@@ -489,18 +453,18 @@ def summarize_fresh_retry(rows):
     return {"reused": reused, "scheduled": scheduled, "streams": streams, "timeouts": timeouts, "no_id": no_id, "baselines": baselines}
 
 
-def phase1_stream_command(python, submit_script, data_root, campaign, cap, config, stream, physics_spline_weights, spline_file, physics_iteration, stream_name, batch_ids, batch_output_dir, run_subdir_name, slurm_time=None, merge_batch_ids=None, replace_timeout_batches=False):
-    # One hybrid array. -sa skips legacy HPP generation. The persisted spline switch adds -csw only on baseline and rec2.
+def phase1_stream_command(python, submit_script, data_root, campaign, cap, config, stream, physics_spline_weights, spline_file, physics_iteration, stream_name, batch_ids, batch_output_dir, run_subdir_name, slurm_time=None, merge_batch_ids=None, replace_timeout_batches=False, run_mode="hybrid"):
+    # The shared ledger limits local workers across streams.
     cmd = [
         python, submit_script,
         "-droot", data_root,
-        "-m", "hybrid",
+        "-m", run_mode,
         "-mac", "Bank",
         "-cn", config["cut"],
         "-n", stream_name,
         "-sa",
         "-j", "1",
-        "-j3D", "1",
+        "-j3D", str(cap if run_mode == "parallel" else 1),
         "-j2D", "0",
         "-j5D", "0",
         "-jBin", "0",
@@ -517,6 +481,8 @@ def phase1_stream_command(python, submit_script, data_root, campaign, cap, confi
         "-bod", str(batch_output_dir),
         "-rsn", str(run_subdir_name),
     ]
+    if run_mode == "slurm":
+        cmd.append("-y")
     if(config["unsmeared"]):
         cmd.append("-us")
     if(stream == "rec2"):

@@ -1087,11 +1087,13 @@ def ledger_local_decision(args, batch_index, batch_output_dir):
     return decision
 
 
-def ledger_scan_for_batch(args, batch_output_dir, log_dir, num_batches, token):
+def ledger_scan_for_batch(args, batch_output_dir, log_dir, num_batches, token, running_indexes=()):
     # The slot is already reserved. Release it when this scan does not start a worker.
     selected = parse_batch_id_spec(getattr(args, "batch_ids", None), num_batches)
     for batch_index in range(1, int(num_batches) + 1):
         if((selected is not None) and (int(batch_index) not in selected)):
+            continue
+        if batch_index in running_indexes:
             continue
         if(ledger_local_decision(args, batch_index, batch_output_dir) != "launch"):
             continue
@@ -1121,7 +1123,7 @@ def run_ledger_parallel_batches(args, batch_output_dir, log_dir, num_batches, re
         if(token == LOCAL_SLOT_WAIT):
             time.sleep(1.0)
             continue
-        job = ledger_scan_for_batch(args, batch_output_dir, log_dir, num_batches, token)
+        job = ledger_scan_for_batch(args, batch_output_dir, log_dir, num_batches, token, {item["batch_index"] for item in running_jobs})
         if(job is None):
             scan_finished = True
             continue
@@ -1722,9 +1724,10 @@ def run_slurm_mode(args):
     with open(array_script, "w") as f:
         f.write(slurm_array_script_text(args, batch_output_dir, num_batches, selected))
 
+    merge_after_array = replace_listed or (getattr(args, "listed_batches_complete", False) and getattr(args, "merge_batch_ids", None) and not getattr(args, "skip_slurm_hadd", False))
     # Build hadd script. Listed-batch recovery does not use this loose dated hadd name.
     # It waits for the array and then calls hadd_response_batches, which keeps the _All.root merge.
-    if(not replace_listed):
+    if(not merge_after_array):
         merged_file = os.path.join(args.work_dir, f"SIDIS_epip_Response_Matrices_from_RDataFrames_{name_base}.root")
         with open(hadd_script, "w") as f:
             f.write("#!/bin/bash\n")
@@ -1741,16 +1744,16 @@ def run_slurm_mode(args):
             f.write(f'hadd -f {merged_file} {batch_output_dir}/*Batch*.root\n')
 
     os.chmod(array_script, 0o755)
-    if(not replace_listed):
+    if(not merge_after_array):
         os.chmod(hadd_script, 0o755)
 
     # Print scripts for review
     print(f"\n{color.BBLUE}[INFO]{color.END} Proposed SLURM array script:\n")
     with open(array_script) as f:
         print(f.read())
-    if(replace_listed and getattr(args, "defer_merge", False)):
+    if(merge_after_array and getattr(args, "defer_merge", False)):
         print(f"\n{color.BBLUE}[INFO]{color.END} Listed batches only. Merge is deferred.\n")
-    elif(replace_listed):
+    elif(merge_after_array):
         print(f"\n{color.BBLUE}[INFO]{color.END} Listed batches only. After the array finishes, the existing pipeline hadd merges every batch file.\n")
     elif(not getattr(args, "skip_slurm_hadd", False)):
         print(f"\n{color.BBLUE}[INFO]{color.END} Proposed SLURM hadd script:\n")
@@ -1775,16 +1778,16 @@ def run_slurm_mode(args):
 
     proc = subprocess.run(["sbatch", "--parsable", array_script], capture_output=True, text=True)
     array_id = proc.stdout.strip()
-    if(replace_listed and (proc.returncode != 0)):
+    if(merge_after_array and (proc.returncode != 0)):
         message = (proc.stderr or proc.stdout or "sbatch failed").strip()
         Crash_Report(args, crash_message="sbatch failed for the listed-batch array: %s" % message, continue_run=False)
-    if(replace_listed and (array_id.split(";")[0].strip() == "")):
+    if(merge_after_array and (array_id.split(";")[0].strip() == "")):
         Crash_Report(args, crash_message="sbatch did not return an array id for the listed-batch array", continue_run=False)
     Update_Email(args, update_message=f"{color.BGREEN}Submitted SLURM array job {array_id}{color.END}", verbose_override=True, no_time=True)
     if(array_id.split(";")[0].strip() not in [""]):
         record_histogram_submission(args, array_id)
 
-    if(replace_listed):
+    if(merge_after_array):
         # Do not submit the loose dated hadd script. hadd_response_batches keeps Update_Email, Crash_Report, and the _All.root merge.
         args.slurm_array_jobid = array_id.split(";")[0].strip()
         wait_for_remaining_slurm_tasks(args)
