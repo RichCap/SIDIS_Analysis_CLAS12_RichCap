@@ -137,3 +137,4 @@ Cpp_Simple_Unfold/Simple_Unfold
 *.grok
 Histo_Files_ROOT/DataFrames/First_Workflow_Test/
 Histo_Files_ROOT/DataFrames/Lundvpk_vs_rho0_new_Exclusive_Rho0_Comparison/
+.cursor/*
