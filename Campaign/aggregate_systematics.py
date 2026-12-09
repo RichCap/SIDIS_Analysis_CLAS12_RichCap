@@ -5,7 +5,12 @@ import json
 import math
 import os
 
-SOURCE_REDUCTIONS = ["per_variation_signed", "rms", "max_excursion", "envelope", "half_difference", "not_combined"]
+if(__package__):
+    from . import systematic_uncertainty_methods as methods
+else:
+    import systematic_uncertainty_methods as methods
+
+SOURCE_REDUCTIONS = methods.METHODS + ["per_variation_signed", "rms", "max_excursion", "envelope", "half_difference", "not_combined"]
 TOTAL_COMBINATIONS = ["quadrature", "none"]
 
 
@@ -50,9 +55,12 @@ def reduce_source(records, method):
         elif(method == "per_variation_signed"):
             up   = math.sqrt(sum([shift * shift for shift in shifts if(shift > 0)])) if(any(shift > 0 for shift in shifts)) else 0.0
             down = math.sqrt(sum([shift * shift for shift in shifts if(shift < 0)])) if(any(shift < 0 for shift in shifts)) else 0.0
-        elif(method == "rms"):
-            rms = math.sqrt(sum([shift * shift for shift in shifts]) / float(len(shifts))) if(shifts) else 0.0
-            up, down = rms, rms
+        elif(method == "corrected_sector_spread"):
+            items = [row["observables"][name] for row in records if(name in row["observables"])]
+            up, diagnostics = methods.corrected_sector_spread([item["variation"] for item in items], [item.get("stat_variation") for item in items])
+            down = up
+        elif(method in ("mean_absolute_shift", "single_absolute_shift", "rms")):
+            up = down = methods.reduce_shifts(shifts, method)
         elif(method == "max_excursion"):
             up   = max([shift for shift in shifts if(shift > 0)] or [0.0])
             down = min([shift for shift in shifts if(shift < 0)] or [0.0])
@@ -71,6 +79,8 @@ def reduce_source(records, method):
                 half = 0.5 * (max(shifts) - min(shifts))
                 up, down = half, half
         reduced[name] = {"up": up, "down": down, "shifts": shifts}
+        if(method == "corrected_sector_spread"):
+            reduced[name]["sector_statistics"] = diagnostics
     return reduced
 
 
@@ -92,7 +102,7 @@ def combine_sources(reduced_by_source, total_combination):
                 continue
             ups.append(piece["up"])
             downs.append(piece["down"])
-        if(total_combination == "none"):
+        if(total_combination == "none" or not ups):
             total[name] = {"up": None, "down": None}
         else:
             total[name] = {
@@ -147,14 +157,25 @@ def aggregate(variation_files, config):
         handle = open(path)
         variations.append(json.load(handle))
         handle.close()
+    if(len({record.get("bin") for record in variations}) > 1):
+        raise ValueError("Use aggregate_campaign for multiple bins. This reducer accepts one bin at a time.")
     by_source = {}
     for record in variations:
-        by_source.setdefault(record["source"], []).append(record)
+        source = record["source"]
+        if(source == "acceptance_method" and config.get("uncertainty_methods", "current") == "current"):
+            aliases = {"BinByBin": "acceptance_bin_by_bin", "bin_by_bin": "acceptance_bin_by_bin", "5D": "acceptance_5d"}
+            source = aliases[record["variation"]]
+        by_source.setdefault(source, []).append(record)
     default_method = config.get("default_source_reduction", "per_variation_signed")
     per_source = config.get("source_reduction", {})
     reduced = {}
     for source, records in by_source.items():
-        method = per_source.get(source, default_method)
+        configured = per_source.get(source)
+        if(source in ("acceptance_bin_by_bin", "acceptance_5d") and configured is None):
+            configured = per_source.get("acceptance_method")
+        method = methods.resolve_source_method(source, config.get("uncertainty_methods", "current"), configured or default_method)
+        if(configured == "not_combined"):
+            method = configured
         reduced[source] = reduce_source(records, method)
         reduced[source]["_method"] = method
     total = combine_sources(
@@ -202,11 +223,13 @@ def main():
     parser.add_argument("-g", "--config", default=None, help="aggregation_config.json")
     parser.add_argument("-o", "--output", default="systematics/total.json", help="Machine-readable total. A .txt report is written beside it.")
     parser.add_argument("-t", "--self_test", action="store_true", help="Run the reducer checks and exit.")
+    methods.add_method_argument(parser)
     args = parser.parse_args()
     if(args.self_test):
         self_test()
         return
     config = load_config(args.config)
+    config["uncertainty_methods"] = args.uncertainty_methods
     variations, reduced, total = aggregate(args.variation_file, config)
     write_report(args.output, variations, reduced, total, config)
     print(args.output)

@@ -27,14 +27,14 @@
   "bc_systematic_variation": null,
   "sources": {
     "particle_match": {"earliest_stage": "response", "comparison": "fitted_moments", "default_reduction": "per_variation_signed"},
-    "acceptance_threshold": {"earliest_stage": "unfold_3d", "comparison": "fitted_moments", "default_reduction": "per_variation_signed"},
+    "acceptance_threshold": {"earliest_stage": "unfold_3d", "comparison": "fitted_moments", "default_reduction": "mean_absolute_shift"},
     "phi_merge": {"earliest_stage": "unfold_3d", "comparison": "fitted_moments", "default_reduction": "per_variation_signed"},
     "missing_mass": {"earliest_stage": "response", "comparison": "fitted_moments", "default_reduction": "per_variation_signed"},
     "fiducial": {"earliest_stage": "response", "comparison": "fitted_moments", "default_reduction": "per_variation_signed"},
     "acceptance_weight": {"earliest_stage": "response", "comparison": "asymmetric_bar", "default_reduction": "per_variation_signed"},
     "background_source": {"earliest_stage": "unfold_3d", "comparison": "fitted_moments", "default_reduction": "per_variation_signed"},
-    "dimension": {"earliest_stage": "unfold_3d", "comparison": "fitted_moments", "default_reduction": "per_variation_signed"},
-    "correction_method": {"earliest_stage": "unfold_3d", "comparison": "fitted_moments", "default_reduction": "per_variation_signed"},
+    "dimension": {"earliest_stage": "unfold_3d", "comparison": "fitted_moments", "default_reduction": "single_absolute_shift"},
+    "correction_method": {"earliest_stage": "unfold_3d", "comparison": "fitted_moments", "default_reduction": "single_absolute_shift"},
     "bc_subdivision": {"earliest_stage": "bc", "comparison": "rank_then_one_pair", "default_reduction": "not_combined"},
     "diagnostic_matching": {"earliest_stage": "diagnostic_background", "comparison": "excluded", "default_reduction": "not_combined"}
   }

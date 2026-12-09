@@ -11,6 +11,7 @@ import shutil
 import subprocess
 
 import rebuild_final_systematic_budget as base
+from Campaign import systematic_uncertainty_methods as methods
 
 CAMP = base.CAMP
 REF = os.path.join(CAMP, "refinement_20261108")
@@ -85,22 +86,24 @@ def mean_abs(maps, letter):
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Rebuild the systematic budget with the 135 degree coverage cut.")
-    parser.add_argument("-c", "--coverage", default=COVERAGE_PATH)
-    parser.add_argument("-p", "--preserved_budget", default=PRESERVED_BUDGET)
-    parser.add_argument("-s", "--preserved_shares", default=PRESERVED_SHARES)
-    parser.add_argument("-n", "--preserved_norm", default=PRESERVED_NORM)
-    parser.add_argument("-r", "--reproduce_dir", default=REPRODUCE_DIR)
-    parser.add_argument("-o", "--output", default=OUT)
-    parser.add_argument("-x", "--exclude_sources", default="", help="Comma-separated budget keys to leave out. chi2_pid and acceptance_reweighting are the known keys.")
+    parser.add_argument("-c", "--coverage", default=COVERAGE_PATH, help="Input coverage scan JSON.")
+    parser.add_argument("-p", "--preserved_budget", default=PRESERVED_BUDGET, help="Archived budget for the legacy reproduction check.")
+    parser.add_argument("-s", "--preserved_shares", default=PRESERVED_SHARES, help="Archived source shares for the legacy reproduction check.")
+    parser.add_argument("-n", "--preserved_norm", default=PRESERVED_NORM, help="Normalized baseline for the fit values and statistical errors.")
+    parser.add_argument("-r", "--reproduce_dir", default=REPRODUCE_DIR, help="Destination for the historical unfiltered replay.")
+    parser.add_argument("-o", "--output", default=OUT, help="Directory for the rebuilt budget and its audits.")
+    parser.add_argument("-x", "--exclude_sources", default="", help="Comma-separated budget keys to leave out. Use acceptance_bin_by_bin and acceptance_5d separately or acceptance_method for both.")
     parser.add_argument("-sr", "--skip_reproduction", action="store_true", help="Do not rebuild or consume the reproduction budget.")
     parser.add_argument("-nl", "--no_write_live", action="store_true", help="Do not write corrected/spline/normalized_bc.json.")
     parser.add_argument("-no", "--normalized_out", default="", help="Write a version normalized JSON here. Does not replace the live file.")
     parser.add_argument("-co", "--comparison_only", action="store_true", help="Rewrite the comparison and provenance baseline from saved budget files. Does not aggregate.")
     parser.add_argument("-cb", "--comparison_baseline_budget", default="", help="Budget JSON used as the comparison baseline.")
     parser.add_argument("-cs", "--comparison_baseline_shares", default="", help="Share JSON used as the comparison baseline.")
-    parser.add_argument("-sk", "--sector_kinds", default="electron,pion", help="Sector populations to aggregate. electron,pion is the mixed study. electron keeps only eS1o--eS6o.")
+    parser.add_argument("-sk", "--sector_kinds", default="electron,pion", help="Sector populations to aggregate. electron,pion evaluates two separate populations in current mode. electron keeps only eS1o--eS6o.")
     parser.add_argument("-rr", "--refinement_root", default="", help="Spline fit root. The default is refinement_20261108.")
     parser.add_argument("-ur", "--unweighted_root", default="", help="Unweighted fit root. The default is the spline refinement root.")
+    parser.add_argument("-bk", "--bin_keys", help="Restrict output to a JSON pairs list of reported bin keys. The full live normalization is left untouched.")
+    methods.add_method_argument(parser)
     return parser.parse_args()
 
 
@@ -112,9 +115,10 @@ def coverage_fails(record):
 
 def load_coverage(path):
     payload = json.load(open(path))
+    payload["jobs_path"] = base.campaign_path(payload["jobs_path"])
     by_fit = {}
     for item in payload["inputs"]:
-        by_fit[os.path.abspath(item["fit_json"])] = item
+        by_fit[base.campaign_path(item["fit_json"])] = item
     return payload, by_fit
 
 
@@ -141,8 +145,24 @@ def same_number(left, right):
     return abs(float(left) - float(right)) <= 1.0e-9
 
 
-EXCLUDED_FIT = {
+ACCEPTANCE_FITS = {
+    "sampling_fraction": ["spline/ecband_el/loose/fit.json", "spline/ecband_el/tight/fit.json"],
+    "pcal_ep": ["spline/ecthr_el/loose/fit.json", "spline/ecthr_el/tight/fit.json"],
+    "electron_vz": ["spline/dcv_el/loose/fit.json", "spline/dcv_el/tight/fit.json"],
+    "pcal_volume": ["spline/pcalvol/loose/fit.json", "spline/pcalvol/tight/fit.json"],
     "chi2_pid": ["spline/chi2_strict_pip/chi2_strict_pip/fit.json"],
+    "vertex_separation": ["spline/dvz_pip/loose/fit.json", "spline/dvz_pip/tight/fit.json"],
+    "electron_dc_edges": ["spline/dcfid_el/loose/fit.json", "spline/dcfid_el/tight/fit.json"],
+    "pion_dc_edges": ["spline/dcfid_pip/loose/fit.json", "spline/dcfid_pip/tight/fit.json"],
+    "pcal_dead": ["spline/no_valerii_knockout/no_valerii_knockout/fit.json"],
+    "sector_pcal": ["spline/no_sector_pcal/no_sector_pcal/fit.json"],
+    "electron_dc_refinement": ["spline/dcfidref_el/loose/fit.json", "spline/dcfidref_el/tight/fit.json"],
+    "pion_dc_extra": ["spline/no_pip_testdc/no_pip_testdc/fit.json"],
+    "phi_binning": ["spline/phi_bins/Phi12/fit.json"],
+    "momentum_smearing": ["spline/noSmear/noSmear/fit.json"],
+    "exclusive_rho0": ["spline/rho0_subtraction/NoRho0/fit.json"],
+    "acceptance_threshold": ["spline/acceptance_threshold/Acc015/fit.json", "spline/acceptance_threshold/Acc025/fit.json"],
+    "bayes_iterations": ["spline/bayes_iteration/BayesMinus1/fit.json", "spline/bayes_iteration/BayesPlus1/fit.json"],
     "acceptance_reweighting": ["spline/acceptance_reweighting/AccSpline/fit.json"],
 }
 
@@ -156,10 +176,12 @@ def selected_sector_kinds(text):
         return ["electron", "pion"]
     if(got == set(["electron"])):
         return ["electron"]
+    if(got == {"pion"}):
+        return ["pion"]
     raise SystemExit("unsupported sector kinds %s" % names)
 
 
-def aggregate(drop_by_path, out_dir, write_live, preserved_norm, known_fits, status_label, excluded_sources=None, sector_kinds=None):
+def aggregate(drop_by_path, out_dir, write_live, preserved_norm, known_fits, status_label, excluded_sources=None, sector_kinds=None, mode="current", bin_keys=None):
     before = protected_hashes()
     os.makedirs(out_dir, exist_ok=True)
     kept_by_path = {}
@@ -167,10 +189,16 @@ def aggregate(drop_by_path, out_dir, write_live, preserved_norm, known_fits, sta
         excluded_sources = []
     excluded = set(excluded_sources)
     excluded_paths = set()
-    for name in excluded:
-        if(name not in EXCLUDED_FIT):
+    if("acceptance_method" in excluded):
+        excluded.update(["acceptance_bin_by_bin", "acceptance_5d"])
+    optional = {"rc_model", "bc_sampling", "spline_bc", "physics_injection", "acceptance_method", "acceptance_bin_by_bin", "acceptance_5d", "sector", "electron_sector", "pion_sector"}
+    for name in excluded - optional:
+        if(name not in ACCEPTANCE_FITS):
             raise SystemExit("unknown excluded source %s" % name)
-        for relative in EXCLUDED_FIT[name]:
+        paths = ACCEPTANCE_FITS[name]
+        if(name == "pion_dc_extra"):
+            paths = methods.polygon_paths(REF, paths[0], mode)
+        for relative in paths:
             excluded_paths.add(os.path.abspath(os.path.join(REF, relative)))
 
     def omit_coverage(path, shifts):
@@ -225,6 +253,10 @@ def aggregate(drop_by_path, out_dir, write_live, preserved_norm, known_fits, sta
     if(set(current) != set(archive)):
         raise SystemExit("live normalized bins and the archived A0 bins differ")
 
+    if(bin_keys is not None):
+        if(not bin_keys or not bin_keys.issubset(nominal_bc) or write_live):
+            raise ValueError("A nonempty subset of stored bins and a separate output are required")
+        nominal_bc, bayes, archive, current, unw_bayes, old_bc = [{key: cell for key, cell in data.items() if(key in bin_keys)} for data in (nominal_bc, bayes, archive, current, unw_bayes, old_bc)]
     scale = {}
     scale_if_new_raw = {}
     for key, cell in old_bc.items():
@@ -264,49 +296,55 @@ def aggregate(drop_by_path, out_dir, write_live, preserved_norm, known_fits, sta
         for rel in relatives:
             path = os.path.join(REF, rel)
             cells = load_key(path, KEY_BAYES)
+            if(mode == "current"):
+                cells = {key: cell for key, cell in cells.items() if(methods.eligible(cell))}
             shifts = omit_coverage(path, base.pair_shifts(bayes, cells, scale, phi_half=phi_half))
             check_scaled_shift(path, bayes, cells, scale, shifts, phi_half)
             maps.append(shifts)
             used.append(path)
-        per_bin, counts = base.family_rms(maps)
+        per_bin, counts = methods.reduce_shift_maps(name, maps, mode)
         pairs.append((name, per_bin, counts, used))
         signed[name] = maps
 
-    add_acceptance("sampling_fraction", ["spline/ecband_el/loose/fit.json", "spline/ecband_el/tight/fit.json"])
-    add_acceptance("pcal_ep", ["spline/ecthr_el/loose/fit.json", "spline/ecthr_el/tight/fit.json"])
-    add_acceptance("electron_vz", ["spline/dcv_el/loose/fit.json", "spline/dcv_el/tight/fit.json"])
-    add_acceptance("pcal_volume", ["spline/pcalvol/loose/fit.json", "spline/pcalvol/tight/fit.json"])
-    add_acceptance("chi2_pid", ["spline/chi2_strict_pip/chi2_strict_pip/fit.json"])
-    add_acceptance("vertex_separation", ["spline/dvz_pip/loose/fit.json", "spline/dvz_pip/tight/fit.json"])
-    add_acceptance("electron_dc_edges", ["spline/dcfid_el/loose/fit.json", "spline/dcfid_el/tight/fit.json"])
-    add_acceptance("pion_dc_edges", ["spline/dcfid_pip/loose/fit.json", "spline/dcfid_pip/tight/fit.json"])
-    add_acceptance("pcal_dead", ["spline/no_valerii_knockout/no_valerii_knockout/fit.json"])
-    add_acceptance("sector_pcal", ["spline/no_sector_pcal/no_sector_pcal/fit.json"])
-    add_acceptance("electron_dc_refinement", ["spline/dcfidref_el/loose/fit.json", "spline/dcfidref_el/tight/fit.json"])
-    add_acceptance("pion_dc_extra", ["spline/no_pip_testdc/no_pip_testdc/fit.json"])
-    add_acceptance("phi_binning", ["spline/phi_bins/Phi12/fit.json"], phi_half=True)
-    add_acceptance("momentum_smearing", ["spline/noSmear/noSmear/fit.json"])
-    add_acceptance("exclusive_rho0", ["spline/rho0_subtraction/NoRho0/fit.json"])
-    add_acceptance("acceptance_threshold", ["spline/acceptance_threshold/Acc015/fit.json", "spline/acceptance_threshold/Acc025/fit.json"])
-    add_acceptance("bayes_iterations", ["spline/bayes_iteration/BayesMinus1/fit.json", "spline/bayes_iteration/BayesPlus1/fit.json"])
-    add_acceptance("acceptance_reweighting", ["spline/acceptance_reweighting/AccSpline/fit.json"])
+    for name, relatives in ACCEPTANCE_FITS.items():
+        if(name == "pion_dc_extra"):
+            relatives = methods.polygon_paths(REF, relatives[0], mode)
+        add_acceptance(name, relatives, phi_half=(name == "phi_binning"))
 
+    bin_shifts, five_shifts = {}, {}
     path_bin = os.path.join(REF, "spline", "correction_method", "BinByBin", "fit.json")
-    bin_cells = load_key(path_bin, KEY_BIN)
-    bin_shifts = omit_coverage(path_bin, base.pair_shifts(bayes, bin_cells, scale))
-    check_scaled_shift(path_bin, bayes, bin_cells, scale, bin_shifts, False)
+    if("acceptance_bin_by_bin" not in excluded):
+        bin_cells = load_key(path_bin, KEY_BIN)
+        bin_shifts = omit_coverage(path_bin, base.pair_shifts(bayes, bin_cells, scale))
+        check_scaled_shift(path_bin, bayes, bin_cells, scale, bin_shifts, False)
     path_5d = os.path.join(UNW, "unweighted", "dimension", "5D", "fit.json")
-    five_cells = load_key(path_5d, KEY_5D)
-    five_shifts = omit_coverage(path_5d, base.pair_shifts(unw_bayes, five_cells, scale_unw))
-    check_scaled_shift(path_5d, unw_bayes, five_cells, scale_unw, five_shifts, False)
-    acceptance, acceptance_counts = base.family_rms([bin_shifts, five_shifts])
-    pairs.append(("acceptance_method", acceptance, acceptance_counts, [path_bin, path_5d, path_bayes, path_unw]))
-    signed["acceptance_method"] = [bin_shifts, five_shifts]
-    signed["acceptance_bin_by_bin"] = [bin_shifts]
-    signed["acceptance_5d"] = [five_shifts]
+    if("acceptance_5d" not in excluded):
+        five_cells = load_key(path_5d, KEY_5D)
+        five_shifts = omit_coverage(path_5d, base.pair_shifts(unw_bayes, five_cells, scale_unw))
+        check_scaled_shift(path_5d, unw_bayes, five_cells, scale_unw, five_shifts, False)
+    if("acceptance_bin_by_bin" in excluded):
+        excluded_paths.add(path_bin)
+    if("acceptance_5d" in excluded):
+        excluded_paths.add(path_5d)
+    if(mode == "legacy_rms" and (bin_shifts or five_shifts)):
+        acceptance, acceptance_counts = base.family_rms([bin_shifts, five_shifts])
+        inputs = ([path_bin] if(bin_shifts) else []) + ([path_5d] if(five_shifts) else [])
+        pairs.append(("acceptance_method", acceptance, acceptance_counts, inputs + [path_bayes, path_unw]))
+        signed["acceptance_method"] = [bin_shifts, five_shifts]
+        signed["acceptance_bin_by_bin"] = [bin_shifts]
+        signed["acceptance_5d"] = [five_shifts]
+    elif(mode == "current"):
+        for name, shifts, paths in (("acceptance_bin_by_bin", bin_shifts, [path_bin, path_bayes]), ("acceptance_5d", five_shifts, [path_5d, path_unw])):
+            if(name in excluded):
+                continue
+            piece, counts = methods.reduce_shift_maps(name, [shifts])
+            pairs.append((name, piece, counts, paths))
+            signed[name] = [shifts]
 
     sector_exclusions = base.load_sector_exclusions()
     sector_maps = []
+    populations = {}
+    sector_statistics = {}
     sector_kept_by_id = {}
     sector_paths = []
     sector_quality_omitted = []
@@ -319,7 +357,8 @@ def aggregate(drop_by_path, out_dir, write_live, preserved_norm, known_fits, sta
     active_sector_ids = []
     if(sector_kinds is None):
         sector_kinds = ["electron", "pion"]
-    selected_kinds = set(sector_kinds)
+    selected_kinds = {kind for kind in sector_kinds if(kind + "_sector" not in excluded and "sector" not in excluded)}
+    sector_kinds = [kind for kind in sector_kinds if(kind in selected_kinds)]
     kind_folders = (
         ("electron", "eS", "electron_sector"),
         ("pion", "pipS", "pion_sector"),
@@ -366,16 +405,30 @@ def aggregate(drop_by_path, out_dir, write_live, preserved_norm, known_fits, sta
                 sector_kept_keys.add(key)
                 sector_shift_rows.append((var_id, key, shift))
             sector_maps.append(kept)
+            source = "sector" if(kind == "eS") else "pion_sector"
+            fits, paths, maps = populations.setdefault(source, ({}, [], []))
+            paths.append(path)
+            maps.append(kept)
+            for key in kept:
+                fits.setdefault(key, []).append(cells[key])
             sector_kept_by_id[var_id] = set(kept.keys())
             kept_by_path[os.path.abspath(path)] = sector_kept_keys
     sector_unmatched = []
     for var_id, listed in sector_exclusions.items():
         for key in listed:
-            if(key not in bayes):
+            if(key not in bayes and (bin_keys is None or key in bin_keys)):
                 sector_unmatched.append("%s %s" % (var_id, key))
-    sector, sector_counts = base.family_rms(sector_maps)
-    pairs.append(("sector", sector, sector_counts, sector_paths))
-    signed["sector"] = sector_maps
+    if(mode == "legacy_rms" and sector_maps):
+        sector, sector_counts = base.family_rms(sector_maps)
+        pairs.append(("sector", sector, sector_counts, sector_paths))
+        signed["sector"] = sector_maps
+    else:
+        sector = {}
+        for source, (fits, paths, maps) in populations.items():
+            piece, counts, sector_statistics[source] = methods.sector_maps(fits, scale)
+            sector.update(piece)
+            pairs.append((source, piece, counts, paths))
+            signed[source] = maps
     print("sector missing stored fits: %d" % len(sector_missing))
     print("sector present but unusable: %d" % len(sector_present_unusable))
     print("sector quality omissions: %d" % len(sector_quality_omitted))
@@ -390,91 +443,104 @@ def aggregate(drop_by_path, out_dir, write_live, preserved_norm, known_fits, sta
             if("/pion_sector/" in kept_path):
                 raise SystemExit("pion sector entered the kept set: %s" % kept_path)
 
-    path_sf0 = os.path.join(REF, "spline", "rc_model", "rc_sf0", "fit.json")
-    path_sf2 = os.path.join(REF, "spline", "rc_model", "rc_sf2", "fit.json")
-    sf0 = load_key(path_sf0, KEY_RC)
-    sf2 = load_key(path_sf2, KEY_RC)
-    rc_base = load_key(path_rc, KEY_RC)
-    rc_maps = [
-        omit_coverage(path_sf0, base.pair_shifts(rc_base, sf0, scale)),
-        omit_coverage(path_sf2, base.pair_shifts(rc_base, sf2, scale)),
-    ]
-    check_scaled_shift(path_sf0, rc_base, sf0, scale, rc_maps[0], False)
-    check_scaled_shift(path_sf2, rc_base, sf2, scale, rc_maps[1], False)
-    rc_piece, rc_counts = base.family_rms(rc_maps)
-    pairs.append(("rc_model", rc_piece, rc_counts, [path_sf0, path_sf2, path_rc]))
-    signed["rc_model"] = rc_maps
+    if(known_fits is not None):
+        for path in known_fits:
+            if(any("/" + name + "/" in path for name in ("rc_model", "spline_bc", "bc_sampling") if(name in excluded))):
+                excluded_paths.add(path)
+    if("physics_injection" in excluded):
+        excluded_paths.add(path_unw_bc)
+    if("rc_model" not in excluded):
+        path_sf0 = os.path.join(REF, "spline", "rc_model", "rc_sf0", "fit.json")
+        path_sf2 = os.path.join(REF, "spline", "rc_model", "rc_sf2", "fit.json")
+        sf0 = load_key(path_sf0, KEY_RC)
+        sf2 = load_key(path_sf2, KEY_RC)
+        rc_base = load_key(path_rc, KEY_RC)
+        if(bin_keys is not None):
+            rc_base = {key: row for key, row in rc_base.items() if(key in bin_keys)}
+        rc_maps = [
+            omit_coverage(path_sf0, base.pair_shifts(rc_base, sf0, scale)),
+            omit_coverage(path_sf2, base.pair_shifts(rc_base, sf2, scale)),
+        ]
+        check_scaled_shift(path_sf0, rc_base, sf0, scale, rc_maps[0], False)
+        check_scaled_shift(path_sf2, rc_base, sf2, scale, rc_maps[1], False)
+        rc_piece, rc_counts = base.family_rms(rc_maps)
+        pairs.append(("rc_model", rc_piece, rc_counts, [path_sf0, path_sf2, path_rc]))
+        signed["rc_model"] = rc_maps
 
-    kin_names = [
-        "sub_phi_5", "sub_phi_7", "sub_phi_9",
-        "sub_pt_3", "sub_pt_5", "sub_pt_7",
-        "sub_q2_3", "sub_q2_5", "sub_q2_7",
-        "sub_y_3", "sub_y_5", "sub_y_7",
-        "sub_z_3", "sub_z_5", "sub_z_7",
-    ]
-    kin_maps = []
-    kin_paths = []
-    kin_by_name = {}
-    for name in kin_names:
-        path = os.path.join(REF, "spline", "bc_sampling", name, "fit.json")
-        cells = load_key(path, KEY_BC)
-        shifts = omit_coverage(path, base.pair_shifts(nominal_bc, cells, scale))
-        check_scaled_shift(path, nominal_bc, cells, scale, shifts, False)
-        kin_maps.append(shifts)
-        kin_paths.append(path)
-        kin_by_name[name] = shifts
-    kin_piece, kin_counts = base.family_rms(kin_maps)
-    pairs.append(("bc_sampling", kin_piece, kin_counts, kin_paths))
-    signed["bc_sampling"] = kin_maps
+    if("bc_sampling" not in excluded):
+        kin_names = [
+            "sub_phi_5", "sub_phi_7", "sub_phi_9",
+            "sub_pt_3", "sub_pt_5", "sub_pt_7",
+            "sub_q2_3", "sub_q2_5", "sub_q2_7",
+            "sub_y_3", "sub_y_5", "sub_y_7",
+            "sub_z_3", "sub_z_5", "sub_z_7",
+        ]
+        kin_maps = []
+        kin_paths = []
+        kin_by_name = {}
+        for name in kin_names:
+            path = os.path.join(REF, "spline", "bc_sampling", name, "fit.json")
+            cells = load_key(path, KEY_BC)
+            shifts = omit_coverage(path, base.pair_shifts(nominal_bc, cells, scale))
+            check_scaled_shift(path, nominal_bc, cells, scale, shifts, False)
+            kin_maps.append(shifts)
+            kin_paths.append(path)
+            kin_by_name[name] = shifts
+        kin_piece, kin_counts = base.family_rms(kin_maps)
+        pairs.append(("bc_sampling", kin_piece, kin_counts, kin_paths))
+        signed["bc_sampling"] = kin_maps
 
-    path_spline = os.path.join(REF, "spline", "spline_bc", "bcs_spline", "fit.json")
-    spline_cells = load_key(path_spline, KEY_BC)
-    spline_map = omit_coverage(path_spline, base.pair_shifts(nominal_bc, spline_cells, scale))
-    check_scaled_shift(path_spline, nominal_bc, spline_cells, scale, spline_map, False)
-    spline_piece, spline_counts = base.family_rms([spline_map])
-    pairs.append(("spline_bc", spline_piece, spline_counts, [path_spline, path_bc]))
-    signed["spline_bc"] = [spline_map]
+    if("spline_bc" not in excluded):
+        path_spline = os.path.join(REF, "spline", "spline_bc", "bcs_spline", "fit.json")
+        spline_cells = load_key(path_spline, KEY_BC)
+        spline_map = omit_coverage(path_spline, base.pair_shifts(nominal_bc, spline_cells, scale))
+        check_scaled_shift(path_spline, nominal_bc, spline_cells, scale, spline_map, False)
+        spline_piece, spline_counts = methods.reduce_shift_maps("spline_bc", [spline_map], mode)
+        pairs.append(("spline_bc", spline_piece, spline_counts, [path_spline, path_bc]))
+        signed["spline_bc"] = [spline_map]
 
-    injection = {}
-    injection_file = {}
-    injection_archive = {}
-    for key in nominal_bc:
-        if((key not in unw_bc) or (key not in scale_unw) or (key not in unw_norm)):
-            continue
-        new_a0 = float(nominal_bc[key]["Fit_Par_A"]) * scale[key]
-        unw_a0 = float(unw_bc[key]["Fit_Par_A"]) * scale_unw[key]
-        injection[key] = {
-            "A": new_a0 - unw_a0,
-            "B": float(nominal_bc[key]["Fit_Par_B"]) - float(unw_bc[key]["Fit_Par_B"]),
-            "C": float(nominal_bc[key]["Fit_Par_C"]) - float(unw_bc[key]["Fit_Par_C"]),
-        }
-        injection_file[key] = {"A": new_a0 - float(unw_norm[key]["Fit_Par_A"])}
-        injection_archive[key] = {"A": float(archive[key]["Fit_Par_A"]) - float(unw_norm[key]["Fit_Par_A"])}
-    unw_bc_absolute = os.path.abspath(path_unw_bc)
-    if((known_fits is not None) and (unw_bc_absolute not in known_fits)):
-        raise SystemExit("variation fit is not in the coverage scan: %s" % path_unw_bc)
-    injection_banned = drop_by_path.get(unw_bc_absolute, set())
-    if(len(injection_banned) > 0):
-        injection = {key: value for key, value in injection.items() if(key not in injection_banned)}
-    kept_by_path[unw_bc_absolute] = set(injection.keys())
-    if(len(injection) > 0):
-        injection_key = sorted(injection.keys())[0]
-        scaled_a = (float(nominal_bc[injection_key]["Fit_Par_A"]) * scale[injection_key]) - (float(unw_bc[injection_key]["Fit_Par_A"]) * scale_unw[injection_key])
-        raw_a = float(nominal_bc[injection_key]["Fit_Par_A"]) - float(unw_bc[injection_key]["Fit_Par_A"])
-        if(abs(injection[injection_key]["A"] - scaled_a) > 1.0e-8):
-            raise SystemExit("physics-injection A is not the normalized difference")
-        if((abs(raw_a - scaled_a) > 1.0e-6) and (abs(injection[injection_key]["A"] - raw_a) <= 1.0e-8)):
-            raise SystemExit("physics-injection A was copied without the A0 scale")
-    injection_piece, injection_counts = base.family_rms([injection])
-    pairs.append(("physics_injection", injection_piece, injection_counts, [path_now, path_unw_norm, path_bc, path_unw_bc]))
-    signed["physics_injection"] = [injection]
-    injection_gap = 0.0
-    archive_gap = 0.0
-    for key, row in injection.items():
-        injection_gap = max(injection_gap, abs(row["A"] - injection_file[key]["A"]))
-        archive_gap = max(archive_gap, abs(row["A"] - injection_archive[key]["A"]))
-    print("max |refined-BC injection A minus stored-unweighted-file injection A|: %.6g" % injection_gap)
-    print("max |refined-BC injection A minus archived-spline injection A|: %.6g" % archive_gap)
+    injection_gap = archive_gap = None
+    if("physics_injection" not in excluded):
+        injection = {}
+        injection_file = {}
+        injection_archive = {}
+        for key in nominal_bc:
+            if((key not in unw_bc) or (key not in scale_unw) or (key not in unw_norm)):
+                continue
+            new_a0 = float(nominal_bc[key]["Fit_Par_A"]) * scale[key]
+            unw_a0 = float(unw_bc[key]["Fit_Par_A"]) * scale_unw[key]
+            injection[key] = {
+                "A": new_a0 - unw_a0,
+                "B": float(nominal_bc[key]["Fit_Par_B"]) - float(unw_bc[key]["Fit_Par_B"]),
+                "C": float(nominal_bc[key]["Fit_Par_C"]) - float(unw_bc[key]["Fit_Par_C"]),
+            }
+            injection_file[key] = {"A": new_a0 - float(unw_norm[key]["Fit_Par_A"])}
+            injection_archive[key] = {"A": float(archive[key]["Fit_Par_A"]) - float(unw_norm[key]["Fit_Par_A"])}
+        unw_bc_absolute = os.path.abspath(path_unw_bc)
+        if((known_fits is not None) and (unw_bc_absolute not in known_fits)):
+            raise SystemExit("variation fit is not in the coverage scan: %s" % path_unw_bc)
+        injection_banned = drop_by_path.get(unw_bc_absolute, set())
+        if(len(injection_banned) > 0):
+            injection = {key: value for key, value in injection.items() if(key not in injection_banned)}
+        kept_by_path[unw_bc_absolute] = set(injection.keys())
+        if(len(injection) > 0):
+            injection_key = sorted(injection.keys())[0]
+            scaled_a = (float(nominal_bc[injection_key]["Fit_Par_A"]) * scale[injection_key]) - (float(unw_bc[injection_key]["Fit_Par_A"]) * scale_unw[injection_key])
+            raw_a = float(nominal_bc[injection_key]["Fit_Par_A"]) - float(unw_bc[injection_key]["Fit_Par_A"])
+            if(abs(injection[injection_key]["A"] - scaled_a) > 1.0e-8):
+                raise SystemExit("physics-injection A is not the normalized difference")
+            if((abs(raw_a - scaled_a) > 1.0e-6) and (abs(injection[injection_key]["A"] - raw_a) <= 1.0e-8)):
+                raise SystemExit("physics-injection A was copied without the A0 scale")
+        injection_piece, injection_counts = methods.reduce_shift_maps("physics_injection", [injection], mode)
+        pairs.append(("physics_injection", injection_piece, injection_counts, [path_now, path_unw_norm, path_bc, path_unw_bc]))
+        signed["physics_injection"] = [injection]
+        injection_gap = 0.0
+        archive_gap = 0.0
+        for key, row in injection.items():
+            injection_gap = max(injection_gap, abs(row["A"] - injection_file[key]["A"]))
+            archive_gap = max(archive_gap, abs(row["A"] - injection_archive[key]["A"]))
+        print("max |refined-BC injection A minus stored-unweighted-file injection A|: %.6g" % injection_gap)
+        print("max |refined-BC injection A minus archived-spline injection A|: %.6g" % archive_gap)
 
     by_name = {}
     for name, per_bin, counts, used in pairs:
@@ -488,13 +554,14 @@ def aggregate(drop_by_path, out_dir, write_live, preserved_norm, known_fits, sta
             summary[name][letter] = {"rms": value, "bins": count}
         summary[name]["min_variations"] = min(counts.values()) if(len(counts)) else 0
         summary[name]["max_variations"] = max(counts.values()) if(len(counts)) else 0
-    bin_only, _bin_counts = base.family_rms([bin_shifts])
-    five_only, _five_counts = base.family_rms([five_shifts])
-    for label, piece in (("acceptance_bin_by_bin", bin_only), ("acceptance_5d", five_only)):
-        summary[label] = {}
-        for letter in LETTERS:
-            value, count = base.column_rms(piece, letter)
-            summary[label][letter] = {"rms": value, "bins": count}
+    if(mode == "legacy_rms"):
+        bin_only, _bin_counts = base.family_rms([bin_shifts])
+        five_only, _five_counts = base.family_rms([five_shifts])
+        for label, piece in (("acceptance_bin_by_bin", bin_only), ("acceptance_5d", five_only)):
+            summary[label] = {}
+            for letter in LETTERS:
+                value, count = base.column_rms(piece, letter)
+                summary[label][letter] = {"rms": value, "bins": count}
 
     variable_groups = {
         "Q2": ["sub_q2_3", "sub_q2_5", "sub_q2_7"],
@@ -504,12 +571,13 @@ def aggregate(drop_by_path, out_dir, write_live, preserved_norm, known_fits, sta
         "phi": ["sub_phi_5", "sub_phi_7", "sub_phi_9"],
     }
     variable_rms = {}
-    for label, names in variable_groups.items():
-        piece, _counts = base.family_rms([kin_by_name[name] for name in names])
-        variable_rms[label] = {}
-        for letter in LETTERS:
-            value, count = base.column_rms(piece, letter)
-            variable_rms[label][letter] = {"rms": value, "bins": count}
+    if("bc_sampling" not in excluded):
+        for label, names in variable_groups.items():
+            piece, _counts = base.family_rms([kin_by_name[name] for name in names])
+            variable_rms[label] = {}
+            for letter in LETTERS:
+                value, count = base.column_rms(piece, letter)
+                variable_rms[label][letter] = {"rms": value, "bins": count}
 
     new_a0 = {}
     changed_central = []
@@ -618,7 +686,7 @@ def aggregate(drop_by_path, out_dir, write_live, preserved_norm, known_fits, sta
                 table_shares[name][letter] = 100.0 * source_square[name][letter] / share_sums[letter]
     share_total = {}
     for letter in LETTERS:
-        share_total[letter] = sum(table_shares[name][letter] for name in final_names)
+        share_total[letter] = sum(table_shares[name][letter] for name in final_names if(table_shares[name][letter] is not None))
     print("table share sums: %s" % share_total)
 
     ranges = {}
@@ -666,6 +734,9 @@ def aggregate(drop_by_path, out_dir, write_live, preserved_norm, known_fits, sta
     bins_without_sector = sorted([key for key in nominal_bc if(key not in sector)])
 
     payload = {
+        "uncertainty_methods": mode,
+        "source_methods": {name: methods.resolve_source_method(name, mode) for name in final_names},
+        "sector_statistics": sector_statistics,
         "status": status_label,
         "excluded_sources": sorted(excluded),
         "included_sources": list(final_names),
@@ -701,7 +772,7 @@ def aggregate(drop_by_path, out_dir, write_live, preserved_norm, known_fits, sta
     print("wrote %s" % budget_path)
 
     shares = {
-        "definition": "In one bin, a source percentage is 100 times that source RMS squared over the sum of the squared RMS values of the sources present in that bin. A missing comparison is omitted, not entered as zero. The table percentage is 100 times the sum over bins of that source's squared per-bin RMS, over the sum over bins of those per-bin sums. Rank 1 is the largest absolute contribution in that bin. Tied absolute values share the smaller rank and the next rank skips.",
+        "definition": "In one bin, a source percentage is 100 times that source contribution squared over the sum of the squared contributions of the sources present in that bin. A missing comparison is omitted, not entered as zero. The table percentage is 100 times the sum over bins of that source's squared per-bin contribution, over the sum over bins of those per-bin sums. Rank 1 is the largest absolute contribution in that bin. Tied absolute values share the smaller rank and the next rank skips.",
         "sources": final_names,
         "table_shares_percent": table_shares,
         "table_share_sums": share_total,
@@ -750,6 +821,8 @@ def aggregate(drop_by_path, out_dir, write_live, preserved_norm, known_fits, sta
         raise SystemExit("preserved normalized file is missing: %s" % preserved_norm)
     preserved = json.load(open(preserved_norm))
     preserved_cells = preserved[KEY_BC]
+    if(bin_keys is not None):
+        preserved_cells = {key: cell for key, cell in preserved_cells.items() if(key in bin_keys)}
     if(set(preserved_cells) != set(new_sys)):
         raise SystemExit("preserved normalized bins and the systematic budget differ")
     if(write_live):
@@ -759,6 +832,7 @@ def aggregate(drop_by_path, out_dir, write_live, preserved_norm, known_fits, sta
             for letter in LETTERS:
                 cell["Fit_Par_%s_SYS" % letter] = new_sys[key][letter]
         live["final_systematic_budget"] = status_label
+        live["systematic_scope_text"] = "Per-bin source contributions combined in quadrature. See budget source_methods."
         live["budget_path"] = budget_path
         live["budget_fingerprint"] = {"mtime": os.path.getmtime(budget_path), "size": os.path.getsize(budget_path)}
         with open(path_now, "w") as handle:
@@ -788,18 +862,17 @@ def aggregate(drop_by_path, out_dir, write_live, preserved_norm, known_fits, sta
         marks[name] = ""
         for letter in LETTERS:
             value = summary[name][letter]["rms"]
-            if(value > fit_rms[letter]):
+            if(value is None):
+                marks[name] += "?"
+            elif(value > fit_rms[letter]):
                 marks[name] += ">"
             elif(value < fit_rms[letter]):
                 marks[name] += "<"
             else:
                 marks[name] += "="
-        print("%s  %.6g  %.6g  %.6g  share %.3f %.3f %.3f  %s" % (
-            name,
-            summary[name]["A"]["rms"], summary[name]["B"]["rms"], summary[name]["C"]["rms"],
-            table_shares[name]["A"], table_shares[name]["B"], table_shares[name]["C"],
-            marks[name],
-        ))
+        sizes = ["N/A" if(summary[name][p]["rms"] is None) else "%.6g" % summary[name][p]["rms"] for p in LETTERS]
+        shares_text = ["N/A" if(table_shares[name][p] is None) else "%.3f" % table_shares[name][p] for p in LETTERS]
+        print(name, *sizes, "share", *shares_text, marks[name])
     combined_marks = ""
     for letter in LETTERS:
         if(combined[letter] > fit_rms[letter]):
@@ -819,6 +892,8 @@ def aggregate(drop_by_path, out_dir, write_live, preserved_norm, known_fits, sta
             raise SystemExit("protected file changed: %s" % path)
     print("protected files unchanged")
     return {
+        "bin_keys": bin_keys,
+        "mode": mode,
         "kept_by_path": kept_by_path,
         "sector_kept_by_id": sector_kept_by_id,
         "combined": combined,
@@ -955,12 +1030,12 @@ def write_audit(coverage_payload, by_fit, reproduce, covered, out_dir, excluded_
     overlap_manual = []
     overlap_quality = []
     for job in jobs:
-        fit_path = os.path.abspath(job["variation_json"])
+        fit_path = base.campaign_path(job["variation_json"])
         item = by_fit[fit_path]
-        if(fit_path not in fit_cache):
+        if(fit_path not in fit_cache and fit_path not in excluded_paths and fit_path not in not_in_study_paths):
             payload = json.load(open(fit_path))
             fit_cache[fit_path] = payload.get(job["variation_fit_key"], {})
-        cells = fit_cache[fit_path]
+        cells = fit_cache.get(fit_path, {})
         sector_id = item["sector_id"]
         listed = exclusions.get(sector_id, set()) if(sector_id != "") else set()
         old_kept = set()
@@ -980,7 +1055,8 @@ def write_audit(coverage_payload, by_fit, reproduce, covered, out_dir, excluded_
             included = (not source_excluded) and (key in new_kept)
             q2y = int(key.split("Q2_y_Bin_")[1].split(")")[0])
             zpt = int(key.split("z_pT_Bin_")[1].split(")")[0])
-            if((reproduce is not None) and (previously) and (not included) and (not source_excluded) and (not not_in_study)):
+            in_scope = covered.get("bin_keys") is None or key in covered["bin_keys"]
+            if(in_scope and (reproduce is not None) and (previously) and (not included) and (fails or methods.eligible(cell)) and (not source_excluded) and (not not_in_study)):
                 incremental.append("%s %s %s" % (job["source_id"], job["variation_name"], key))
                 if(not fails):
                     raise SystemExit("removed a previously eligible comparison that passes coverage: %s %s" % (job["variation_name"], key))
@@ -1014,10 +1090,10 @@ def write_audit(coverage_payload, by_fit, reproduce, covered, out_dir, excluded_
                 "coverage_fail": fails,
                 "manual_exclusion": manual,
                 "quality": flags,
-                "quality_rule_applied": job["source_id"] == "sector",
+                "quality_rule_applied": job["source_id"] in methods.SECTORS or (covered["mode"] == "current" and job["source_id"] in ACCEPTANCE_FITS),
                 "previously_included": previously,
                 "included": included,
-                "exclusion_reason": "source_excluded" if(source_excluded) else ("pion_sector_not_in_study" if(not_in_study) else ""),
+                "exclusion_reason": "source_excluded" if(source_excluded) else ("sector_not_in_study" if(not_in_study) else ""),
             })
     exceptions = [
         ("eS4o", 15, 22),
@@ -1026,10 +1102,14 @@ def write_audit(coverage_payload, by_fit, reproduce, covered, out_dir, excluded_
     ]
     exception_rows = []
     for sector_id, q2y, zpt in exceptions:
+        if(sector_id not in active_sector_ids):
+            continue
         matched = [
             row for row in records
             if((row["source_id"] == "sector") and (row["q2y"] == q2y) and (row["zpt"] == zpt) and (sector_id in row["histogram_root"]))
         ]
+        if(not matched and sector_id not in {row["sector_id"] for row in by_fit.values()}):
+            continue
         if(len(matched) != 1):
             raise SystemExit("manual exception %s (%d, %d) matched %d rows" % (sector_id, q2y, zpt, len(matched)))
         row = matched[0]
@@ -1073,7 +1153,8 @@ def write_comparison(preserved_budget_path, preserved_share_path, covered, out_d
     old_budget = json.load(open(preserved_budget_path))
     old_shares = json.load(open(preserved_share_path))
     sources = {}
-    for name, old_source in old_budget["sources"].items():
+    for name in sorted(set(old_budget["sources"]) | set(covered["summary"])):
+        old_source = old_budget["sources"].get(name)
         got_source = covered["summary"].get(name)
         sources[name] = {}
         for letter in LETTERS:
@@ -1087,7 +1168,8 @@ def write_comparison(preserved_budget_path, preserved_share_path, covered, out_d
     for letter in LETTERS:
         combined[letter] = change_between(old_budget["combined_rms"][letter], covered["combined"][letter])
     shares = {}
-    for name, old_row in old_shares["table_shares_percent"].items():
+    for name in sorted(set(old_shares["table_shares_percent"]) | set(covered["table_shares"])):
+        old_row = old_shares["table_shares_percent"].get(name, dict.fromkeys(LETTERS))
         got_row = covered["table_shares"].get(name)
         shares[name] = {}
         for letter in LETTERS:
@@ -1182,13 +1264,13 @@ def version_status(excluded, sector_kinds):
     elif(names == set(["chi2_pid", "acceptance_reweighting"])):
         label = "rerun_refinement_20261108_coverage135_no_chi2_pid_no_reweight"
     else:
-        raise SystemExit("unsupported exclusion set %s" % sorted(names))
+        label = "coverage135_custom"
     kinds = list(sector_kinds)
     if(kinds == ["electron", "pion"]):
         return label
     if(kinds == ["electron"]):
         return label + "_electron_sector"
-    raise SystemExit("unsupported sector kinds %s" % kinds)
+    return label + "_pion_sector"
 
 
 def write_version_normalized(live_path, covered, destination, status_label):
@@ -1197,6 +1279,8 @@ def write_version_normalized(live_path, covered, destination, status_label):
     cells = live[KEY_BC]
     original_cells = original[KEY_BC]
     new_sys = covered["new_sys"]
+    if(covered.get("bin_keys") is not None):
+        cells = live[KEY_BC] = {key: cell for key, cell in cells.items() if(key in covered["bin_keys"])}
     if(set(cells) != set(new_sys)):
         raise SystemExit("normalized bins and the version budget differ")
     for key, cell in cells.items():
@@ -1208,6 +1292,7 @@ def write_version_normalized(live_path, covered, destination, status_label):
     live["budget_fingerprint"] = {"mtime": os.path.getmtime(budget_path), "size": os.path.getsize(budget_path)}
     live["excluded_sources"] = covered["excluded_sources"]
     live["included_sources"] = covered["final_names"]
+    live["systematic_scope_text"] = "Per-bin source contributions combined in quadrature. See budget source_methods."
     with open(destination, "w") as handle:
         json.dump(live, handle)
         handle.write("\n")
@@ -1276,11 +1361,13 @@ def main():
     global REF, UNW
     args = parse_args()
     if(args.refinement_root != ""):
-        REF = os.path.abspath(args.refinement_root)
+        REF = base.campaign_path(args.refinement_root)
     if(args.unweighted_root != ""):
-        UNW = os.path.abspath(args.unweighted_root)
+        UNW = base.campaign_path(args.unweighted_root)
     else:
         UNW = REF
+    if(args.bin_keys and os.path.abspath(args.output) == os.path.abspath(OUT)):
+        raise SystemExit("Use a separate --output directory for a selected population")
     if(args.comparison_only):
         rewrite_saved_comparison(args)
         return
@@ -1291,11 +1378,11 @@ def main():
     drops, known_fits = drop_map(by_fit)
     reproduce = None
     mismatches = None
-    if(args.skip_reproduction or (len(excluded) > 0)):
+    if(args.skip_reproduction or (len(excluded) > 0) or args.bin_keys):
         print("reproduction skipped")
     else:
         print("reproduction aggregation, coverage filter off")
-        reproduce = aggregate({}, args.reproduce_dir, False, args.preserved_norm, None, "reproduce_without_coverage")
+        reproduce = aggregate({}, args.reproduce_dir, False, args.preserved_norm, None, "reproduce_without_coverage", mode="legacy_rms")
         mismatches = compare_reproduction(
             os.path.join(args.reproduce_dir, "budget.json"),
             os.path.join(args.reproduce_dir, "per_bin_source_shares.json"),
@@ -1308,8 +1395,9 @@ def main():
             raise SystemExit("reproduction does not match the preserved budget (%d mismatches)" % len(mismatches))
         print("reproduction matches the preserved per-source RMS, combined RMS, and table shares")
     print("coverage aggregation")
-    write_live = (len(excluded) == 0) and (not args.no_write_live)
-    covered = aggregate(drops, args.output, write_live, args.preserved_norm, known_fits, status_label, excluded, sector_kinds)
+    bin_keys = set(json.load(open(args.bin_keys))["pairs"]) if(args.bin_keys) else None
+    write_live = (bin_keys is None) and (len(excluded) == 0) and (not args.no_write_live)
+    covered = aggregate(drops, args.output, write_live, args.preserved_norm, known_fits, status_label, excluded, sector_kinds, args.uncertainty_methods, bin_keys)
     audit = write_audit(
         coverage_payload, by_fit, reproduce, covered, args.output,
         set(covered["excluded_paths"]), args.coverage,
@@ -1327,6 +1415,7 @@ def main():
         "git_revision": revision,
         "script": os.path.abspath(__file__),
         "script_sha256": sha256(os.path.abspath(__file__)),
+        "reported_bins": args.bin_keys,
         "coverage_records": os.path.abspath(args.coverage),
         "jobs": coverage_payload["jobs_path"],
         "exclusions": EXCLUSIONS_PATH,
@@ -1335,8 +1424,9 @@ def main():
         "threshold_deg": 135.0,
         "pass_rule": coverage_payload["pass_rule"],
         "scale_definition": "archived spline A0 / pre-refinement spline BC raw A; unweighted normalized A0 / pre-refinement unweighted BC raw A for the 5D pair and the physics-injection A0 difference",
-        "aggregation": "per bin, RMS over the variations present in that bin; missing variations omitted, not entered as zero; source RMS is the RMS of those per-bin values; table share is the bin-weighted share of summed squared per-bin contributions",
-        "quality_rule": "NDF < 1, non-finite coefficient, |B| > 10, |C| > 10, or |A| < 1, applied to sector comparisons only",
+        "uncertainty_methods": args.uncertainty_methods,
+        "aggregation": "per bin, apply the source methods recorded in budget.json; missing variations omitted, not entered as zero; source RMS is the RMS of those per-bin values; table share is the bin-weighted share of summed squared per-bin contributions",
+        "quality_rule": "Current cut variations require positive NDF and finite A/B/C. Sector quality also requires |B| and |C| at most 10 and |A| at least 1.",
         "reproduction_mismatches": mismatches,
         "reproduction_ran": reproduce is not None,
         "comparison_baseline": os.path.abspath(args.preserved_budget),

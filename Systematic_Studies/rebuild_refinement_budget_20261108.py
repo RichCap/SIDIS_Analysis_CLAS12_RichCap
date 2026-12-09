@@ -2,6 +2,7 @@
 # Rebuild the systematic budget from the accepted 2026-11-08 refinements.
 # Pairings match rebuild_final_systematic_budget.py. This file does not refit.
 
+import argparse
 import hashlib
 import json
 import math
@@ -9,6 +10,7 @@ import os
 import shutil
 
 import rebuild_final_systematic_budget as base
+from Campaign import systematic_uncertainty_methods as methods
 
 CAMP = base.CAMP
 REF = os.path.join(CAMP, "refinement_20261108")
@@ -75,6 +77,9 @@ def mean_abs(maps, letter):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Rebuild the systematic budget from saved fits")
+    methods.add_method_argument(parser)
+    mode = parser.parse_args().uncertainty_methods
     before = protected_hashes()
     os.makedirs(OUT, exist_ok=True)
     path_bc_old = os.path.join(CAMP, "corrected", "spline", "bc", "fit.json")
@@ -134,6 +139,7 @@ def main():
     print("max relative A0 scale difference, spline versus unweighted: %.3e" % scale_gap)
     print("max relative scale move if the refined raw A were the denominator: %.3e" % scale_move)
 
+    excluded = set()
     pairs = []
     signed = {}
 
@@ -143,9 +149,11 @@ def main():
         for rel in relatives:
             path = os.path.join(REF, rel)
             cells = load_key(path, KEY_BAYES)
+            if(mode == "current"):
+                cells = {key: cell for key, cell in cells.items() if(methods.eligible(cell))}
             maps.append(base.pair_shifts(bayes, cells, scale, phi_half=phi_half))
             used.append(path)
-        per_bin, counts = base.family_rms(maps)
+        per_bin, counts = methods.reduce_shift_maps(name, maps, mode)
         pairs.append((name, per_bin, counts, used))
         signed[name] = maps
 
@@ -160,7 +168,7 @@ def main():
     add_acceptance("pcal_dead", ["spline/no_valerii_knockout/no_valerii_knockout/fit.json"])
     add_acceptance("sector_pcal", ["spline/no_sector_pcal/no_sector_pcal/fit.json"])
     add_acceptance("electron_dc_refinement", ["spline/dcfidref_el/loose/fit.json", "spline/dcfidref_el/tight/fit.json"])
-    add_acceptance("pion_dc_extra", ["spline/no_pip_testdc/no_pip_testdc/fit.json"])
+    add_acceptance("pion_dc_extra", methods.polygon_paths(REF, "spline/no_pip_testdc/no_pip_testdc/fit.json", mode))
     add_acceptance("phi_binning", ["spline/phi_bins/Phi12/fit.json"], phi_half=True)
     add_acceptance("momentum_smearing", ["spline/noSmear/noSmear/fit.json"])
     add_acceptance("exclusive_rho0", ["spline/rho0_subtraction/NoRho0/fit.json"])
@@ -174,14 +182,24 @@ def main():
     path_5d = os.path.join(REF, "unweighted", "dimension", "5D", "fit.json")
     five_cells = load_key(path_5d, KEY_5D)
     five_shifts = base.pair_shifts(unw_bayes, five_cells, scale_unw)
-    acceptance, acceptance_counts = base.family_rms([bin_shifts, five_shifts])
-    pairs.append(("acceptance_method", acceptance, acceptance_counts, [path_bin, path_5d, path_bayes, path_unw]))
-    signed["acceptance_method"] = [bin_shifts, five_shifts]
-    signed["acceptance_bin_by_bin"] = [bin_shifts]
-    signed["acceptance_5d"] = [five_shifts]
+    if(mode == "legacy_rms" and "acceptance_method" not in excluded):
+        acceptance, acceptance_counts = base.family_rms([bin_shifts, five_shifts])
+        pairs.append(("acceptance_method", acceptance, acceptance_counts, [path_bin, path_5d, path_bayes, path_unw]))
+        signed["acceptance_method"] = [bin_shifts, five_shifts]
+        signed["acceptance_bin_by_bin"] = [bin_shifts]
+        signed["acceptance_5d"] = [five_shifts]
+    elif(mode == "current"):
+        for name, shifts, paths in (("acceptance_bin_by_bin", bin_shifts, [path_bin, path_bayes]), ("acceptance_5d", five_shifts, [path_5d, path_unw])):
+            if(name in excluded):
+                continue
+            piece, counts = methods.reduce_shift_maps(name, [shifts])
+            pairs.append((name, piece, counts, paths))
+            signed[name] = [shifts]
 
     sector_exclusions = base.load_sector_exclusions()
     sector_maps = []
+    populations = {}
+    sector_statistics = {}
     sector_kept_by_id = {}
     sector_paths = []
     sector_quality_omitted = []
@@ -221,15 +239,29 @@ def main():
                 kept[key] = shift
                 sector_shift_rows.append((var_id, key, shift))
             sector_maps.append(kept)
+            source = "sector" if(kind == "eS") else "pion_sector"
+            fits, paths, maps = populations.setdefault(source, ({}, [], []))
+            paths.append(path)
+            maps.append(kept)
+            for key in kept:
+                fits.setdefault(key, []).append(cells[key])
             sector_kept_by_id[var_id] = set(kept.keys())
     sector_unmatched = []
     for var_id, listed in sector_exclusions.items():
         for key in listed:
             if(key not in bayes):
                 sector_unmatched.append("%s %s" % (var_id, key))
-    sector, sector_counts = base.family_rms(sector_maps)
-    pairs.append(("sector", sector, sector_counts, sector_paths))
-    signed["sector"] = sector_maps
+    if(mode == "legacy_rms" and sector_maps):
+        sector, sector_counts = base.family_rms(sector_maps)
+        pairs.append(("sector", sector, sector_counts, sector_paths))
+        signed["sector"] = sector_maps
+    else:
+        sector = {}
+        for source, (fits, paths, maps) in populations.items():
+            piece, counts, sector_statistics[source] = methods.sector_maps(fits, scale)
+            sector.update(piece)
+            pairs.append((source, piece, counts, paths))
+            signed[source] = maps
     print("sector missing stored fits: %d" % len(sector_missing))
     print("sector present but unusable: %d" % len(sector_present_unusable))
     print("sector quality omissions: %d" % len(sector_quality_omitted))
@@ -272,7 +304,7 @@ def main():
     path_spline = os.path.join(REF, "spline", "spline_bc", "bcs_spline", "fit.json")
     spline_cells = load_key(path_spline, KEY_BC)
     spline_map = base.pair_shifts(nominal_bc, spline_cells, scale)
-    spline_piece, spline_counts = base.family_rms([spline_map])
+    spline_piece, spline_counts = methods.reduce_shift_maps("spline_bc", [spline_map], mode)
     pairs.append(("spline_bc", spline_piece, spline_counts, [path_spline, path_bc]))
     signed["spline_bc"] = [spline_map]
 
@@ -291,7 +323,7 @@ def main():
         }
         injection_file[key] = {"A": new_a0 - float(unw_norm[key]["Fit_Par_A"])}
         injection_archive[key] = {"A": float(archive[key]["Fit_Par_A"]) - float(unw_norm[key]["Fit_Par_A"])}
-    injection_piece, injection_counts = base.family_rms([injection])
+    injection_piece, injection_counts = methods.reduce_shift_maps("physics_injection", [injection], mode)
     pairs.append(("physics_injection", injection_piece, injection_counts, [path_now, path_unw_norm, path_bc, path_unw_bc]))
     signed["physics_injection"] = [injection]
     injection_gap = 0.0
@@ -314,13 +346,14 @@ def main():
             summary[name][letter] = {"rms": value, "bins": count}
         summary[name]["min_variations"] = min(counts.values()) if(len(counts)) else 0
         summary[name]["max_variations"] = max(counts.values()) if(len(counts)) else 0
-    bin_only, _bin_counts = base.family_rms([bin_shifts])
-    five_only, _five_counts = base.family_rms([five_shifts])
-    for label, piece in (("acceptance_bin_by_bin", bin_only), ("acceptance_5d", five_only)):
-        summary[label] = {}
-        for letter in LETTERS:
-            value, count = base.column_rms(piece, letter)
-            summary[label][letter] = {"rms": value, "bins": count}
+    if(mode == "legacy_rms"):
+        bin_only, _bin_counts = base.family_rms([bin_shifts])
+        five_only, _five_counts = base.family_rms([five_shifts])
+        for label, piece in (("acceptance_bin_by_bin", bin_only), ("acceptance_5d", five_only)):
+            summary[label] = {}
+            for letter in LETTERS:
+                value, count = base.column_rms(piece, letter)
+                summary[label][letter] = {"rms": value, "bins": count}
 
     variable_groups = {
         "Q2": ["sub_q2_3", "sub_q2_5", "sub_q2_7"],
@@ -490,6 +523,9 @@ def main():
     bins_without_sector = sorted([key for key in nominal_bc if(key not in sector)])
 
     payload = {
+        "uncertainty_methods": mode,
+        "source_methods": {name: methods.resolve_source_method(name, mode) for name in final_names},
+        "sector_statistics": sector_statistics,
         "status": "refinement_20261108",
         "scale_definition": "archived spline A0 / pre-refinement spline BC raw A; unweighted normalized A0 / pre-refinement unweighted BC raw A for the 5D pair only",
         "max_relative_scale_gap": scale_gap,
@@ -519,7 +555,7 @@ def main():
     print("wrote %s" % budget_path)
 
     shares = {
-        "definition": "In one bin, a source percentage is 100 times that source RMS squared over the sum of the squared RMS values of the sources present in that bin. A missing comparison is omitted, not entered as zero. The table percentage is 100 times the sum over bins of that source's squared per-bin RMS, over the sum over bins of those per-bin sums. Rank 1 is the largest absolute contribution in that bin. Tied absolute values share the smaller rank and the next rank skips.",
+        "definition": "In one bin, a source percentage is 100 times that source contribution squared over the sum of the squared contributions of the sources present in that bin. A missing comparison is omitted, not entered as zero. The table percentage is 100 times the sum over bins of that source's squared per-bin contribution, over the sum over bins of those per-bin sums. Rank 1 is the largest absolute contribution in that bin. Tied absolute values share the smaller rank and the next rank skips.",
         "sources": final_names,
         "table_shares_percent": table_shares,
         "table_share_sums": share_total,

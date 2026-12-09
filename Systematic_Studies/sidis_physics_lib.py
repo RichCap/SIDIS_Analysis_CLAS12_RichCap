@@ -13,6 +13,7 @@ ANALYSIS_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if(ANALYSIS_ROOT not in sys.path):
     sys.path.insert(0, ANALYSIS_ROOT)
 
+from Campaign import systematic_uncertainty_methods as methods
 from Campaign.aggregate_systematics import combine_sources, reduce_source, variation_record
 from Campaign.registry import Registry
 
@@ -708,7 +709,7 @@ def nominal_rc_ready(event_ratio_status, radiative_study_state):
 
 
 def collect_bin_shifts(nominal_cells, variation_cells):
-    # Returns per-bin parameter records. A bin missing on either side is reported and omitted from RMS.
+    # Returns per-bin parameter records. A bin missing on either side is reported and omitted from the reduction.
     rows = []
     missing = []
     keys = sorted(set(list(nominal_cells) + list(variation_cells)))
@@ -728,6 +729,7 @@ def collect_bin_shifts(nominal_cells, variation_cells):
                 "nominal": nominal_cells[key][field],
                 "variation": variation_cells[key][field],
                 "stat_nominal": nominal_cells[key].get(err_field),
+                "stat_variation": variation_cells[key].get(err_field),
             }
         if(observables is None):
             continue
@@ -736,7 +738,7 @@ def collect_bin_shifts(nominal_cells, variation_cells):
 
 
 def rms_for_source(records_for_source):
-    # records_for_source: list of variation_record() outputs for one source.
+    # Historical API for explicit RMS comparisons only.
     return reduce_source(records_for_source, "rms")
 
 
@@ -749,14 +751,14 @@ def stat_from_group(group, parameter):
     return None
 
 
-def aggregate_campaign(groups_by_source, combine_by_source, tolerance):
+def aggregate_campaign(groups_by_source, combine_by_source, tolerance, mode="current"):
     # groups_by_source[source][bin] is a list of variation_record objects.
     # Quadrature uses only sources marked independent. not_combined stays in the source table.
     source_tables = {}
     groups_by_bin = {}
     for source, by_bin in groups_by_source.items():
         for bin_name, group in by_bin.items():
-            reduced = rms_for_source(group)
+            reduced = reduce_source(group, methods.resolve_source_method(source, mode))
             for parameter in PARAMETERS:
                 if(parameter in reduced):
                     reduced[parameter]["stat_nominal"] = stat_from_group(group, parameter)
@@ -813,7 +815,7 @@ def aggregate_campaign(groups_by_source, combine_by_source, tolerance):
 def variation_bin_record(source, variation, bin_name, observables):
     record = variation_record(source, variation, observables)
     record["bin"] = bin_name
-    # Keep the statistical error beside the RMS result. reduce_source does not copy it.
+    # Keep the statistical error beside the source result. reduce_source does not copy it.
     for parameter, values in record["observables"].items():
         values["stat_nominal"] = observables[parameter].get("stat_nominal")
     return record
@@ -1555,8 +1557,6 @@ KNOWN_STAGES = [
     "thesis_integration_plan",
 ]
 FORCED_NOT_COMBINED = [
-    "electron_sector",
-    "pion_sector",
     "unweighted_versus_spline",
     "radiative_sf0",
     "radiative_sf2",

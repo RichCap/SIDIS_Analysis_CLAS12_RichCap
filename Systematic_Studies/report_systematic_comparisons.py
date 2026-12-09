@@ -6,11 +6,13 @@ import math
 import os
 import re
 
+from rebuild_final_systematic_budget import methods
+
 CAMP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "physics_campaign")
 BUDGET_PATH = os.path.join(CAMP, "budgets", "rerun_20261106_sector_12_23", "budget.json")
 EXCLUSIONS_PATH = os.path.join(CAMP, "budgets", "sector_fit_exclusions_20261106.json")
-BORDER_PATH = "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Actual_Thesis_LaTeX_Projects/LaTeX_GitHub/Richard_Capobianco_PhD_Thesis/Appendix_Sections/Bin_Borders_Q2_y_z_pT_Bins.tex"
-TEX_PATH = "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Actual_Thesis_LaTeX_Projects/LaTeX_GitHub/Richard_Capobianco_PhD_Thesis/Appendix_Sections/Systematic_Comparison_Tables.tex"
+BORDER_PATH = os.path.join(os.path.dirname(os.path.dirname(CAMP)), "Actual_Thesis_LaTeX_Projects/LaTeX_GitHub/Richard_Capobianco_PhD_Thesis/Appendix_Sections/Bin_Borders_Q2_y_z_pT_Bins.tex")
+TEX_PATH = os.path.join(os.path.dirname(os.path.dirname(CAMP)), "Actual_Thesis_LaTeX_Projects/LaTeX_GitHub/Richard_Capobianco_PhD_Thesis/Appendix_Sections/Systematic_Comparison_Tables.tex")
 REVIEW_DIR = os.path.join(CAMP, "review_comparisons")
 LETTERS = ("A", "B", "C")
 LETTER_NAME = {"A": "A_0", "B": "cosphi", "C": "cos2phi"}
@@ -113,7 +115,7 @@ def one_comparison(base_cell, var_cell, letter, scale, base_coeff, var_coeff):
     percent = None
     if(baseline != 0.0):
         percent = 100.0 * delta / abs(baseline)
-    return {"delta": delta, "sigma": sigma, "percent": percent, "baseline": baseline, "varied": varied}
+    return {"delta": delta, "sigma": sigma, "percent": percent, "baseline": baseline, "varied": varied, "stat_variation": var_err}
 
 
 def histo_name(kind, q2y_bin, zpt_bin, smear):
@@ -209,7 +211,7 @@ def variation_cell(records):
     return "\\makecell{%s}" % " \\\\ ".join(lines)
 
 
-def build_sources():
+def build_sources(mode="current"):
     path_bc, nominal_bc = load_fit("corrected/spline/bc/fit.json", "Fit_Pars_from_3D_BC_RC_Bayesian")
     archive = load_json(os.path.join(CAMP, "corrected/spline/normalized_bc_before_bc_families_20261103.json"))["Fit_Pars_from_3D_BC_RC_Bayesian"]
     unw_norm = load_json(os.path.join(CAMP, "corrected/unweighted/normalized_bc.json"))["Fit_Pars_from_3D_BC_RC_Bayesian"]
@@ -269,6 +271,11 @@ def build_sources():
         ("sector_pcal", "Sector PCAL fiducial", "sys-sector-pcal", "fits/spline/no_sector_pcal/no_sector_pcal/fit.json", "Vetoes removed"),
         ("pion_dc_extra", "Additional $\\pi^{+}$ DC fiducial", "sys-pip-testdc", "fits/spline/no_pip_testdc/no_pip_testdc/fit.json", "Boundaries removed"),
     ]
+    polygon = methods.polygon_paths(os.path.join(CAMP, "fits"), "spline/no_pip_testdc/no_pip_testdc/fit.json", mode)
+    if(polygon != ["spline/no_pip_testdc/no_pip_testdc/fit.json"]):
+        source_id, title, label, _, _ = singles_before_sector.pop()
+        for rel in polygon:
+            singles_before_sector.append((source_id, title, label, "fits/" + rel, rel.split("/")[-2].title()))
     # Table 6.1 order is not the same as the script's acceptance block. Rebuild in table order.
     table_order_prefix = [
         "sampling_fraction", "pcal_ep", "electron_vz", "pcal_volume", "chi2_pid", "vertex_separation",
@@ -281,9 +288,9 @@ def build_sources():
             standard_variation(tight_name, tight_rel, "fit_copy.root", "Bayesian", "Smear", "Fit_Pars_from_3D_Bayesian", bayes, path_bayes, bayes_root, "Bayesian", "Fit_Pars_from_3D_Bayesian", scale),
         ])
     for source_id, title, label, rel, var_name in singles_before_sector:
-        made[source_id] = (title, label, [
+        made.setdefault(source_id, (title, label, []))[2].append(
             standard_variation(var_name, rel, "fit_copy.root", "Bayesian", "Smear", "Fit_Pars_from_3D_Bayesian", bayes, path_bayes, bayes_root, "Bayesian", "Fit_Pars_from_3D_Bayesian", scale),
-        ])
+        )
     for source_id in table_order_prefix:
         title, label, variations = made[source_id]
         add_pair_source(source_id, title, label, variations)
@@ -296,12 +303,16 @@ def build_sources():
             variation["sector_filter"] = True
             variation["sector_id"] = "%s%do" % (kind, index)
             sector_vars.append(variation)
-    add_pair_source("sector", "Sector dependence", "sys-sector", sector_vars)
+    if(mode == "legacy_rms"):
+        add_pair_source("sector", "Sector dependence", "sys-sector", sector_vars)
+    else:
+        add_pair_source("sector", "Electron sector dependence", "sys-sector", sector_vars[::2])
+        add_pair_source("pion_sector", "Pion sector dependence", "sys-pion-sector", sector_vars[1::2])
 
     phi = standard_variation("12 bins", "fits/spline/phi_bins/Phi12/fit.json", "fit_copy.root", "Bayesian", "Smear", "Fit_Pars_from_3D_Bayesian", bayes, path_bayes, bayes_root, "Bayesian", "Fit_Pars_from_3D_Bayesian", scale, var_coeff_a=0.5)
     add_pair_source("phi_binning", "$\\phi_h$ binning", "sys-phih-bins", [phi])
     add_pair_source("momentum_smearing", "MC momentum smearing", "sys-smear", [
-        standard_variation("Smearing removed", "fits/spline/noSmear/noSmear/fit.json", "fit_copy.root", "Bayesian", "Smear", "Fit_Pars_from_3D_Bayesian", bayes, path_bayes, bayes_root, "Bayesian", "Fit_Pars_from_3D_Bayesian", scale),
+        standard_variation("Default MC resolution", "fits/spline/noSmear/noSmear/fit.json", "fit_copy.root", "Bayesian", "Smear", "Fit_Pars_from_3D_Bayesian", bayes, path_bayes, bayes_root, "Bayesian", "Fit_Pars_from_3D_Bayesian", scale),
     ])
     add_pair_source("exclusive_rho0", "Exclusive $\\rho^{0}$", "sys-rho0", [
         standard_variation("Subtraction omitted", "fits/spline/rho0_subtraction/NoRho0/fit.json", "fit_copy.root", "Bayesian", "Smear", "Fit_Pars_from_3D_Bayesian", bayes, path_bayes, bayes_root, "Bayesian", "Fit_Pars_from_3D_Bayesian", scale),
@@ -315,7 +326,11 @@ def build_sources():
     five_var = standard_variation("Unweighted 5D", "fits/unweighted/dimension/5D/fit.json", "fit_copy.root", "5D", "Smear", "Fit_Pars_from_5D_Bayesian", unw_bayes, path_unw, os.path.join(CAMP, "fits/unweighted/nominal/nominal/fit_copy.root"), "Bayesian", "Fit_Pars_from_3D_Bayesian", scale_unw)
     five_var["cells"] = five_cells
     five_var["path"] = path_5d
-    add_pair_source("acceptance_method", "Acceptance method", "sys-acc-method", [bin_var, five_var])
+    if(mode == "legacy_rms"):
+        add_pair_source("acceptance_method", "Acceptance method", "sys-acc-method", [bin_var, five_var])
+    else:
+        add_pair_source("acceptance_bin_by_bin", "Bin-by-bin acceptance", "sys-acc-method", [bin_var])
+        add_pair_source("acceptance_5d", "5D unfolding", "sys-acc-5d", [five_var])
     add_pair_source("acceptance_threshold", made["acceptance_threshold"][0], made["acceptance_threshold"][1], made["acceptance_threshold"][2])
     add_pair_source("bayes_iterations", made["bayes_iterations"][0], made["bayes_iterations"][1], made["bayes_iterations"][2])
 
@@ -369,10 +384,11 @@ def build_sources():
     return sources, nominal_bc, scale, path_unw_bc
 
 
-def evaluate(sources, retained):
+def evaluate(sources, retained, mode="current"):
     sector_exclusions = load_sector_exclusions()
     per_source = []
     for source in sources:
+        method = methods.resolve_source_method(source["id"], mode)
         by_bin = {}
         for key in retained:
             by_bin[key] = {letter: [] for letter in LETTERS}
@@ -393,6 +409,8 @@ def evaluate(sources, retained):
                     for letter in LETTERS:
                         by_bin[key][letter].append(None)
                     continue
+                if(mode == "current" and variation["rel"].startswith("fits/spline/") and not variation["sector_filter"] and source["id"] != "acceptance_bin_by_bin" and not methods.eligible(var_cell)):
+                    var_cell = None
                 if(variation["sector_filter"]):
                     sector_id = variation.get("sector_id")
                     if((sector_id in sector_exclusions) and (key in sector_exclusions[sector_id])):
@@ -407,7 +425,11 @@ def evaluate(sources, retained):
             source_rms[key] = {}
             for letter in LETTERS:
                 present = [record["delta"] for record in by_bin[key][letter] if(record is not None)]
-                source_rms[key][letter] = rms(present)
+                if(method == "corrected_sector_spread"):
+                    fits = [row for row in by_bin[key][letter] if(row is not None)]
+                    source_rms[key][letter], _ = methods.corrected_sector_spread([row["varied"] for row in fits], [row["stat_variation"] for row in fits])
+                else:
+                    source_rms[key][letter] = methods.reduce_shifts(present, method)
         per_source.append({"source": source, "records": by_bin, "rms": source_rms})
     return per_source
 
@@ -527,7 +549,7 @@ def table_header_rows(title):
         "    \\multicolumn{10}{|c|}{\\textbf{%s}} \\\\ \\hline" % title,
         "    \\multirow{2}{*}{\\makecell{$Q^2$-$y$--$z$-$P_T$ \\\\ Bin Index}} &",
         "    \\multicolumn{3}{c|}{Variations} &",
-        "    \\multicolumn{3}{c|}{$\\Delta_{\\mathrm{RMS}}$} & \\multicolumn{3}{c|}{Contribution Rank}\\\\",
+        "    \\multicolumn{3}{c|}{$\\sigma_{\\mathrm{sys}}$} & \\multicolumn{3}{c|}{Contribution Rank}\\\\",
         "    \\cline{2-10} & $\\Delta A_0$ & $\\Delta A_{UU}^{\\cos\\phi}$ & $\\Delta A_{UU}^{\\cos 2\\phi}$ &",
         "    $A_0$ & $A_{UU}^{\\cos\\phi}$ & $A_{UU}^{\\cos 2\\phi}$ &",
         "    $A_0$ & $A_{UU}^{\\cos\\phi}$ & $A_{UU}^{\\cos 2\\phi}$ \\\\ \\hline",
@@ -544,16 +566,16 @@ def section_intro():
         "Each variation uses two lines: $\\Delta\\pm\\sigma_{\\Delta}$, then the signed percent difference $100\\Delta/|\\mathrm{baseline}|$.",
         "A percentage is N/A when the baseline is zero or the comparison is unavailable.",
         "An unavailable variation stays in that order as N/A and is not entered as zero.",
-        "Columns 5--7 are the source RMS, $\\Delta_{\\mathrm{RMS}}$, over the comparisons included by the existing rules.",
-        "The propagated fit uncertainty $\\sigma_{\\Delta}$ is not used in that RMS.",
+        "Columns 5--7 are the source contributions, $\\sigma_{\\mathrm{sys}}$, calculated with the method recorded for each source.",
+        "The propagated fit uncertainty $\\sigma_{\\Delta}$ is displayed for comparison only.",
         "Columns 8--10 rank the source against the other sources in \\Cref{tab:SystematicUncertainties}.",
         "Rank 1 is the largest unrounded contribution.",
         "Equal values share that rank and the next rank number is skipped.",
-        "The worst rank in a bin is the number of sources with a finite contribution there, out of 24 catalogued sources.",
+        "The worst rank in a bin is the number of sources with a finite contribution there.",
         "Rank N/A means the source has no available contribution.",
         "The last row is an across-bin summary, not a kinematic bin.",
         "Its variation entries are the unweighted mean of the signed differences, with uncertainty $\\sqrt{\\sum\\sigma_{\\Delta}^{2}}/N$, and the percent difference of that mean relative to the mean baseline.",
-        "Its $\\Delta_{\\mathrm{RMS}}$ entries are the RMS of the per-bin source contributions, and its ranks are the rank of that across-bin RMS.",
+        "Its $\\sigma_{\\mathrm{sys}}$ entries are the RMS of the per-bin source contributions, and its ranks are the rank of that across-bin RMS.",
         "Bins marked Skipped in \\Cref{tab:BinBorders} are omitted.",
         "Amplitudes compared here are the cross-section-normalized $A_{0}$.",
         "The scale is the one already used for the systematic budget: archived $A_{0}$ divided by the nominal raw amplitude, which equals $1/(\\Delta Q^{2}\\,\\Delta y\\,\\Delta z\\,\\Delta P_{T}^{2}\\,\\Delta\\phi_{h}\\times\\mathcal{L}\\times\\Gamma)$.",
@@ -781,7 +803,7 @@ def write_highlights(per_source, retained, per_bin_ranks, combined):
                         best_abs = absolute
                         best = var_index
                 href = "%s/variation_%02d/Q2y_%02d.png" % (block["source"]["id"], best, q2y_bin)
-                ranked.append((rank_number, index, "%d. %s RMS %s, largest |Δ| variation <a href=\"%s\">%s</a>" % (
+                ranked.append((rank_number, index, "%d. %s contribution %s, largest |Δ| variation <a href=\"%s\">%s</a>" % (
                     rank_number, block["source"]["id"], "%.6g" % value, href, block["source"]["variations"][best]["name"])))
             ranked.sort()
             observable_lines.append(LETTER_NAME[letter])
@@ -799,7 +821,9 @@ def write_highlights(per_source, retained, per_bin_ranks, combined):
 
 def main():
     retained, skipped = read_border_rows(BORDER_PATH)
-    sources, nominal_bc, _scale, _path_unw_bc = build_sources()
+    budget = load_json(BUDGET_PATH)
+    mode = budget.get("uncertainty_methods", "legacy_rms")
+    sources, nominal_bc, _scale, _path_unw_bc = build_sources(mode)
     retained_set = set(retained)
     nominal_set = set(nominal_bc)
     if(retained_set != nominal_set):
@@ -808,8 +832,7 @@ def main():
         print("only nominal", sorted(nominal_set - retained_set)[:20], "count", len(nominal_set - retained_set))
         raise SystemExit(2)
     print("retained", len(retained), "skipped", len(skipped), "sources", len(sources))
-    budget = load_json(BUDGET_PATH)
-    per_source = evaluate(sources, retained)
+    per_source = evaluate(sources, retained, mode)
     label_rc(per_source)
     mismatches, combined = reconcile(per_source, retained, budget)
     print("mismatches", len(mismatches))

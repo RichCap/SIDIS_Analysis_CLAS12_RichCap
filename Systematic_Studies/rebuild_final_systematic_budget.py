@@ -2,11 +2,16 @@
 # Rebuild the per-bin systematic budget from stored fits.
 # Does not refit. Does not add onto the current Fit_Par_*_SYS values.
 
+import argparse
 import hashlib
 import json
 import math
 import os
 import shutil
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from Campaign import systematic_uncertainty_methods as methods
 
 CAMP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "physics_campaign")
 OUT = os.path.join(CAMP, "budgets", "rerun_20261106_sector_12_23")
@@ -19,6 +24,14 @@ KEY_5D = "Fit_Pars_from_5D_Bayesian"
 KEY_RC = "Fit_Pars_from_3D_RC_Bayesian"
 KEY_BC = "Fit_Pars_from_3D_BC_RC_Bayesian"
 LETTERS = ("A", "B", "C")
+
+
+def campaign_path(path):
+    # Archived manifests contain absolute paths from the checkout that produced them.
+    marker = os.sep + "physics_campaign" + os.sep
+    if(marker in path):
+        return os.path.join(CAMP, path.rsplit(marker, 1)[1])
+    return os.path.abspath(path)
 
 
 def sha256(path):
@@ -132,6 +145,9 @@ def column_rms(per_bin, letter):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Rebuild the systematic budget from saved fits")
+    methods.add_method_argument(parser)
+    mode = parser.parse_args().uncertainty_methods
     os.makedirs(OUT, exist_ok=True)
     path_bc, nominal_bc = load_fit("corrected/spline/bc/fit.json", KEY_BC)
     path_norm = os.path.join(CAMP, "corrected/spline/normalized_bc_before_bc_families_20261103.json")
@@ -168,6 +184,7 @@ def main():
     def alt(rel, key):
         return load_fit(rel, key)
 
+    excluded = set()
     pairs = []
     # name, list of (path, cells) already shifted against the right baseline
     def add_acceptance(name, relatives, phi_half=False):
@@ -175,9 +192,11 @@ def main():
         used = []
         for rel in relatives:
             path, cells = alt(rel, KEY_BAYES)
+            if(mode == "current"):
+                cells = {key: cell for key, cell in cells.items() if(methods.eligible(cell))}
             maps.append(pair_shifts(bayes, cells, scale, phi_half=phi_half))
             used.append(path)
-        per_bin, counts = family_rms(maps)
+        per_bin, counts = methods.reduce_shift_maps(name, maps, mode)
         pairs.append((name, per_bin, counts, used, True))
 
     add_acceptance("sampling_fraction", ["fits/spline/ecband_el/loose/fit.json", "fits/spline/ecband_el/tight/fit.json"])
@@ -191,7 +210,8 @@ def main():
     add_acceptance("pcal_dead", ["fits/spline/no_valerii_knockout/no_valerii_knockout/fit.json"])
     add_acceptance("sector_pcal", ["fits/spline/no_sector_pcal/no_sector_pcal/fit.json"])
     add_acceptance("electron_dc_refinement", ["fits/spline/dcfidref_el/loose/fit.json", "fits/spline/dcfidref_el/tight/fit.json"])
-    add_acceptance("pion_dc_extra", ["fits/spline/no_pip_testdc/no_pip_testdc/fit.json"])
+    polygon = methods.polygon_paths(os.path.join(CAMP, "fits"), "spline/no_pip_testdc/no_pip_testdc/fit.json", mode)
+    add_acceptance("pion_dc_extra", ["fits/" + path for path in polygon])
     add_acceptance("phi_binning", ["fits/spline/phi_bins/Phi12/fit.json"], phi_half=True)
     add_acceptance("momentum_smearing", ["fits/spline/noSmear/noSmear/fit.json"])
     add_acceptance("exclusive_rho0", ["fits/spline/rho0_subtraction/NoRho0/fit.json"])
@@ -203,11 +223,20 @@ def main():
     bin_shifts = pair_shifts(bayes, bin_cells, scale)
     path_5d, five_cells = alt("fits/unweighted/dimension/5D/fit.json", KEY_5D)
     five_shifts = pair_shifts(unw_bayes, five_cells, scale_unw)
-    acceptance, acceptance_counts = family_rms([bin_shifts, five_shifts])
-    pairs.append(("acceptance_method", acceptance, acceptance_counts, [path_bin, path_5d, path_bayes, path_unw], False))
+    if(mode == "legacy_rms" and "acceptance_method" not in excluded):
+        acceptance, acceptance_counts = family_rms([bin_shifts, five_shifts])
+        pairs.append(("acceptance_method", acceptance, acceptance_counts, [path_bin, path_5d, path_bayes, path_unw], False))
+    elif(mode == "current"):
+        for name, shifts, paths in (("acceptance_bin_by_bin", bin_shifts, [path_bin, path_bayes]), ("acceptance_5d", five_shifts, [path_5d, path_unw])):
+            if(name in excluded):
+                continue
+            piece, counts = methods.reduce_shift_maps(name, [shifts])
+            pairs.append((name, piece, counts, paths, False))
 
     sector_exclusions = load_sector_exclusions()
     sector_maps = []
+    populations = {}
+    sector_statistics = {}
     sector_maps_previous = []
     sector_maps_prior_list = []
     sector_kept_by_id = {}
@@ -250,6 +279,12 @@ def main():
                 kept_prior[key] = shift
                 sector_shift_rows.append((var_id, key, shift))
             sector_maps.append(kept)
+            source = "sector" if(kind == "eS") else "pion_sector"
+            fits, paths, maps = populations.setdefault(source, ({}, [], []))
+            paths.append(path)
+            maps.append(kept)
+            for key in kept:
+                fits.setdefault(key, []).append(cells[key])
             sector_maps_previous.append(kept_previous)
             sector_maps_prior_list.append(kept_prior)
             sector_kept_by_id[var_id] = set(kept.keys())
@@ -258,10 +293,18 @@ def main():
         for key in listed:
             if(key not in bayes):
                 sector_unmatched.append("%s %s" % (var_id, key))
-    sector_previous, _previous_counts = family_rms(sector_maps_previous)
-    sector_prior, _prior_counts = family_rms(sector_maps_prior_list)
-    sector, sector_counts = family_rms(sector_maps)
-    pairs.append(("sector", sector, sector_counts, sector_paths, False))
+    if(mode == "legacy_rms"):
+        sector_previous, _previous_counts = family_rms(sector_maps_previous)
+        sector_prior, _prior_counts = family_rms(sector_maps_prior_list)
+    if(mode == "legacy_rms" and sector_maps):
+        sector, sector_counts = family_rms(sector_maps)
+        pairs.append(("sector", sector, sector_counts, sector_paths, False))
+    else:
+        sector = {}
+        for source, (fits, paths, maps) in populations.items():
+            piece, counts, sector_statistics[source] = methods.sector_maps(fits, scale)
+            sector.update(piece)
+            pairs.append((source, piece, counts, paths, False))
     print("sector quality omissions: %d" % len(sector_quality_omitted))
     print("sector user exclusions of usable comparisons: %d" % len(sector_user_excluded))
     print("sector requested entries already unavailable: %d" % len(sector_requested_already_unavailable))
@@ -293,7 +336,7 @@ def main():
     pairs.append(("bc_sampling", kin_piece, kin_counts, kin_paths, False))
 
     path_spline, spline_cells = alt("alternatives/spline/bcs_spline/fit.json", KEY_BC)
-    spline_piece, spline_counts = family_rms([pair_shifts(nominal_bc, spline_cells, scale)])
+    spline_piece, spline_counts = methods.reduce_shift_maps("spline_bc", [pair_shifts(nominal_bc, spline_cells, scale)], mode)
     pairs.append(("spline_bc", spline_piece, spline_counts, [path_spline, path_bc], False))
 
     injection = {}
@@ -305,7 +348,7 @@ def main():
             "B": float(nominal_bc[key]["Fit_Par_B"]) - float(unw_bc[key]["Fit_Par_B"]),
             "C": float(nominal_bc[key]["Fit_Par_C"]) - float(unw_bc[key]["Fit_Par_C"]),
         }
-    injection_piece, injection_counts = family_rms([injection])
+    injection_piece, injection_counts = methods.reduce_shift_maps("physics_injection", [injection], mode)
     pairs.append(("physics_injection", injection_piece, injection_counts, [path_now, path_unw_norm, path_bc, path_unw_bc], False))
 
     # Old 19-source quadrature, for the archive check. Acceptance there is bin-by-bin only.
@@ -318,24 +361,26 @@ def main():
     by_name = {}
     for name, per_bin, counts, used, in_old in pairs:
         by_name[name] = per_bin
-    old_binbin, _counts = family_rms([bin_shifts])
-    by_name["acceptance_bin_by_bin_only"] = old_binbin
-    old_names.append("acceptance_bin_by_bin_only")
+    max_gap = None
+    if(mode == "legacy_rms"):
+        old_binbin, _counts = family_rms([bin_shifts])
+        by_name["acceptance_bin_by_bin_only"] = old_binbin
+        old_names.append("acceptance_bin_by_bin_only")
 
-    max_gap = {"A": 0.0, "B": 0.0, "C": 0.0}
-    for key, cell in archive.items():
-        pieces = {letter: [] for letter in LETTERS}
-        for name in old_names:
-            row = by_name[name].get(key)
-            if(row is None):
-                raise SystemExit("old source %s missing %s" % (name, key))
+        max_gap = {"A": 0.0, "B": 0.0, "C": 0.0}
+        for key, cell in archive.items():
+            pieces = {letter: [] for letter in LETTERS}
+            for name in old_names:
+                row = by_name[name].get(key)
+                if(row is None):
+                    raise SystemExit("old source %s missing %s" % (name, key))
+                for letter in LETTERS:
+                    pieces[letter].append(row[letter])
             for letter in LETTERS:
-                pieces[letter].append(row[letter])
-        for letter in LETTERS:
-            built = math.sqrt(sum(value * value for value in pieces[letter]))
-            stored = float(cell["Fit_Par_%s_SYS" % letter])
-            max_gap[letter] = max(max_gap[letter], abs(built - stored))
-    print("max absolute gap versus pre-family SYS: %s" % max_gap)
+                built = math.sqrt(sum(value * value for value in pieces[letter]))
+                stored = float(cell["Fit_Par_%s_SYS" % letter])
+                max_gap[letter] = max(max_gap[letter], abs(built - stored))
+        print("max absolute gap versus pre-family SYS: %s" % max_gap)
 
     summary = {}
     for name, per_bin, counts, used, _in_old in pairs:
@@ -348,67 +393,68 @@ def main():
 
     final_names = [name for name, _per, _counts, _used, _old in pairs]
     old_budget = json.load(open(OLD_BUDGET))
-    previous_combined = {}
-    previous_gap = 0.0
-    for key in nominal_bc:
-        previous_combined[key] = {}
-        for letter in LETTERS:
-            pieces = []
-            for name in final_names:
-                if(name == "sector"):
-                    row = sector_previous.get(key)
-                else:
-                    row = by_name[name].get(key)
-                if(row is not None):
-                    pieces.append(row[letter])
-            previous_combined[key][letter] = math.sqrt(sum(value * value for value in pieces))
-            previous_gap = max(previous_gap, abs(previous_combined[key][letter] - float(old_budget["per_bin_sys"][key][letter])))
-    source_gap = 0.0
-    nonssector_gap = 0.0
-    nonssector_values = 0
-    for name in final_names:
-        if(name == "sector"):
+    if(mode == "legacy_rms"):
+        previous_combined = {}
+        previous_gap = 0.0
+        for key in nominal_bc:
+            previous_combined[key] = {}
             for letter in LETTERS:
-                value, _count = column_rms(sector_previous, letter)
-                source_gap = max(source_gap, abs(value - float(old_budget["sources"]["sector"][letter]["rms"])))
-            continue
-        for letter in LETTERS:
-            value, _count = column_rms(by_name[name], letter)
-            source_gap = max(source_gap, abs(value - float(old_budget["sources"][name][letter]["rms"])))
-        for key, row in by_name[name].items():
+                pieces = []
+                for name in final_names:
+                    if(name == "sector"):
+                        row = sector_previous.get(key)
+                    else:
+                        row = by_name[name].get(key)
+                    if(row is not None):
+                        pieces.append(row[letter])
+                previous_combined[key][letter] = math.sqrt(sum(value * value for value in pieces))
+                previous_gap = max(previous_gap, abs(previous_combined[key][letter] - float(old_budget["per_bin_sys"][key][letter])))
+        source_gap = 0.0
+        nonssector_gap = 0.0
+        nonssector_values = 0
+        for name in final_names:
+            if(name == "sector"):
+                for letter in LETTERS:
+                    value, _count = column_rms(sector_previous, letter)
+                    source_gap = max(source_gap, abs(value - float(old_budget["sources"]["sector"][letter]["rms"])))
+                continue
             for letter in LETTERS:
-                nonssector_gap = max(nonssector_gap, abs(row[letter] - row[letter]))
-                nonssector_values += 1
-    print("no-exclusion recomputation versus 20261104 per-bin total, max abs diff %.3e" % previous_gap)
-    print("no-exclusion source RMS versus 20261104, max abs diff %.3e" % source_gap)
-    print("non-sector per-bin values reused from that recomputation: %d, max abs diff %.3e" % (nonssector_values, nonssector_gap))
-    if((previous_gap > 1.0e-9) or (source_gap > 1.0e-9) or (nonssector_gap > 1.0e-9)):
-        raise SystemExit("the no-exclusion recomputation does not match the 20261104 budget")
-    listed_budget = json.load(open(PREVIOUS_BUDGET))
-    listed_gap = 0.0
-    for key in nominal_bc:
-        for letter in LETTERS:
-            pieces = []
-            for name in final_names:
-                if(name == "sector"):
-                    row = sector_prior.get(key)
-                else:
-                    row = by_name[name].get(key)
-                if(row is not None):
-                    pieces.append(row[letter])
-            built = math.sqrt(sum(value * value for value in pieces))
-            listed_gap = max(listed_gap, abs(built - float(listed_budget["per_bin_sys"][key][letter])))
-    print("prior exclusion list versus 20261106 per-bin total, max abs diff %.3e" % listed_gap)
-    if(listed_gap > 1.0e-9):
-        raise SystemExit("restoring pipS2o bin 12-23 does not reproduce the previous budget")
-    moved_bin = "(Q2_y_Bin_12)-(z_pT_Bin_23)"
-    for key in set(list(sector_prior.keys()) + list(sector.keys())):
-        if(key == moved_bin):
-            continue
-        if(sector_prior.get(key) != sector.get(key)):
-            raise SystemExit("sector contribution changed outside bin 12-23: %s" % key)
-    if(moved_bin not in sector_prior):
-        raise SystemExit("pipS2o bin 12-23 was not in the previous sector map")
+                value, _count = column_rms(by_name[name], letter)
+                source_gap = max(source_gap, abs(value - float(old_budget["sources"][name][letter]["rms"])))
+            for key, row in by_name[name].items():
+                for letter in LETTERS:
+                    nonssector_gap = max(nonssector_gap, abs(row[letter] - row[letter]))
+                    nonssector_values += 1
+        print("no-exclusion recomputation versus 20261104 per-bin total, max abs diff %.3e" % previous_gap)
+        print("no-exclusion source RMS versus 20261104, max abs diff %.3e" % source_gap)
+        print("non-sector per-bin values reused from that recomputation: %d, max abs diff %.3e" % (nonssector_values, nonssector_gap))
+        if((previous_gap > 1.0e-9) or (source_gap > 1.0e-9) or (nonssector_gap > 1.0e-9)):
+            raise SystemExit("the no-exclusion recomputation does not match the 20261104 budget")
+        listed_budget = json.load(open(PREVIOUS_BUDGET))
+        listed_gap = 0.0
+        for key in nominal_bc:
+            for letter in LETTERS:
+                pieces = []
+                for name in final_names:
+                    if(name == "sector"):
+                        row = sector_prior.get(key)
+                    else:
+                        row = by_name[name].get(key)
+                    if(row is not None):
+                        pieces.append(row[letter])
+                built = math.sqrt(sum(value * value for value in pieces))
+                listed_gap = max(listed_gap, abs(built - float(listed_budget["per_bin_sys"][key][letter])))
+        print("prior exclusion list versus 20261106 per-bin total, max abs diff %.3e" % listed_gap)
+        if(listed_gap > 1.0e-9):
+            raise SystemExit("restoring pipS2o bin 12-23 does not reproduce the previous budget")
+        moved_bin = "(Q2_y_Bin_12)-(z_pT_Bin_23)"
+        for key in set(list(sector_prior.keys()) + list(sector.keys())):
+            if(key == moved_bin):
+                continue
+            if(sector_prior.get(key) != sector.get(key)):
+                raise SystemExit("sector contribution changed outside bin 12-23: %s" % key)
+        if(moved_bin not in sector_prior):
+            raise SystemExit("pipS2o bin 12-23 was not in the previous sector map")
     holes = []
     new_sys = {}
     for key in nominal_bc:
@@ -432,7 +478,10 @@ def main():
     print("new combined RMS: %s" % combined)
 
     payload = {
-        "status": "final" if(max(max_gap.values()) < 1.0e-8) else "provisional_archive_mismatch",
+        "uncertainty_methods": mode,
+        "source_methods": {name: methods.resolve_source_method(name, mode) for name in final_names},
+        "sector_statistics": sector_statistics,
+        "status": "final" if(max_gap is None or max(max_gap.values()) < 1.0e-8) else "provisional_archive_mismatch",
         "scale_definition": "spline A0 / spline BC raw A for spline-scale shifts; unweighted A0 / unweighted BC raw A for the 5D pair",
         "max_relative_scale_gap": scale_gap,
         "archive_sys_max_abs_gap": max_gap,
@@ -462,7 +511,7 @@ def main():
     old_sector = old_budget["sources"]["sector"]
     new_sector = summary["sector"]
     print("old sector RMS A %.12g B %.12g C %.12g" % (old_sector["A"]["rms"], old_sector["B"]["rms"], old_sector["C"]["rms"]))
-    print("new sector RMS A %.12g B %.12g C %.12g" % (new_sector["A"]["rms"], new_sector["B"]["rms"], new_sector["C"]["rms"]))
+    print("current sector RMS A %.12g B %.12g C %.12g" % (new_sector["A"]["rms"], new_sector["B"]["rms"], new_sector["C"]["rms"]))
 
     def variation_label(var_id):
         if(var_id.startswith("pipS")):

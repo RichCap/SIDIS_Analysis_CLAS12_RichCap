@@ -224,7 +224,7 @@ def markdown_report(output_dir, run_id):
         if(len(excluded) > 0):
             lines.append("- Excluded from the sum: %s." % "; ".join(excluded))
         lines.append("")
-    lines.append("Radiative SF 0, radiative SF 2, and the spline BC alternative stay out of the quadrature until that inclusion is reviewed. They are not zero. Electron and pion sectors stay `not_combined`.")
+    lines.append("Radiative SF 0, radiative SF 2, and the spline BC alternative stay out of the quadrature until that inclusion is reviewed. They are not zero. Electron and pion sectors follow the campaign inclusion settings.")
     lines.append("")
     lines.append("The subdivision source is one Unweighted RMS of 15 observable shifts after full refinement. The five variable RMS values are diagnostics. The source is not copied into Spline. Missing shifts are not zero.")
     lines.append("")
@@ -380,7 +380,7 @@ def write_pptx(output_dir, run_id):
         "Mosaic PDFs in this directory: %s." % len(mosaic_pdfs),
     ])
     add_slide("Sectors and systematics", [
-        "Partial sector fits stay in the comparison tables and out of the quadrature.",
+        "Sector contributions require at least two eligible fits per population and follow the campaign inclusion settings.",
         "Empty pads are N/A. They are not zero.",
         "Phi_h PDFs listed in the Markdown inventory: %s." % len(phi_pdfs),
         "Radiative SF 0 versus SF 2 is not in the sum until it is reviewed.",

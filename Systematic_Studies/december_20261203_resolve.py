@@ -23,13 +23,13 @@ UNFOLD = os.path.join(
     ANALYSIS,
     "SIDIS_Campaign/systematics/systematics_3d_phase2_archived9_ifarm_20261203/unfolded",
 )
-V3 = "/Users/richardcapobianco/Documents/ChatGPT/Thesis Analysis Writing/Post-defense Analysis/v3"
-MASK = "/Users/richardcapobianco/Documents/ChatGPT/Thesis Analysis Writing/Post-defense Analysis/inputs/reporting-selection.tex"
+ARCHIVE = os.path.join(CAMP, "budgets", "rerun_refinement_20261108_coverage135_no_chi2_pid_no_reweight_electron_sector")
+MASK = os.path.join(CAMP, "refinement_20261203", "reported_bin_keys.json")
 RUN_ROOT = os.path.join(CAMP, "refinement_20261203")
 BUDGET_ROOT = os.path.join(CAMP, "budgets/rerun_20261203")
 FIGURE_ROOT = os.path.join(CAMP, "fit_review_20261203")
 REPORT_ROOT = os.path.join(CAMP, "reports/20261203")
-THESIS_COPY = "/Users/richardcapobianco/Documents/ChatGPT/Thesis Analysis Writing/Thesis December 20261203"
+THESIS_COPY = os.path.join(ANALYSIS, "Actual_Thesis_LaTeX_Projects", "LaTeX_GitHub", "Thesis December 20261203")
 REF = os.path.join(CAMP, "refinement_20261108")
 COVERAGE = os.path.join(CAMP, "coverage135_20261109/coverage_records.json")
 SPLINE_RAW = os.path.join(CAMP, "corrected/spline/bc/fit.json")
@@ -70,7 +70,7 @@ CARRY = [
     "pion_dc_extra",
 ]
 DROP = ["sampling_fraction", "pcal_ep", "electron_vz", "vertex_separation"]
-REPLACE = ["sector", "acceptance_method", "physics_injection"]
+REPLACE = ["sector", "acceptance_bin_by_bin", "acceptance_5d", "physics_injection"]
 Q2Y_WITH_REPORTED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 16]
 Q2Y_EXCLUDED = [12, 15, 17]
 
@@ -92,6 +92,8 @@ def fit_cells(path, key):
 
 
 def parse_mask(path):
+    if(path.endswith(".json")):
+        return load_json(path)["pairs"], [], []
     kept = []
     dropped = []
     skipped = []
@@ -217,7 +219,7 @@ def coverage_index(path):
     payload = load_json(path)
     by_fit = {}
     for item in payload["inputs"]:
-        by_fit[os.path.abspath(item["fit_json"])] = item
+        by_fit[base.campaign_path(item["fit_json"])] = item
     return by_fit
 
 
@@ -236,10 +238,10 @@ def original_fail_keys(by_fit, fit_path):
 
 
 def replay_archived_5d(reported):
-    budget = load_json(os.path.join(V3, "budget.json"))
-    shares = load_json(os.path.join(V3, "per_bin_source_shares.json"))
+    budget = load_json(os.path.join(ARCHIVE, "budget.json"))
+    shares = load_json(os.path.join(ARCHIVE, "per_bin_source_shares.json"))
     method = budget["sources"]["acceptance_method"]
-    files = method["files"]
+    files = [base.campaign_path(path) for path in method["files"]]
     hashes = method["sha256"]
     hash_rows = []
     hash_ok = True
@@ -267,7 +269,7 @@ def replay_archived_5d(reported):
     bin_shifts = base.pair_shifts(bayes, bin_cells, scale)
     five_shifts = base.pair_shifts(unw_bayes, five_cells, scale_unw)
     bin_shifts = {key: value for key, value in bin_shifts.items() if(key in reported_set)}
-    five_shifts = {key: value for key, value in five_shifts.items() if(key in reported_set)}
+
     by_fit = coverage_index(COVERAGE)
     bin_fail = original_fail_keys(by_fit, path_bin)
     five_fail = original_fail_keys(by_fit, path_5d)
@@ -275,6 +277,9 @@ def replay_archived_5d(reported):
         bin_shifts = {key: value for key, value in bin_shifts.items() if(key not in bin_fail)}
     if(five_fail is not None):
         five_shifts = {key: value for key, value in five_shifts.items() if(key not in five_fail)}
+    # Validate the complete 452-bin archive before selecting the December subset.
+    archived_five, _ = base.family_rms([five_shifts])
+    five_shifts = {key: value for key, value in five_shifts.items() if(key in reported_set)}
     omitted = sorted(reported_set - set(five_shifts))
     combined, _counts = base.family_rms([bin_shifts, five_shifts])
     five_only, _five_counts = base.family_rms([five_shifts])
@@ -303,7 +308,7 @@ def replay_archived_5d(reported):
     published = budget["sources"]["acceptance_5d"]
     column_ok = True
     for letter in LETTERS:
-        value, count = base.column_rms(five_only, letter)
+        value, count = base.column_rms(archived_five, letter)
         published_rms = float(published[letter]["rms"])
         published_bins = int(published[letter]["bins"])
         diff = abs(float(value) - published_rms)
@@ -312,6 +317,7 @@ def replay_archived_5d(reported):
         column[letter] = {
             "rms": value,
             "bins": count,
+            "reported_rms": base.column_rms(five_only, letter)[0],
             "published_rms": published_rms,
             "published_bins": published_bins,
             "abs_diff": diff,
@@ -525,10 +531,6 @@ def write_copies(kept, report):
     out_path = os.path.join(RUN_ROOT, "manifest.json")
     with open(out_path, "w") as handle:
         json.dump(manifest, handle, indent=2)
-        handle.write("\n")
-    pair_path = os.path.join(RUN_ROOT, "reported_bin_keys.json")
-    with open(pair_path, "w") as handle:
-        json.dump({"pairs": kept}, handle, indent=2)
         handle.write("\n")
     return out_path
 

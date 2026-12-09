@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Merge the December 2026 systematic budget.
-# Copies twelve archived per-bin contributions. Replaces sector, bin-by-bin, and physics injection.
+# Replay archived cut fits against their original baseline and combine with the December comparisons.
 # Does not write unless --write is set, and never writes a November budget.
 
 import argparse
@@ -23,8 +23,7 @@ LETTERS = base.LETTERS
 RUN = december.RUN_ROOT
 OUT = december.BUDGET_ROOT
 EXCLUSIONS = os.path.join(december.CAMP, "budgets/sector_fit_exclusions_20261106.json")
-V3_BUDGET = os.path.join(december.V3, "budget.json")
-V3_SHARES = os.path.join(december.V3, "per_bin_source_shares.json")
+ARCHIVE_SHARES = os.path.join(december.ARCHIVE, "per_bin_source_shares.json")
 
 
 def load_json(path):
@@ -140,9 +139,37 @@ def read_back(out_dir):
     return loaded
 
 
-def build(reported):
+def carried_sources(reported, mode):
+    from rebuild_coverage135_budget import ACCEPTANCE_FITS
+    archive = load_json(ARCHIVE_SHARES)["per_bin"]
+    result = {}
+    if(mode == "legacy_rms"):
+        return archive, result
+    coverage = december.coverage_index(december.COVERAGE)
+    scale = december.scale_map(december.SPLINE_RAW, december.SPLINE_ARCHIVE)
+    nominal = fit_cells(os.path.join(december.REF, "spline/nominal/acceptance/fit.json"), KEY_BAYES)
+    for name in december.CARRY:
+        if(name not in ACCEPTANCE_FITS):
+            continue
+        maps = []
+        paths = ACCEPTANCE_FITS[name]
+        if(name == "pion_dc_extra"):
+            paths = base.methods.polygon_paths(december.REF, paths[0], mode)
+        for rel in paths:
+            path = require(os.path.join(december.REF, rel))
+            failed = december.original_fail_keys(coverage, path)
+            if(failed is None):
+                raise ValueError(f"Missing archived coverage for {rel}")
+            cells = fit_cells(path, KEY_BAYES)
+            valid = {key: row for key, row in cells.items() if(key in reported and key not in failed and base.methods.eligible(row))}
+            maps.append(base.pair_shifts(nominal, valid, scale, phi_half=(name == "phi_binning")))
+        result[name], _ = base.methods.reduce_shift_maps(name, maps)
+    return archive, result
+
+
+def build(reported, mode="current"):
     replay = december.replay_archived_5d(reported)
-    if((not replay["hash_ok"]) or (replay["omitted_bins"] != [december.BIN_11]) or (not replay["column_ok"])):
+    if((not replay["hash_ok"]) or replay["acceptance_method_mismatches"] or not replay["coverage_found"] or (replay["omitted_bins"] != [december.BIN_11]) or (not replay["column_ok"])):
         raise SystemExit("archived 5D replay failed: %s" % replay["omitted_bins"])
     acceptance = require(os.path.join(RUN, "spline/nominal/acceptance/fit.json"))
     corrected = require(os.path.join(RUN, "spline/nominal/bc/fit.json"))
@@ -183,7 +210,7 @@ def build(reported):
         key: value for key, value in five_shifts.items()
         if((key in reported_set) and (key not in five_fail))
     }
-    acceptance_method, _counts = base.family_rms([bin_shifts, five_shifts])
+    sector_fits = {}
     exclusions = load_json(EXCLUSIONS).get("exclusions", {})
     sector_maps = []
     for index in range(1, 7):
@@ -205,6 +232,7 @@ def build(reported):
                 continue
             if(not usable_sector(cell)):
                 continue
+            sector_fits.setdefault(key, []).append(cell)
             factor = scale[key]
             kept[key] = {
                 "A": (float(cell["Fit_Par_A"]) - float(base_cell["Fit_Par_A"])) * factor,
@@ -212,7 +240,11 @@ def build(reported):
                 "C": float(cell["Fit_Par_C"]) - float(base_cell["Fit_Par_C"]),
             }
         sector_maps.append(kept)
-    sector, _sector_counts = base.family_rms(sector_maps)
+    sector_statistics = {}
+    if(mode == "legacy_rms"):
+        sector, _sector_counts = base.family_rms(sector_maps)
+    else:
+        sector, _sector_counts, sector_statistics = base.methods.sector_maps(sector_fits, scale)
     comparison = load_disposition(comparison_path, reported)
     reference_hash = comparison.get("reference_sha256", "")
     corrected_hash = december.sha256(corrected)
@@ -233,12 +265,18 @@ def build(reported):
         signed, magnitude = injection_shift(nominal_bc[key], row, scale[key], scale_unw[key])
         injection[key] = magnitude
         injection_signed[key] = signed
-    published = load_json(V3_SHARES)["per_bin"]
-    fresh = {
-        "sector": sector,
-        "acceptance_method": acceptance_method,
-        "physics_injection": injection,
-    }
+    published, recalculated = carried_sources(reported_set, mode)
+    fresh = {"sector": sector}
+    if(mode == "legacy_rms"):
+        fresh["acceptance_method"], _ = base.family_rms([bin_shifts, five_shifts])
+    else:
+        fresh["acceptance_bin_by_bin"], _ = base.methods.reduce_shift_maps("acceptance_bin_by_bin", [bin_shifts])
+        fresh["acceptance_5d"], _ = base.methods.reduce_shift_maps("acceptance_5d", [five_shifts])
+    fresh["physics_injection"] = injection
+    acceptance_method = fresh.get("acceptance_method", fresh.get("acceptance_bin_by_bin"))
+    source_names = december.CARRY + list(fresh)
+    if(len(source_names) != len(set(source_names))):
+        raise ValueError("A December source would enter the budget twice")
     per_bin = {}
     carry_mismatches = []
     for key in reported:
@@ -246,7 +284,10 @@ def build(reported):
         for letter in LETTERS:
             present = []
             for name in december.CARRY:
-                old = published[key][letter]["contributions"].get(name)
+                if(name in recalculated):
+                    old = recalculated[name].get(key, {}).get(letter)
+                else:
+                    old = published[key][letter]["contributions"].get(name)
                 if(old is None):
                     continue
                 present.append((name, float(old)))
@@ -267,7 +308,10 @@ def build(reported):
                 block["signed_delta"] = {"physics_injection": injection_signed[key][letter]}
             per_bin[key][letter] = block
             for name in december.CARRY:
-                old = published[key][letter]["contributions"].get(name)
+                if(name in recalculated):
+                    old = recalculated[name].get(key, {}).get(letter)
+                else:
+                    old = published[key][letter]["contributions"].get(name)
                 got = per_bin[key][letter]["contributions"].get(name)
                 if(old is None and got is None):
                     continue
@@ -282,7 +326,7 @@ def build(reported):
         only = abs(float(bin_shifts[december.BIN_11]["A"])) if(december.BIN_11 in bin_shifts) else None
         got = acceptance_method[december.BIN_11]["A"]
         if((only is None) or (abs(got - only) > 1.0e-8)):
-            raise SystemExit("bin 1/1 acceptance-method RMS is not the bin-by-bin shift alone")
+            raise SystemExit("bin 1/1 bin-by-bin contribution disagrees with the absolute shift")
     per_bin_sys = {}
     normalized_cells = {}
     for key in reported:
@@ -314,10 +358,16 @@ def build(reported):
             value, count = base.column_rms(shifts, letter)
             source_rows[name][letter] = {"rms": value, "bins": count}
     for name in december.CARRY:
-        source_rows[name] = {"role": "archived"}
+        source_rows[name] = {"role": "recalculated" if(name in recalculated) else "archived"}
+        for letter in LETTERS:
+            values = [row[letter]["contributions"][name] for row in per_bin.values() if(name in row[letter]["contributions"])]
+            source_rows[name][letter] = {"rms": base.rms(values), "bins": len(values)}
     budget = {
         "status": "december_20261203",
-        "included_sources": december.CARRY + december.REPLACE,
+        "uncertainty_methods": mode,
+        "source_methods": {name: base.methods.resolve_source_method(name, mode) for name in source_names},
+        "sector_statistics": sector_statistics,
+        "included_sources": source_names,
         "excluded_sources": december.DROP,
         "per_bin_sys": per_bin_sys,
         "sources": source_rows,
@@ -327,13 +377,16 @@ def build(reported):
     }
     shares = {
         "per_bin": per_bin,
-        "sources": december.CARRY + december.REPLACE,
+        "sources": source_names,
     }
     normalized = {KEY_BC: normalized_cells}
     provenance = {
-        "fresh": december.REPLACE,
-        "archived": december.CARRY,
+        "fresh": list(fresh),
+        "archived": [name for name in december.CARRY if(name not in recalculated)],
+        "recalculated": list(recalculated),
         "dropped": december.DROP,
+        "uncertainty_methods": mode,
+        "archive": december.ARCHIVE,
         "archived_5d_fit": replay["five_d_fit"],
         "archived_5d_reference": replay["reference"],
         "archived_5d_omitted": replay["omitted_bins"],
@@ -353,10 +406,9 @@ def self_test():
     one, _counts = base.family_rms([{"k": {"A": -2.0, "B": 0.0, "C": 0.0}}])
     if(abs(one["k"]["A"] - 2.0) > 1.0e-12):
         raise SystemExit("single-shift RMS failed")
-    if(len(december.CARRY) != 12):
-        raise SystemExit("carry list is not twelve sources")
-    if(len(december.DROP) != 4):
-        raise SystemExit("drop list is not four sources")
+    selected = december.CARRY + december.REPLACE
+    if(len(selected) != len(set(selected)) or set(selected).intersection(december.DROP)):
+        raise SystemExit("Duplicate or excluded December sources")
     print("december budget self-test ok")
 
 
@@ -431,7 +483,7 @@ def run_fixture():
     }
     provenance = {
         "archived_5d_fit": "archived-5d",
-        "fresh": december.REPLACE,
+        "fresh": list(fresh),
         "archived": december.CARRY,
         "dropped": december.DROP,
     }
@@ -503,6 +555,7 @@ def parse_args():
     parser.add_argument("-w", "--write", action="store_true", help="Write the December budget directory. Refuses November destinations.")
     parser.add_argument("-t", "--self_test", action="store_true", help="Run numeric checks that do not write a budget.")
     parser.add_argument("-f", "--fixture", action="store_true", help="Run isolated exporter and budget fixtures under /tmp.")
+    base.methods.add_method_argument(parser)
     return parser.parse_args()
 
 
@@ -521,7 +574,7 @@ def main():
     if("rerun_20261203" not in os.path.abspath(OUT)):
         raise SystemExit("refusing to write outside rerun_20261203")
     kept, _dropped, _skipped = december.parse_mask(december.MASK)
-    payload = build(kept)
+    payload = build(kept, args.uncertainty_methods)
     write_products(OUT, payload["budget"], payload["shares"], payload["normalized"], payload["provenance"])
     print("wrote %s" % OUT)
     return 0

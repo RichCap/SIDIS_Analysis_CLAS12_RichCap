@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Aggregate completed fit JSON files. Deferred and failed studies are listed and not entered as zero.
 
+import argparse
 import csv
 import json
 import math
@@ -10,6 +11,7 @@ import sys
 THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, THIS_DIR)
 import sidis_physics_lib as phys
+import rebuild_final_systematic_budget as base
 
 OUTPUT = os.path.join(THIS_DIR, "physics_campaign")
 MANIFEST = os.path.join(THIS_DIR, "sidis_physics_manifest.json")
@@ -19,7 +21,7 @@ COMPARISON_COLUMNS = [
     "dimension", "status", "iteration_mismatch",
 ]
 SOURCE_COLUMNS = [
-    "campaign", "source", "bin", "parameter", "rms", "n_shifts", "combine",
+    "campaign", "source", "bin", "parameter", "rms", "contribution", "reduction", "n_shifts", "combine",
     "in_total", "stat_nominal", "R_source", "flag",
 ]
 TOTAL_COLUMNS = [
@@ -233,11 +235,15 @@ def totals_match_independent(result, combine):
     return True
 
 
-def single_variation_is_absolute(groups, result):
+def single_variation_is_absolute(groups, result, mode="current"):
     checked = 0
     for source, by_bin in groups.items():
         for bin_name, records in by_bin.items():
             if(len(records) != 1):
+                continue
+            if(phys.methods.resolve_source_method(source, mode) == "corrected_sector_spread"):
+                if(any(result["sources"][source][bin_name][p]["up"] is not None for p in phys.PARAMETERS)):
+                    return False, checked
                 continue
             checked += 1
             for parameter in phys.PARAMETERS:
@@ -263,6 +269,8 @@ def source_rows_for(campaign, result, combine, total_flags, source_flags):
                     "bin": bin_name,
                     "parameter": parameter,
                     "rms": "" if(rms_value is None) else rms_value,
+                    "contribution": "" if(rms_value is None) else rms_value,
+                    "reduction": result.get("rms_summary", {}).get(source, {}).get("method", "rms"),
                     "n_shifts": len(piece.get("shifts", [])),
                     "combine": combine.get(source, ""),
                     "in_total": phys.source_enters_quadrature(source, combine),
@@ -302,6 +310,10 @@ def format_summary_value(summary):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Aggregate completed campaign fits")
+    phys.methods.add_method_argument(parser)
+    mode = parser.parse_args().uncertainty_methods
+    exclusions = base.load_sector_exclusions() if(mode == "current") else {}
     manifest = load_json(MANIFEST)
     registry_path = os.path.join(OUTPUT, "registry", "artifacts.jsonl")
     latest = latest_fit_records(registry_path)
@@ -360,6 +372,15 @@ def main():
                     "validation": record.get("validation"),
                 })
                 continue
+            if(mode == "current"):
+                source = job["source"]
+                if(source in phys.methods.SECTORS):
+                    banned = exclusions.get(job["variation"], set())
+                    cells = {key: cell for key, cell in cells.items() if(key not in banned and base.usable_sector(cell))}
+                elif(source in phys.methods.PAIRED or source in phys.methods.SINGLE):
+                    cells = {key: cell for key, cell in cells.items() if(phys.methods.eligible(cell))}
+                if(source == "phi_bins" and job["variation"] == "Phi12"):
+                    cells = {key: dict(cell, Fit_Par_A=cell["Fit_Par_A"] / 2, Fit_Par_A_ERR=cell["Fit_Par_A_ERR"] / 2) for key, cell in cells.items()}
             bin_rows, missing = phys.collect_bin_shifts(nominal_cells[campaign], cells)
             for missing_bin in missing:
                 comparison_rows.append({
@@ -436,12 +457,12 @@ def main():
             subdivision_entered = True
         for source in phys.FORCED_NOT_COMBINED:
             combine[source] = "not_combined"
-        result = phys.aggregate_campaign(groups, combine, manifest["run"].get("tolerance", 1.0e-9))
+        result = phys.aggregate_campaign(groups, combine, manifest["run"].get("tolerance", 1.0e-9), mode)
         if(not totals_match_independent(result, combine)):
             raise SystemExit("quadrature is not the independent-source sum for %s" % campaign)
-        absolute_ok, absolute_count = single_variation_is_absolute(groups, result)
+        absolute_ok, absolute_count = single_variation_is_absolute(groups, result, mode)
         if(not absolute_ok):
-            raise SystemExit("single variation RMS is not the absolute difference for %s" % campaign)
+            raise SystemExit("single variation check failed for %s" % campaign)
         for source in phys.FORCED_NOT_COMBINED:
             if(source in result["sources"] and phys.source_enters_quadrature(source, combine)):
                 raise SystemExit("%s entered the %s total" % (source, campaign))
@@ -450,11 +471,13 @@ def main():
             "bin-centering method blocked; systematic null; not in the sum",
             "bin-centering iteration blocked; not_combined; no number",
             "unweighted versus spline is not_combined and is not added to either total",
-            "electron_sector and pion_sector stay not_combined; empty bins are omitted and are not zero",
             "radiative SF 0 and SF 2 shifts stay not_combined until the combination is reviewed; not zero",
             "spline BC alternative stays not_combined; not zero",
             "bayesian 1D is disabled and contributes no number",
         ]
+        for source in ("electron_sector", "pion_sector"):
+            if(source in groups and not phys.source_enters_quadrature(source, combine)):
+                excluded.append(source + " is diagnostic only in this campaign")
         if(campaign == "spline"):
             excluded.append("spline 5D is absent; no number; not zero")
             excluded.append("bin-centering subdivision is not copied into the Spline budget")
@@ -484,6 +507,7 @@ def main():
             result["rms_summary"][source] = {
                 "combine": combine.get(source, ""),
                 "in_total": phys.source_enters_quadrature(source, combine),
+                "method": phys.methods.resolve_source_method(source, mode),
                 "parameters": rms_summary(result["sources"][source]),
             }
         result["total_summary"] = rms_summary(result["totals"])
@@ -597,6 +621,7 @@ def main():
             "systematic": None,
             "entered_as_zero": False,
         },
+        "uncertainty_methods": mode,
         "campaigns_added": False,
         "fit_errors_in_sum": False,
         "summary": summary,
