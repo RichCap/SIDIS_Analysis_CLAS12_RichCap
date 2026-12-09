@@ -1085,7 +1085,8 @@ int Unfold_One_Matrix(TFile* input_file, const std::string& out_print_main, Unfo
     }
 
     int q2y = Extract_Q2y(out_print_main);
-    std::string smear_tag = contains(to_lower_copy(out_print_main), "smear") ? "_Smear" : "_NoSmear";
+    const bool is_smeared = contains(out_print_main, "(Smear-Type='smear')");
+    std::string smear_tag = is_smeared ? "_Smear" : "_NoSmear";
     std::string study_tag = "_Q2y_" + std::to_string(q2y) + smear_tag;
     std::cout << "\n" << Color::BGREEN << "Unfolding: " << out_print_main << Color::END << "\n" << std::endl;
     RecSkipMap skip_map;
@@ -1146,7 +1147,7 @@ int Unfold_One_Matrix(TFile* input_file, const std::string& out_print_main, Unfo
         delete Unfold_raw;
     }
 
-    std::string Smear_Input = contains(to_lower_copy(out_print_main), "smear") ? "Smear" : "";
+    std::string Smear_Input = is_smeared ? "Smear" : "";
     std::string Histo_Name_General = Histogram_Name_Def(out_print_main, "1D", "METHOD", "Skip", Smear_Input,
                                                         std::to_string(q2y), "0", "Default", "Default", args);
     auto save_named = [&](TH1* h, const std::string& method){
