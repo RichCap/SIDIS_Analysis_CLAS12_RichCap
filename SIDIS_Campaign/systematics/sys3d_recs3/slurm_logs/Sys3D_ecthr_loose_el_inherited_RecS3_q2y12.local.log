@@ -1,0 +1,487 @@
+Requested weight tag 'RecS3' effective weight tag 'RecS3'
+
+Started running on [1m12-8-2026[0m at [1m07:41 p.m.[0m
+[1mROOT version: 6.38.04[0m  ROOTSYS=/cvmfs/jlab.opensciencegrid.org/hallb/clas12/sw/almalinux9-gcc11/local/root/6.38.04
+libMatrix: /cvmfs/jlab.opensciencegrid.org/hallb/clas12/sw/almalinux9-gcc11/local/root/6.38.04/lib/libMatrix.so
+
+[1m[94mWill be saving results to [0m[1m/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs3/unfold_parts/Sys3D_ecthr_loose_el_inherited_RecS3_q2y12_WRecS3.root[0m
+
+
+[1mStarting Simple 3D/1D Unfolding Analysis
+[0m
+The total number of histograms in '[1m[94m/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_sys3d_recs3_ecthr_loose_el_Bank_cut_Complete_SIDIS_ecthr_loose_el_Response_Matrices_Final_Thesis_Files_All.root[0m' is [1m486[0m
+[1m[94mSaving to: [1m[92m/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs3/unfold_parts/Sys3D_ecthr_loose_el_inherited_RecS3_q2y12_WRecS3.root[0m
+[1m[92mUsing unweighted signal-MC fake background '((Histo-Group='Background_Response_Matrix_1D'), (Data-Type='mdf'), (Data-Cut='cut_Complete_SIDIS_ecthr_loose_el'), (Smear-Type='smear'), (Binning-Type='Y_bin'-[Q2-y-Bin=12, z-PT-Bin=All]), (Var-D1='MultiDim_z_pT_Bin_Y_bin_phi_t'-[NumBins=362, MinBin=-1.5, MaxBin=360.5]), (Var-D2='z_pT_Bin_Y_bin_smeared'-[NumBins=38, MinBin=-0.5, MaxBin=37.5]))'[0m
+[1m[92mSubtracting the 'rho0_new' histogram '((Histo-Group='Response_Matrix_Normal_1D'), (Data-Type='mdf'), (Data-Cut='cut_Complete_SIDIS_ecthr_loose_el'), (Smear-Type='smear'), (Binning-Type='Y_bin'-[Q2-y-Bin=12, z-PT-Bin=All]), (Var-D1='MultiDim_z_pT_Bin_Y_bin_phi_t'-[NumBins=362, MinBin=-1.5, MaxBin=360.5]), (Var-D2='z_pT_Bin_Y_bin_smeared'-[NumBins=38, MinBin=-0.5, MaxBin=37.5]))_(rho0_new)' from the 'ExREAL_1D' histogram[0m
+
+[1m[92mUnfolding: ((Histo-Group='Response_Matrix_Normal'), (Data-Type='mdf'), (Data-Cut='cut_Complete_SIDIS_ecthr_loose_el'), (Smear-Type='smear'), (Binning-Type='Y_bin'-[Q2-y-Bin=12, z-PT-Bin=All]), (Var-D1='MultiDim_z_pT_Bin_Y_bin_phi_t'-[NumBins=362, MinBin=-1.5, MaxBin=360.5]), (Var-D2='z_pT_Bin_Y_bin_smeared'-[NumBins=38, MinBin=-0.5, MaxBin=37.5]))_(RecS3)[0m
+
+[1m[96mStarting [4m[92mRooUnfold[0m[1m[96m Unfolding Procedure...[0m
+	[1mUnfolding Histogram:[0m
+	((Histo-Group='Response_Matrix_Normal'), (Data-Cut='cut_Complete_SIDIS_ecthr_loose_el'), (Smear-Type='smear'), (Binning-Type='Y_bin'-[Q2-y-Bin=12, z-PT-Bin=All]), (Var-D1='MultiDim_z_pT_Bin_Y_bin_phi_t'))
+original reconstructed bins: 362
+reduced reconstructed bins: 345
+skipped reconstructed bins: 17
+skipped original indices: 1,2,74,146,147,170,242,243,266,315,338,339,349,350,351,352,362
+	[96mUsing [1m[92mRooUnfold (Bayesian)[0m[96m method to unfold...[0m
+	Error mode: covariance
+[1mPerforming Unfolding with [4m5[0m[1m iteration(s)...[0m
+An additional truth bin is added to handle 140577 fakes.
+Using response matrix priors
+Priors:
+
+Vector (363)  is as follows
+
+     |        1  |
+------------------
+   0 |0 
+   1 |0.843719 
+   2 |0.000281011 
+   3 |0.000279198 
+   4 |0.000273922 
+   5 |0.000269512 
+   6 |0.000281383 
+   7 |0.000292964 
+   8 |0.000295721 
+   9 |0.000290376 
+  10 |0.000279744 
+  11 |0.000275898 
+  12 |0.000278872 
+  13 |0.000284029 
+  14 |0.000316715 
+  15 |0.000299278 
+  16 |0.00029649 
+  17 |0.000306007 
+  18 |0.000286012 
+  19 |0.000278285 
+  20 |0.000284933 
+  21 |0.000264756 
+  22 |0.00026394 
+  23 |0.00029722 
+  24 |0.000282094 
+  25 |0.000269771 
+  26 |0.000230746 
+  27 |0.00022194 
+  28 |0.000217663 
+  29 |0.000227028 
+  30 |0.000246302 
+  31 |0.00025353 
+  32 |0.000252322 
+  33 |0.000272059 
+  34 |0.000250814 
+  35 |0.000258103 
+  36 |0.000255671 
+  37 |0.000264954 
+  38 |0.000282431 
+  39 |0.000264561 
+  40 |0.000248581 
+  41 |0.00026035 
+  42 |0.000253736 
+  43 |0.000249151 
+  44 |0.000248509 
+  45 |0.000237261 
+  46 |0.000248389 
+  47 |0.000233025 
+  48 |0.000231415 
+  49 |0.00023171 
+  50 |0.000230402 
+  51 |0.000219027 
+  52 |0.00023033 
+  53 |0.000234931 
+  54 |0.000271185 
+  55 |0.000264902 
+  56 |0.000293295 
+  57 |0.000304029 
+  58 |0.000289127 
+  59 |0.000301788 
+  60 |0.000282113 
+  61 |0.000300216 
+  62 |0.000302233 
+  63 |0.000300705 
+  64 |0.00027813 
+  65 |0.000287736 
+  66 |0.000293125 
+  67 |0.000287339 
+  68 |0.000277014 
+  69 |0.000266295 
+  70 |0.000265281 
+  71 |0.000251988 
+  72 |0.000235022 
+  73 |0.000256829 
+  74 |0.000335029 
+  75 |0.000326876 
+  76 |0.000330022 
+  77 |0.000330228 
+  78 |0.000341585 
+  79 |0.000340867 
+  80 |0.000347436 
+  81 |0.00033797 
+  82 |0.000333359 
+  83 |0.000334783 
+  84 |0.000323751 
+  85 |0.000339792 
+  86 |0.000354836 
+  87 |0.000349526 
+  88 |0.000348347 
+  89 |0.000358129 
+  90 |0.000333904 
+  91 |0.000326631 
+  92 |0.000342366 
+  93 |0.000323691 
+  94 |0.000323979 
+  95 |0.00033705 
+  96 |0.000345756 
+  97 |0.000315206 
+  98 |0.000285311 
+  99 |0.000280693 
+ 100 |0.000283933 
+ 101 |0.000284232 
+ 102 |0.000295142 
+ 103 |0.000303632 
+ 104 |0.000312068 
+ 105 |0.000310104 
+ 106 |0.000308396 
+ 107 |0.000301599 
+ 108 |0.000293992 
+ 109 |0.000319972 
+ 110 |0.000323085 
+ 111 |0.000312769 
+ 112 |0.000304541 
+ 113 |0.000307854 
+ 114 |0.000311573 
+ 115 |0.000300868 
+ 116 |0.000306331 
+ 117 |0.000304056 
+ 118 |0.000291063 
+ 119 |0.00028559 
+ 120 |0.000290205 
+ 121 |0.000280387 
+ 122 |0.000293453 
+ 123 |0.000294467 
+ 124 |0.000304155 
+ 125 |0.000307216 
+ 126 |0.000335493 
+ 127 |0.000342196 
+ 128 |0.000346052 
+ 129 |0.000362846 
+ 130 |0.000347351 
+ 131 |0.000337227 
+ 132 |0.000344066 
+ 133 |0.00035967 
+ 134 |0.000348501 
+ 135 |0.000338566 
+ 136 |0.000345556 
+ 137 |0.000349811 
+ 138 |0.000360872 
+ 139 |0.000355567 
+ 140 |0.000345536 
+ 141 |0.000331282 
+ 142 |0.000321469 
+ 143 |0.000306323 
+ 144 |0.000287528 
+ 145 |0.000302498 
+ 146 |0.000503882 
+ 147 |0.000404828 
+ 148 |0.000427196 
+ 149 |0.000459618 
+ 150 |0.000488407 
+ 151 |0.000508611 
+ 152 |0.000551881 
+ 153 |0.000552772 
+ 154 |0.0005504 
+ 155 |0.000551103 
+ 156 |0.000553038 
+ 157 |0.000575422 
+ 158 |0.000583455 
+ 159 |0.000593523 
+ 160 |0.000567021 
+ 161 |0.000552006 
+ 162 |0.000564053 
+ 163 |0.000561035 
+ 164 |0.000528505 
+ 165 |0.000508013 
+ 166 |0.000493117 
+ 167 |0.000462342 
+ 168 |0.000436126 
+ 169 |0.000445989 
+ 170 |0.000303653 
+ 171 |0.000303346 
+ 172 |0.00030673 
+ 173 |0.000304684 
+ 174 |0.000317956 
+ 175 |0.000314376 
+ 176 |0.000318662 
+ 177 |0.000315771 
+ 178 |0.000311618 
+ 179 |0.000311522 
+ 180 |0.000300541 
+ 181 |0.000311596 
+ 182 |0.000328926 
+ 183 |0.000325543 
+ 184 |0.000320563 
+ 185 |0.000319133 
+ 186 |0.000316735 
+ 187 |0.000309216 
+ 188 |0.00031746 
+ 189 |0.000311828 
+ 190 |0.000307722 
+ 191 |0.000312952 
+ 192 |0.000317681 
+ 193 |0.000311905 
+ 194 |0.000257476 
+ 195 |0.000259056 
+ 196 |0.000264645 
+ 197 |0.000274934 
+ 198 |0.000277754 
+ 199 |0.000280259 
+ 200 |0.000291708 
+ 201 |0.000283801 
+ 202 |0.000285885 
+ 203 |0.000276515 
+ 204 |0.000273637 
+ 205 |0.000284305 
+ 206 |0.000280424 
+ 207 |0.000287541 
+ 208 |0.000280515 
+ 209 |0.000287388 
+ 210 |0.000292874 
+ 211 |0.000284523 
+ 212 |0.000286977 
+ 213 |0.000289086 
+ 214 |0.000276313 
+ 215 |0.000265081 
+ 216 |0.000278064 
+ 217 |0.00028646 
+ 218 |0.000294645 
+ 219 |0.000279355 
+ 220 |0.000285087 
+ 221 |0.000295212 
+ 222 |0.000303898 
+ 223 |0.000318482 
+ 224 |0.000316542 
+ 225 |0.000318371 
+ 226 |0.000315486 
+ 227 |0.000308075 
+ 228 |0.000317189 
+ 229 |0.000326243 
+ 230 |0.000313877 
+ 231 |0.000312573 
+ 232 |0.000323875 
+ 233 |0.000315715 
+ 234 |0.000326223 
+ 235 |0.00032878 
+ 236 |0.000320387 
+ 237 |0.000316048 
+ 238 |0.000307602 
+ 239 |0.000290082 
+ 240 |0.000273817 
+ 241 |0.000294273 
+ 242 |0.000570669 
+ 243 |0.000381416 
+ 244 |0.000408313 
+ 245 |0.000441276 
+ 246 |0.000445752 
+ 247 |0.000460021 
+ 248 |0.000482487 
+ 249 |0.000481071 
+ 250 |0.000502731 
+ 251 |0.000518076 
+ 252 |0.000528354 
+ 253 |0.000579765 
+ 254 |0.000644406 
+ 255 |0.000554388 
+ 256 |0.000518225 
+ 257 |0.000495337 
+ 258 |0.000492576 
+ 259 |0.000487326 
+ 260 |0.000472419 
+ 261 |0.000478789 
+ 262 |0.000445478 
+ 263 |0.000417363 
+ 264 |0.00038765 
+ 265 |0.000235862 
+ 266 |0.000603081 
+ 267 |0.000629205 
+ 268 |0.000631236 
+ 269 |0.000640416 
+ 270 |0.000652164 
+ 271 |0.000664815 
+ 272 |0.000661414 
+ 273 |0.000653321 
+ 274 |0.000655727 
+ 275 |0.000681765 
+ 276 |0.000637721 
+ 277 |0.000649438 
+ 278 |0.000668774 
+ 279 |0.00062549 
+ 280 |0.000655623 
+ 281 |0.000647438 
+ 282 |0.000640883 
+ 283 |0.000673054 
+ 284 |0.000646483 
+ 285 |0.000647871 
+ 286 |0.000637271 
+ 287 |0.000630466 
+ 288 |0.000647329 
+ 289 |0.000641743 
+ 290 |0.000550978 
+ 291 |0.000553238 
+ 292 |0.000579376 
+ 293 |0.000590859 
+ 294 |0.000595885 
+ 295 |0.000576999 
+ 296 |0.000602271 
+ 297 |0.000588008 
+ 298 |0.000576417 
+ 299 |0.00058167 
+ 300 |0.000570972 
+ 301 |0.000589319 
+ 302 |0.000575086 
+ 303 |0.000572602 
+ 304 |0.000569891 
+ 305 |0.000600243 
+ 306 |0.000590817 
+ 307 |0.000608048 
+ 308 |0.000596155 
+ 309 |0.000587615 
+ 310 |0.000582227 
+ 311 |0.000549112 
+ 312 |0.000562819 
+ 313 |0.000647088 
+ 314 |0.000655947 
+ 315 |0.000574566 
+ 316 |0.000596222 
+ 317 |0.000612961 
+ 318 |0.000621068 
+ 319 |0.000625832 
+ 320 |0.000647368 
+ 321 |0.000632808 
+ 322 |0.000621629 
+ 323 |0.000634247 
+ 324 |0.000639001 
+ 325 |0.000681824 
+ 326 |0.000666462 
+ 327 |0.000652114 
+ 328 |0.000652458 
+ 329 |0.000629817 
+ 330 |0.000651663 
+ 331 |0.000661246 
+ 332 |0.000653502 
+ 333 |0.0006639 
+ 334 |0.000638646 
+ 335 |0.000623033 
+ 336 |0.000604823 
+ 337 |0.000773561 
+ 338 |0.00086177 
+ 339 |0.000765739 
+ 340 |0.000809078 
+ 341 |0.000876963 
+ 342 |0.000870448 
+ 343 |0.000893411 
+ 344 |0.00089411 
+ 345 |0.000878397 
+ 346 |0.00100051 
+ 347 |0.00111634 
+ 348 |0.00107338 
+ 349 |0.00137966 
+ 350 |0.00152125 
+ 351 |0.0011216 
+ 352 |0.0010632 
+ 353 |0.000968982 
+ 354 |0.000913473 
+ 355 |0.000910323 
+ 356 |0.000871644 
+ 357 |0.000956114 
+ 358 |0.000867336 
+ 359 |0.000851544 
+ 360 |0.000787207 
+ 361 |0.000614743 
+ 362 |0.000461376 
+
+Now unfolding...
+Iteration : 0
+Chi^2 of change 695.315
+Iteration : 1
+Chi^2 of change 218.534
+Iteration : 2
+Chi^2 of change 84.9945
+Iteration : 3
+Chi^2 of change 37.8889
+Iteration : 4
+Chi^2 of change 18.5847
+Calculating covariances due to number of measured events
+Calculating covariances due to number of measured events
+[1m[96mFinished [92mRooUnfold (Bayesian)[0m[1m[96m Unfolding Procedure.
+[0m
+
+Current Time: [1m07:41 p.m.[0m
+Time Elapsed Up To Now:
+0 Day(s), 0 Hour(s), 0 Minute(s), and 0 Second(s).
+
+
+[1m[94mDone Saving...[0m
+
+
+
+
+
+[1m[43mEMAIL MESSAGE TO SEND:[0m
+
+
+The 'Dedicated_5D_Unfold.py' script has finished running.
+Started running on [1m12-8-2026[0m at [1m07:41 p.m.[0m
+
+Input File:
+	/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_sys3d_recs3_ecthr_loose_el_Bank_cut_Complete_SIDIS_ecthr_loose_el_Response_Matrices_Final_Thesis_Files_All.root
+Output File:
+	/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs3/unfold_parts/Sys3D_ecthr_loose_el_inherited_RecS3_q2y12_WRecS3.root
+
+
+
+Detected 5D Configuration:
+	increment  = 0
+	num_bins   = 0
+	num_slices = 0
+
+Arguments:
+--test                                              --> False
+--no_smear                                          --> False
+--sim                                               --> False
+--mod                                               --> False
+--bayes_iterations                                  --> 5
+--Num_Toys                                          --> 500
+--bins                                              --> ['12']
+--verbose                                           --> False
+--Min_Allowed_Acceptance_Cut                        --> 0.020000
+--background_source                                 --> 'rho0_new'
+--require_weighed                                   --> False
+--weight_tag                                        --> 'RecS3'
+--closure_weight                                    --> ''
+--pseudo_data                                       --> ''
+--increment                                         --> None
+--num_bins                                          --> None
+--matrix_pdf                                        --> False
+--logz                                              --> False
+--recover_slices                                    --> False
+--data_root                                         --> 'work_b'
+--error_mode                                        --> 'covariance'
+--iteration_study                                   --> False
+--old_binning                                       --> False
+--no_post_unfold_acc_cut                            --> False
+--pass_version                                      --> 'Pass 2'
+--closure                                           --> False
+--smearing_options                                  --> 'smear'
+
+
+The time that this code finished is [1m07:41 p.m.[0m
+The total time the code took to run is:
+0 Day(s), 0 Hour(s), 0 Minute(s), and 0 Second(s).
+
+    
+
+[1m[92m[43m
+    	                                   	   
+    	This code has now finished running.	   
+    	                                   	   [0m
+
+    
