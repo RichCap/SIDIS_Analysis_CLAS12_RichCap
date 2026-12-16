@@ -2232,10 +2232,12 @@ def Save_Fit_Pars_To_JSON(args, List_of_All_Histos_For_Unfolding, cor_type="Baye
     Common_Key = f"Fit_Pars_from_{'5D' if(args.unfolding_5D) else '3D' if(args.unfolding_3D) else '1D'}_{cor_type}{weight_key}"
     json_path = Path(args.json_name)
     Fit_Pars_JSON = {Common_Key: {}, "Meta_Data_of_Last_Run": Construct_Run_Info(args)}
+    # The existing JSON family holds one smearing choice. Keep its smeared default for a dual run.
+    smear_key = "(SMEAR='')" if(args.smearing_options == "no_smear") else "(SMEAR=Smear)"
     for key_name in List_of_All_Histos_For_Unfolding:
         if(all(pars not in str(key_name) for pars in ["Fit_Par_A", "Fit_Par_B", "Fit_Par_C"])):
             continue
-        if(any(selections not in str(key_name) for selections in [var_type, "SMEAR=Smear"])):
+        if(any(selections not in str(key_name) for selections in [var_type, smear_key])):
             continue
         keys_split = key_name.split(")_(")
         par = keys_split[0]

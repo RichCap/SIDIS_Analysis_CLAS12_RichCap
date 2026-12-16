@@ -3770,6 +3770,8 @@ def draw_systematic_rms_mosaics(args):
         "sector":                  "Sector Dependence",
         "phi_binning":             "Azimuthal #phi_{h} Binning",
         "momentum_smearing":       "Momentum Smearing Impact",
+        "rec_iteration":           "Reconstruction-weight iteration",
+        "rec_representation":      "Reconstruction-weight representation",
         "exclusive_rho0":          "Exclusive #rho^{0} Subtraction",
         "acceptance_method":       "Acceptance-Correction Method",
         "acceptance_threshold":    "Reconstructed-Bin Acceptance Threshold",
