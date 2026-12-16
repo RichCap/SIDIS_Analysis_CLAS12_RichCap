@@ -1,0 +1,251 @@
+# Final 2.5% acceptance disposition, shift summary, and overlay pages.
+import json
+import math
+import os
+
+REPO = "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap"
+JOB = os.path.dirname(os.path.abspath(__file__))
+FIT_ROOT = os.path.join(JOB, "fit.root")
+FIT_JSON = os.path.join(JOB, "fit.json")
+NOMINAL_JSON = os.path.join(REPO, "Systematic_Studies/physics_campaign/sys3d_recs3_refit/fits/nominal__inherited__RecS3/fit.json")
+PREFLIGHT = os.path.join(JOB, "preflight.json")
+JUDGE = os.path.join(JOB, "pass1_judge.json")
+REVIEW = os.path.join(JOB, "pass2_review.json")
+KEYS_PATH = os.path.join(REPO, "Systematic_Studies/physics_campaign/refinement_20261203/reported_bin_keys.json")
+DISP_PATH = os.path.join(JOB, "disposition.json")
+SUMMARY_PATH = os.path.join(JOB, "final_summary.json")
+FAMILY = "Fit_Pars_from_3D_Bayesian"
+SHA256 = "cf5a98e815ca5cc7582282c62a0b6f67a4bdd336e30ad6befa1446eacd16ccf1"
+NOMINAL_ROOT = os.path.join(REPO, "SIDIS_Campaign/systematics/sys3d_recs3/unfolded/Sys3D_nominal_inherited_RecS3.root")
+
+
+def key_numbers(pair):
+    q2y_bin = pair.split("Q2_y_Bin_")[1].split(")")[0]
+    zpt_bin = pair.split("z_pT_Bin_")[1].split(")")[0]
+    return q2y_bin, zpt_bin
+
+
+def short_bin(pair):
+    q2y_bin, zpt_bin = key_numbers(pair)
+    return "(%s,%s)" % (q2y_bin, zpt_bin)
+
+
+def histo_name(q2y_bin, zpt_bin):
+    return "(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_%s)_(z_pT_Bin_%s)_(MultiDim_z_pT_Bin_Y_bin_phi_t)" % (q2y_bin, zpt_bin)
+
+
+def finite(value):
+    return isinstance(value, (int, float)) and math.isfinite(float(value))
+
+
+def draw_page(path, show, title_of, curves_of):
+    import ROOT
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    canvas = ROOT.TCanvas("page", "page", 1600, 1100)
+    canvas.Divide(4, 3)
+    keep = []
+    reader = ROOT.TFile.Open(FIT_ROOT, "READ")
+    try:
+        for index, row in enumerate(show, start=1):
+            canvas.cd(index)
+            q2y_bin, zpt_bin = key_numbers(row["bin"])
+            hist = reader.Get(histo_name(q2y_bin, zpt_bin))
+            drawn = hist.Clone("draw_%d" % index)
+            drawn.SetDirectory(0)
+            drawn.SetTitle(title_of(row))
+            drawn.SetMarkerStyle(20)
+            drawn.SetMarkerSize(0.6)
+            drawn.Draw("E")
+            local = []
+            for color, style, values in curves_of(row):
+                curve = ROOT.TF1(
+                    "curve_%d_%d" % (index, len(local)),
+                    "[0]*(1 + [1]*cos(x*(3.1415926/180)) + [2]*cos(2*x*(3.1415926/180)))",
+                    row["range"][0], row["range"][1],
+                )
+                curve.SetParameters(*values)
+                curve.SetLineColor(color)
+                curve.SetLineWidth(2)
+                curve.SetLineStyle(style)
+                curve.Draw("SAME")
+                local.append(curve)
+            keep.append((drawn, local))
+        canvas.SaveAs(path)
+    finally:
+        reader.Close()
+    print("overlay", path)
+
+
+def main():
+    import ROOT
+    ROOT.gROOT.SetBatch(True)
+    ROOT.TH1.AddDirectory(False)
+    ROOT.gErrorIgnoreLevel = ROOT.kError
+    pairs = json.load(open(KEYS_PATH))["pairs"]
+    stored = json.load(open(FIT_JSON))[FAMILY]
+    nominal = json.load(open(NOMINAL_JSON))[FAMILY]
+    widths = {row["bin"]: row for row in json.load(open(PREFLIGHT))["rows"]}
+    judge_rows = {row["bin"]: row for row in json.load(open(JUDGE))["rows"]}
+    opened = set(json.load(open(JUDGE))["summary"]["trapped_bins"])
+    review = {row["bin"]: row for row in json.load(open(REVIEW))["opened"]}
+    bins = {}
+    rows = []
+    bad = []
+    for pair in pairs:
+        cell = stored[pair]
+        width = widths[pair]
+        prior = judge_rows[pair]
+        populated = float(width["populated_deg"])
+        letters_ok = all(finite(cell.get("Fit_Par_" + letter)) for letter in "ABC")
+        errors = [cell.get("Fit_Par_" + letter + "_ERR") for letter in "ABC"]
+        errors_ok = all(finite(err) and (err > 0.0) for err in errors)
+        chi_ok = finite(cell.get("Chi2")) and finite(cell.get("NDF")) and (cell["NDF"] > 0) and (cell["Chi2"] > 0)
+        coverage_ok = (populated + 1.0e-8 >= 225.0) and (width["integral"] != 0.0) and (width["status"] == "assessed")
+        fit_ok = bool(letters_ok and errors_ok and chi_ok and (cell["Fit_Par_A"] > 0.0) and (abs(cell["Fit_Par_B"]) < 1.0) and (abs(cell["Fit_Par_C"]) < 1.0))
+        eligible = bool(coverage_ok and fit_ok)
+        reduced = float(cell["Chi2"]) / float(cell["NDF"])
+        if(not coverage_ok):
+            reason = "Omitted: the 2.5%% acceptance histogram has a populated phi width of %.0f degrees, below the 225 degree cut." % populated
+            bad.append(pair)
+        elif(not fit_ok):
+            reason = "Omitted: the 2.5% acceptance fit does not support an accepted coefficient."
+            bad.append(pair)
+        elif(pair in opened):
+            reason = "Opened the manual window so the cosine follows the 2.5%% acceptance histogram. Chi-squared %.2f to %.2f." % (review[pair]["pass1_chi"], review[pair]["pass2_chi"])
+        elif(prior.get("collapsed")):
+            reason = "The cosine follows the 2.5%% acceptance histogram. The near-zero %s error is a second-pass collapse on the manual boundary, not a smaller uncertainty." % ",".join(prior["collapsed"])
+        elif(reduced > 4.0):
+            reason = "The cosine follows the 2.5%% acceptance histogram. Chi-squared %.2f on %.0f degrees of freedom is point-to-point scatter." % (cell["Chi2"], cell["NDF"])
+        else:
+            reason = "The cosine follows the 2.5% acceptance histogram."
+        row = {
+            "eligible": eligible,
+            "reason": reason,
+            "populated_deg": populated,
+            "Fit_Par_A": cell["Fit_Par_A"],
+            "Fit_Par_A_ERR": cell["Fit_Par_A_ERR"],
+            "Fit_Par_B": cell["Fit_Par_B"],
+            "Fit_Par_B_ERR": cell["Fit_Par_B_ERR"],
+            "Fit_Par_C": cell["Fit_Par_C"],
+            "Fit_Par_C_ERR": cell["Fit_Par_C_ERR"],
+            "Chi2": cell["Chi2"],
+            "NDF": cell["NDF"],
+        }
+        bins[pair] = row
+        nominal_cell = nominal[pair]
+        rows.append({
+            "bin": pair,
+            "reduced": reduced,
+            "Chi2": float(cell["Chi2"]),
+            "NDF": float(cell["NDF"]),
+            "opened": pair in opened,
+            "collapsed": prior.get("collapsed") or [],
+            "shift_B": float(cell["Fit_Par_B"]) - float(nominal_cell["Fit_Par_B"]),
+            "shift_C": float(cell["Fit_Par_C"]) - float(nominal_cell["Fit_Par_C"]),
+            "shift_A": float(cell["Fit_Par_A"]) - float(nominal_cell["Fit_Par_A"]),
+            "A": float(cell["Fit_Par_A"]),
+            "nominal_A": float(nominal_cell["Fit_Par_A"]),
+            "B": float(cell["Fit_Par_B"]),
+            "C": float(cell["Fit_Par_C"]),
+            "nominal_B": float(nominal_cell["Fit_Par_B"]),
+            "nominal_C": float(nominal_cell["Fit_Par_C"]),
+            "range": prior["range"],
+            "pass1_chi": None if(pair not in review) else review[pair]["pass1_chi"],
+            "pass2_chi": None if(pair not in review) else review[pair]["pass2_chi"],
+        })
+    disposition = {"sha256": SHA256, "family": FAMILY, "bins": bins}
+    with open(DISP_PATH, "w") as handle:
+        json.dump(disposition, handle, indent=2)
+        handle.write("\n")
+    kept = [item for item in rows if bins[item["bin"]]["eligible"]]
+    ratios = sorted(kept, key=lambda item: -item["reduced"])
+    shifts = sorted(kept, key=lambda item: -math.hypot(item["shift_B"], item["shift_C"]))
+    abs_b = sorted(abs(item["shift_B"]) for item in kept)
+    abs_c = sorted(abs(item["shift_C"]) for item in kept)
+    summary = {
+        "eligible": sum(1 for row in rows if bins[row["bin"]]["eligible"]),
+        "bad": bad,
+        "reduced_median": ratios[len(ratios) // 2]["reduced"],
+        "above_4": [
+            {"bin": item["bin"], "reduced": item["reduced"], "Chi2": item["Chi2"], "NDF": item["NDF"], "opened": item["opened"]}
+            for item in ratios if(item["reduced"] > 4.0)
+        ],
+        "opened": [
+            {"bin": item["bin"], "pass1_chi": item["pass1_chi"], "pass2_chi": item["pass2_chi"]}
+            for item in sorted(rows, key=lambda item: -((item["pass1_chi"] or 0) - (item["pass2_chi"] or 0))) if item["opened"]
+        ],
+        "collapsed": [item["bin"] for item in rows if item["collapsed"] and (not item["opened"])],
+        "shift_B_median_abs": abs_b[len(abs_b) // 2],
+        "shift_C_median_abs": abs_c[len(abs_c) // 2],
+        "shift_B_max": max(kept, key=lambda item: abs(item["shift_B"])),
+        "shift_C_max": max(kept, key=lambda item: abs(item["shift_C"])),
+        "largest_shifts": [
+            {"bin": item["bin"], "shift_B": item["shift_B"], "shift_C": item["shift_C"], "shift_A": item["shift_A"], "A": item["A"], "nominal_A": item["nominal_A"]}
+            for item in shifts[:8]
+        ],
+    }
+    with open(SUMMARY_PATH, "w") as handle:
+        json.dump(summary, handle, indent=2)
+        handle.write("\n")
+    print("eligible", summary["eligible"], "of", len(rows), "bad", bad)
+    for pair in bad:
+        item = [row for row in rows if row["bin"] == pair][0]
+        print("omit", pair, "pop", bins[pair]["populated_deg"], "dB", round(item["shift_B"], 4), "dC", round(item["shift_C"], 4), "chi", round(item["Chi2"], 3), "ndf", item["NDF"])
+    print("min errors", min(bins[item["bin"]]["Fit_Par_A_ERR"] for item in kept), min(bins[item["bin"]]["Fit_Par_B_ERR"] for item in kept), min(bins[item["bin"]]["Fit_Par_C_ERR"] for item in kept))
+    print("median reduced", summary["reduced_median"], "above4", len(summary["above_4"]))
+    for item in summary["above_4"]:
+        print("high", item["bin"], "red", round(item["reduced"], 3), "chi", round(item["Chi2"], 3), "ndf", item["NDF"], "opened", item["opened"])
+    print("collapsed left", summary["collapsed"])
+    print("median |dB|", summary["shift_B_median_abs"], "median |dC|", summary["shift_C_median_abs"])
+    print("max dB", summary["shift_B_max"]["bin"], summary["shift_B_max"]["shift_B"], "max dC", summary["shift_C_max"]["bin"], summary["shift_C_max"]["shift_C"])
+    for item in summary["largest_shifts"]:
+        print("shift", item["bin"], "dB", round(item["shift_B"], 4), "dC", round(item["shift_C"], 4), "dA", round(item["shift_A"], 1), "A", round(item["A"], 1), "nomA", round(item["nominal_A"], 1))
+    opened_page = sorted([item for item in rows if item["opened"]], key=lambda item: -((item["pass1_chi"] or 0) - (item["pass2_chi"] or 0)))[:12]
+    high_page = ratios[:12]
+    shift_page = shifts[:12]
+    draw_page(
+        os.path.join(JOB, "overlays", "opened12.png"),
+        opened_page,
+        lambda row: "%s  %.1f to %.1f" % (row["bin"], row["pass1_chi"], row["pass2_chi"]),
+        lambda row: [(ROOT.kRed, 1, (row["A"], row["B"], row["C"]))],
+    )
+    draw_page(
+        os.path.join(JOB, "overlays", "final_high_chi.png"),
+        high_page,
+        lambda row: "%s  chi2/ndf %.2f" % (row["bin"], row["reduced"]),
+        lambda row: [(ROOT.kRed, 1, (row["A"], row["B"], row["C"]))],
+    )
+    draw_page(
+        os.path.join(JOB, "overlays", "acceptance_comparison.png"),
+        shift_page,
+        lambda row: "2.5%% vs 2.0%% acceptance %s" % short_bin(row["bin"]),
+        lambda row: [
+            (ROOT.kRed, 1, (row["A"], row["B"], row["C"])),
+            (ROOT.kBlue, 2, (row["nominal_A"], row["nominal_B"], row["nominal_C"])),
+        ],
+    )
+    draw_page(
+        os.path.join(JOB, "overlays", "acceptance_shape.png"),
+        shift_page,
+        lambda row: "2.5%% points, 2.0%% B,C %s" % short_bin(row["bin"]),
+        lambda row: [
+            (ROOT.kRed, 1, (row["A"], row["B"], row["C"])),
+            (ROOT.kBlue, 2, (row["A"], row["nominal_B"], row["nominal_C"])),
+        ],
+    )
+    nominal_file = ROOT.TFile.Open(NOMINAL_ROOT, "READ")
+    try:
+        for pair in bad:
+            q2y_bin, zpt_bin = key_numbers(pair)
+            hist = nominal_file.Get(histo_name(q2y_bin, zpt_bin))
+            populated = 0.0
+            for ibin in range(1, hist.GetNbinsX() + 1):
+                if(hist.GetBinContent(ibin) != 0.0):
+                    populated += float(hist.GetXaxis().GetBinWidth(ibin))
+            print("nominal width", pair, populated)
+    finally:
+        nominal_file.Close()
+
+
+if(__name__ == "__main__"):
+    main()

@@ -1,0 +1,314 @@
+{
+  "campaign": "sys3d_recs3",
+  "edited_at": "2026-12-09T16:47:52.533Z",
+  "source_export": "Sys3D fit campaign review - edited (1).html",
+  "reconstruction_method_decision": "Two independent full absolute shifts",
+  "decisions": [
+    {
+      "id": "nominal__inherited__RecS3",
+      "source": "nominal",
+      "source_label": "Nominal reference",
+      "label": "Inherited RecS3",
+      "include": true,
+      "note": "Fit first. Use this acceptance-stage RecS3 result as the reference.",
+      "sha256": "ab7f91b06a2494acce309dae2371920e57638b6234e125ea71bbd99cf96c7805"
+    },
+    {
+      "id": "eS1o__inherited__RecS3",
+      "source": "sector",
+      "source_label": "Electron sector",
+      "label": "eS1o",
+      "include": true,
+      "note": "Should have finished running post this page's last audit update",
+      "sha256": "552cf139c09b79634918fd1cdf62107c18611d9ea65a9b7eef2ae598d9eb0c31"
+    },
+    {
+      "id": "eS2o__inherited__RecS3",
+      "source": "sector",
+      "source_label": "Electron sector",
+      "label": "eS2o",
+      "include": true,
+      "note": "Use sector-only coverage and exclusions when comparing with the all-sector nominal.",
+      "sha256": "4d6f17df2a1fa7e1feff58d19829be7a8e81008459ae38dd1a2f2dc147c7ff07"
+    },
+    {
+      "id": "eS3o__inherited__RecS3",
+      "source": "sector",
+      "source_label": "Electron sector",
+      "label": "eS3o",
+      "include": true,
+      "note": "Use sector-only coverage and exclusions when comparing with the all-sector nominal.",
+      "sha256": "506084970ec14791606605335464cb025bc38097a862c1336f2b562e54f91080"
+    },
+    {
+      "id": "eS4o__inherited__RecS3",
+      "source": "sector",
+      "source_label": "Electron sector",
+      "label": "eS4o",
+      "include": true,
+      "note": "Should have finished running post this page's last audit update",
+      "sha256": "ebb9e6d300f6e5c2321309e151c9806a1411962fc970e3590570fe60ed686791"
+    },
+    {
+      "id": "eS5o__inherited__RecS3",
+      "source": "sector",
+      "source_label": "Electron sector",
+      "label": "eS5o",
+      "include": true,
+      "note": "Use sector-only coverage and exclusions when comparing with the all-sector nominal.",
+      "sha256": "5a88595faf146dc848a015e987065b6164a0443bb1ca7a7a60403351001a32e2"
+    },
+    {
+      "id": "eS6o__inherited__RecS3",
+      "source": "sector",
+      "source_label": "Electron sector",
+      "label": "eS6o",
+      "include": true,
+      "note": "Should have finished running post this page's last audit update",
+      "sha256": "c229da095b042c1f3b1ca52c4e5dcf6bb37bb66bebfc8a50f66cccfcc92d4e01"
+    },
+    {
+      "id": "nominal__RecS2__RecS2",
+      "source": "rec_iteration",
+      "source_label": "Reconstruction weight iteration",
+      "label": "RecS2 vs RecS3",
+      "include": true,
+      "note": "",
+      "sha256": "f48a392fe7e9092fe76811940c87f4bdf62a58c8f0fac986538ad8cfdce852ca"
+    },
+    {
+      "id": "nominal__RecW3__RecW3",
+      "source": "rec_representation",
+      "source_label": "Reconstruction weight form",
+      "label": "RecW3 vs RecS3",
+      "include": true,
+      "note": "",
+      "sha256": "bb506fff20333bf6014fc249fc046c81d4fa6bb084bff9df4ec217a011c52a5d"
+    },
+    {
+      "id": "nominal__BayesMinus1__RecS3",
+      "source": "bayes_iterations",
+      "source_label": "Bayesian iteration count",
+      "label": "One fewer iteration",
+      "include": true,
+      "note": "",
+      "sha256": "5dc7ae23d9a997458a543599a08e3f43548eea6c752b74bfa0e17528966b2a82"
+    },
+    {
+      "id": "nominal__BayesPlus1__RecS3",
+      "source": "bayes_iterations",
+      "source_label": "Bayesian iteration count",
+      "label": "One more iteration",
+      "include": true,
+      "note": "",
+      "sha256": "a866ffd8c484da97bea33e861a53be0e4d6af0fb08e95486fca4661e01234e14"
+    },
+    {
+      "id": "nominal__Acc015__RecS3",
+      "source": "acceptance_threshold",
+      "source_label": "Acceptance threshold",
+      "label": "1.5% threshold",
+      "include": true,
+      "note": "",
+      "sha256": "6461783aa88a965fcc8a130837014cdf96de0249cbffa9c68b18ec8a580bc789"
+    },
+    {
+      "id": "nominal__Acc025__RecS3",
+      "source": "acceptance_threshold",
+      "source_label": "Acceptance threshold",
+      "label": "2.5% threshold",
+      "include": true,
+      "note": "",
+      "sha256": "cf5a98e815ca5cc7582282c62a0b6f67a4bdd336e30ad6befa1446eacd16ccf1"
+    },
+    {
+      "id": "nominal__Phi12__RecS3",
+      "source": "phi_binning",
+      "source_label": "Azimuthal binning",
+      "label": "12 φₕ bins",
+      "include": false,
+      "note": "For the A shift, convert the 30°-bin yield to the 15° nominal convention (×0.5). Compare B and C directly.\n\nNo longer considering necessary",
+      "sha256": "92b8d49025a3b703b81961da5a45e3b1400ab6b96ba5146a34011a77f35901fe"
+    },
+    {
+      "id": "nominal__NoRho0__RecS3",
+      "source": "exclusive_rho0",
+      "source_label": "Exclusive ρ⁰ background",
+      "label": "Subtraction off",
+      "include": false,
+      "note": "Not considering necessary in the current state of the analysis",
+      "sha256": "4819f7dc6c6ffd744a301bd487724341546d010d5ff2166ee68a6311107a8287"
+    },
+    {
+      "id": "dcfid_loose_el__inherited__RecS3",
+      "source": "electron_dc_edges",
+      "source_label": "Electron DC edges",
+      "label": "Loose",
+      "include": true,
+      "note": "Check the Phase 1 cut sensitivity before assigning a shift. Reuse identical fit settings when comparing to nominal.",
+      "sha256": "7d8952cf0a42f5682b8127c31a92c63eb29bb6767d8c7b6893e98fc1527b53ea"
+    },
+    {
+      "id": "dcfid_tight_el__inherited__RecS3",
+      "source": "electron_dc_edges",
+      "source_label": "Electron DC edges",
+      "label": "Tight",
+      "include": true,
+      "note": "Check the Phase 1 cut sensitivity before assigning a shift. Reuse identical fit settings when comparing to nominal.",
+      "sha256": "bd45361468fa8b2329345ea265b8753c2370f8cef0624a96caf77921cccc26da"
+    },
+    {
+      "id": "dcfid_loose_pip__inherited__RecS3",
+      "source": "pion_dc_edges",
+      "source_label": "Pion DC edges",
+      "label": "Loose",
+      "include": true,
+      "note": "",
+      "sha256": "fa399d5c4b7a270f31619eb17ac3c0bee3cff111f704f823080f711feaf87193"
+    },
+    {
+      "id": "dcfid_tight_pip__inherited__RecS3",
+      "source": "pion_dc_edges",
+      "source_label": "Pion DC edges",
+      "label": "Tight",
+      "include": true,
+      "note": "",
+      "sha256": "eedf6925420a0deb6133e58ac72bb5a5e14a63a8932aea1b70bf0d1a1d818677"
+    },
+    {
+      "id": "pip_testdc_loose__inherited__RecS3",
+      "source": "pion_dc_extra",
+      "source_label": "Additional pion DC polygons",
+      "label": "Loose",
+      "include": true,
+      "note": "",
+      "sha256": "0dae2ffa5177805061a7f8a21adc6cb07398610cae6d836aca8bfb8db9fc6eb0"
+    },
+    {
+      "id": "pip_testdc_tight__inherited__RecS3",
+      "source": "pion_dc_extra",
+      "source_label": "Additional pion DC polygons",
+      "label": "Tight",
+      "include": true,
+      "note": "",
+      "sha256": "198fe391cebcec6107efaf8bf90cd65695ecc3736a1cfbf307995456c484e6d6"
+    },
+    {
+      "id": "dcfidref_loose_el__inherited__RecS3",
+      "source": "electron_dc_refinement",
+      "source_label": "Electron DC refinement",
+      "label": "Loose",
+      "include": true,
+      "note": "Should have finished running post this page's last audit update",
+      "sha256": "6dc817db415030c541d8aa1be48b7ea6483c3d7207958b499a4086b186611541"
+    },
+    {
+      "id": "dcfidref_tight_el__inherited__RecS3",
+      "source": "electron_dc_refinement",
+      "source_label": "Electron DC refinement",
+      "label": "Tight",
+      "include": true,
+      "note": "",
+      "sha256": "8665d34d8d3f52e4876633b61272c12e88526a2936caf4ad26eac12d2d839d85"
+    },
+    {
+      "id": "pcalvol_loose__inherited__RecS3",
+      "source": "pcal_volume",
+      "source_label": "PCAL fiducial volume",
+      "label": "Loose",
+      "include": false,
+      "note": "Was skipping this source in the last version of the thesis (may reconsider this skip later)",
+      "sha256": "155baf12f1127c8dcfc7c340bade31e7e3dee5db1e7202e27be41c51a4adaa58"
+    },
+    {
+      "id": "pcalvol_tight__inherited__RecS3",
+      "source": "pcal_volume",
+      "source_label": "PCAL fiducial volume",
+      "label": "Tight",
+      "include": false,
+      "note": "Was skipping this source in the last version of the thesis (may reconsider this skip later)",
+      "sha256": "3a263adf135b3ba4de541573a464e03a3aa0d4b38be22ee89cbdf11671d254ed"
+    },
+    {
+      "id": "noSmear__inherited__RecS3",
+      "source": "momentum_smearing",
+      "source_label": "Momentum smearing",
+      "label": "Smearing off",
+      "include": true,
+      "note": "Should have finished running post this page's last audit update",
+      "sha256": "7e7a1324db9641f1bedefd16e0b0355919d17131a4c52c12648ea657c1409393"
+    },
+    {
+      "id": "ecband_loose_el__inherited__RecS3",
+      "source": "sampling_fraction",
+      "source_label": "EC sampling-fraction band",
+      "label": "Loose",
+      "include": true,
+      "note": "",
+      "sha256": "163c27aa13e775f5dab653f802e1438032cd7a4e14d1dda28187d8563adf12f2"
+    },
+    {
+      "id": "ecband_tight_el__inherited__RecS3",
+      "source": "sampling_fraction",
+      "source_label": "EC sampling-fraction band",
+      "label": "Tight",
+      "include": true,
+      "note": "",
+      "sha256": "0fc4a24c8a4821a8f627a215a40f6350ffd57dd04964826e053b33c4eabb5747"
+    },
+    {
+      "id": "ecthr_loose_el__inherited__RecS3",
+      "source": "pcal_ep",
+      "source_label": "PCAL energy threshold",
+      "label": "Loose",
+      "include": true,
+      "note": "Should have finished running post this page's last audit update",
+      "sha256": "cac889beea650e9505b647e765c3d572d7142877a6cc79d27b65a88461a0a042"
+    },
+    {
+      "id": "ecthr_tight_el__inherited__RecS3",
+      "source": "pcal_ep",
+      "source_label": "PCAL energy threshold",
+      "label": "Tight",
+      "include": true,
+      "note": "",
+      "sha256": "8751eb01015fd6656cd7cc5b269c13880526455de244acc880c1b11c0218c46a"
+    },
+    {
+      "id": "dcv_loose_el__inherited__RecS3",
+      "source": "electron_vz",
+      "source_label": "Electron vertex z",
+      "label": "Loose",
+      "include": true,
+      "note": "",
+      "sha256": "13f132eb3c0f63fb3b3b576fc34d348ee4272f3ba6bdf492172a7da813526755"
+    },
+    {
+      "id": "dcv_tight_el__inherited__RecS3",
+      "source": "electron_vz",
+      "source_label": "Electron vertex z",
+      "label": "Tight",
+      "include": true,
+      "note": "",
+      "sha256": "63a944a50f020c239e03bcd17aa35b0fed4d2fe000615e7911bf9da526cfe9b3"
+    },
+    {
+      "id": "dvz_loose_pip__inherited__RecS3",
+      "source": "vertex_separation",
+      "source_label": "Electron–pion vertex separation",
+      "label": "Loose",
+      "include": true,
+      "note": "",
+      "sha256": "c4a1c21cc870b0ae645f0941bcf6036ae6f90844c38fa6ec9055813c845c2a04"
+    },
+    {
+      "id": "dvz_tight_pip__inherited__RecS3",
+      "source": "vertex_separation",
+      "source_label": "Electron–pion vertex separation",
+      "label": "Tight",
+      "include": true,
+      "note": "",
+      "sha256": "78be4aafbc90630ecfd5b54b833d4341e949742289e2ee19f841812641d7d186"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "raw_bc": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/corrected/bc/fit.json",
+  "normalized_bc": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/recs3_normalized_statistical.json",
+  "corrected_nominal": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/corrected/bc/fit.json",
+  "nominal_sha256": "cfa123edb71ece56578b5a8dbe0377d401440feccaea2504d2c471ed34028ea0",
+  "amplitude_scale": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/amplitude_scale.json",
+  "comparison_basis": "Current thesis uses matched acceptance-stage shifts in A/B/C; transfer A with the bin-volume, corrected-luminosity and photon-flux factor once, B/C unchanged; combine with the fresh event-ratio RC and event BC corrected nominal and statistical errors. Current nominal input bins, corrected bin contents/errors, factor files and agreement with the published normalization independently verified.",
+  "nominal_input_evidence": {
+    "nominal_input": {
+      "path": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs3/unfolded/Sys3D_nominal_inherited_RecS3.root",
+      "sha256": "ab7f91b06a2494acce309dae2371920e57638b6234e125ea71bbd99cf96c7805"
+    },
+    "nominal_work": {
+      "path": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/fits/nominal__inherited__RecS3/fit.root",
+      "sha256": "076912d23a1d287fa180ee1dff6748d97f438d5b7e82d5bfb90349e703410b3e"
+    },
+    "nominal_fit": {
+      "path": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/fits/nominal__inherited__RecS3/fit.json",
+      "sha256": "cfa123edb71ece56578b5a8dbe0377d401440feccaea2504d2c471ed34028ea0"
+    },
+    "rc_root": {
+      "path": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/corrected/rc/corrected.root",
+      "sha256": "f601805d58f1d49a124328b6e6c839589e34c0e993ef08a892ae174e30421099"
+    },
+    "rc_fit": {
+      "path": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/corrected/rc/fit.json",
+      "sha256": "0450248d639bcd71ecf53ab274fe1ead8c4c1e0c819fec7ecbfcbbe66651a6b3"
+    },
+    "bc_root": {
+      "path": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/corrected/bc/corrected.root",
+      "sha256": "72e46a4c2e60d2d855e2f2a7ca1de4167ac54f71832356eb9db4a37a6e508531"
+    },
+    "bc_fit": {
+      "path": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/corrected/bc/fit.json",
+      "sha256": "59f4f007e17b79e32fe04ac519ed10ac48e8a9d59ba3b743f9311bab2493f1e8"
+    },
+    "factors_rc": {
+      "path": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/Running_EvGen_richcap/Run_Large_Files_For_Iterative_Corrections/Comparison_With_Unfolding/build_EvGen_PerFile_Hists_Runtime_ifarm_rc/merged_outputs/RC_Factors_ifarm_rc.root",
+      "sha256": "1ff15b0941b56184a5bc2f6cf07684a1bb0224b1bf30927dddb8503e3987288d"
+    },
+    "factors_bc": {
+      "path": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/BC_Corrections/Sub_Bin_Contents_for_BC_Correction_with_Binned_sbatch_from_10_26_2026.json",
+      "sha256": "f79e4c207f988484c68de0907ec588b29c73d4207334cd6847f3f52063bb4878"
+    },
+    "run_charge": {
+      "path": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Data_Files_Groovy/Charge_Summary_Data_sidis_epip_richcap.inb.qa.new8.nSidis_All_Files.json",
+      "sha256": "81b75f01e12fd0a0f32a6a3bad88d616f62608d7ed7ab8b308d4eb4ee6e42b2b"
+    },
+    "v5_raw": {
+      "path": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/corrected/spline/bc/fit.json",
+      "sha256": "9ce3b9b0be1c89eeab53281e67571ca6524068e3a75eb61f49fcf99de8a23d68"
+    },
+    "v5_norm": {
+      "path": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/corrected/spline/normalized_bc_before_bc_families_20261103.json",
+      "sha256": "be50cac1dd82dfe78cb55a43b9e20e11c5b613dfcf6efccd0a105c0e970ac695"
+    }
+  },
+  "v5_max_relative_normalization_difference": 2.220446049250313e-16,
+  "reported_bins": 269,
+  "corrected_nominal_bins": 269,
+  "charge_nC": 34363255.74737654
+}

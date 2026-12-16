@@ -1,0 +1,49 @@
+{
+  "summary": {
+    "sha256": "0fc4a24c8a4821a8f627a215a40f6350ffd57dd04964826e053b33c4eabb5747",
+    "sha_matches": true,
+    "n_objects": 2583,
+    "method_tokens": {
+      "rdf_wExclusive_Background": 17,
+      "rdf": 486,
+      "mdf": 486,
+      "gdf": 486,
+      "Background": 486,
+      "Bayesian": 486
+    },
+    "dimensions": {
+      "other_1D": 119,
+      "3D": 2345
+    },
+    "n_pairs": 269,
+    "missing": [],
+    "axes": [
+      {
+        "nbins": 24,
+        "width": 15.0,
+        "xmin": 0.0,
+        "xmax": 360.0,
+        "count": 269
+      }
+    ],
+    "histograms_differing": 269,
+    "content_cells_differ": 5824,
+    "error_cells_differ": 5824,
+    "compared_cells": 6456,
+    "populated_min": 225.0,
+    "populated_max": 360.0,
+    "below_225": [],
+    "nonfinite": 0,
+    "empty": [],
+    "sample_names": [
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_1)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_2)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_3)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_4)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_5)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_6)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_7)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_8)_(MultiDim_z_pT_Bin_Y_bin_phi_t)"
+    ]
+  }
+}

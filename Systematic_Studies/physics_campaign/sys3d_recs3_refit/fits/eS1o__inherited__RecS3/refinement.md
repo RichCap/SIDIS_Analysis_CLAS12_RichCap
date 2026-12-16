@@ -1,0 +1,23 @@
+# Electron Sector 1 Only, inherited RecS3
+
+Scope: `eS1o__inherited__RecS3` only, label Electron Sector 1 Only. Acceptance-stage 3D Bayesian φ_h on the private copy of `Sys3D_eS1o_inherited_RecS3.root`. The 269 reported bins in Q²-y groups 1–11, 13, 14, and 16. Histogram statistical errors. Smear tag `SMEAR=Smear`. Every selected histogram keeps its native axis: 24 bins of 15° from 0° to 360°. The reconstruction weight is already in the unfolded input. The file also contains rdf, gdf, mdf, and Background histograms. `RC_Bayesian`, `BC_RC_Bayesian`, Bin, and 5D histograms are absent, so they were not created. No radiative correction, no bin centering, and no publication. The downloaded original, the December 3 spline fit, and the nominal RecS3 fit were not modified.
+
+The row note says this sector should have finished after the last audit update. The fit uses this file's own coverage, the absolute 225° populated-width cut, and the eS1o manual exclusions. Nominal keeps its own eligibility. This sector does not.
+
+Start: manual. Pass 1 ran the planned command with `Phi_h_Fit_Parameters_Initialize.py`. `--use_spline_init` was not passed. The nominal RecS3 guide windows for these bins are already known to be tight, and a spline start was not used.
+
+Error source: histogram.
+
+What changed: Pass 1 left 14 coverage-passing histograms on a cosine the points do not support. The largest gap was `(Q2_y_Bin_6)-(z_pT_Bin_23)`, χ² 154.62 to 33.04. The job-private guide `refine_init.py` starts those bins on the unconstrained cosine, with limits ±0.25 around that start. Those 14 now match that cosine: (6,23) 154.62 to 33.04; (1,19) 46.73 to 26.57; (10,17) 54.10 to 36.71; (16,14) 22.59 to 10.85; (10,21) 39.35 to 28.45; (1,18) 26.05 to 16.95; (14,33) 30.12 to 21.63; (1,17) 22.94 to 19.83; (14,9) 12.22 to 9.14; (7,8) 24.80 to 22.16; (16,9) 11.89 to 10.05; (10,16) 20.24 to 18.74; (13,28) 31.51 to 30.12; (10,34) 27.66 to 26.64. `(Q2_y_Bin_13)-(z_pT_Bin_28)` has C consistent with zero, so its second pass uses the first-pass error instead of ±50% of C. That keeps the central value and stops the error from collapsing.
+
+Eight more coverage-passing bins had a small C pinned by that same second pass. Their χ² gaps were 0.04 to 0.58, and the wide-limit cosine agreed with a nominal-seeded fit of the same points. The guide opens (6,16), (9,17), (10,19), (10,29), (14,20), (14,26), (14,28), and (16,19). Where half of |C| was smaller than the curvature error, the second pass again uses that error. After this pass the stored cosine matches the wide-limit cosine. Histogram contents and errors still match the unfolded input. A reported-bin remake replaces the JSON family, so `fit.json` was rewritten from the ROOT vectors. The vectors for bins that were not reopened were unchanged. The JSON holds 263 reported bins. The six empty histograms were not given a fit.
+
+Nominal seed: `nominal_seed.root` is a second private copy of the same Electron Sector 1 Only histograms. B and C start at `nominal__inherited__RecS3`, A is free, and the phi window, points, and histogram errors are the same. The nominal fit SHA256 used as the seed is `cfa123edb71ece56578b5a8dbe0377d401440feccaea2504d2c471ed34028ea0`. On all 155 eligible bins the seed reproduces the sector-only cosine, so there is one candidate. No bin is `tie_nominal` or `unresolved_tie`. The seed was not selected, and nominal coefficients were not copied in. Shifts relative to the all-sector nominal were left where the sector points support them. The largest |ΔB| values are (10,15) +0.178, (16,14) −0.171, and (9,15) −0.132.
+
+Left in place: This file has no 5D family. Bins whose curve already matched the unconstrained cosine stayed there. The median reduced χ² of the 155 eligible bins is 1.43. The high χ² is point-to-point scatter around that cosine: (6,22) 4.35 (χ² 78.36, NDF 18); (5,33) 3.70 (51.84, 14); (10,33) 2.98 (41.73, 14). Further guide changes do not improve them.
+
+Omissions: 6 zero-integral histograms, (3,25), (4,31), (4,32), (4,33), (8,31), and (8,32). 91 other reported bins are below 225° and are not excluded. All 17 reported eS1o manual exclusions are also below 225°, so they stay omitted and were not tuned. Coverage-failing fits were not replaced with nominal values.
+
+Input SHA256: `552cf139c09b79634918fd1cdf62107c18611d9ea65a9b7eef2ae598d9eb0c31`. Family: `Fit_Pars_from_3D_Bayesian`. Eligible: 155 of 269.
+
+Overlays: `overlays/pass1_worst12.png`, `overlays/final_high_chi.png`, and `overlays/largest_shift.png`. Red is the Electron Sector 1 Only cosine. Blue on the final pages is the all-sector nominal B and C drawn with this sector's normalization.

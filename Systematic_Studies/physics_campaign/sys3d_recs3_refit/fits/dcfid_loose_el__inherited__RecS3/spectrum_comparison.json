@@ -1,0 +1,88 @@
+{
+  "reported": 269,
+  "nominal_nkeys": 2583,
+  "nominal_families": {
+    "other": 238,
+    "smear_token": 1475,
+    "Bin_All": 187,
+    "unsmeared_token": 972,
+    "3D_other": 1876,
+    "Bayesian": 469
+  },
+  "loose": {
+    "path": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs3/unfolded/Sys3D_dcfid_loose_el_inherited_RecS3.root",
+    "nkeys": 2583,
+    "families": {
+      "other": 238,
+      "smear_token": 1475,
+      "Bin_All": 187,
+      "unsmeared_token": 972,
+      "3D_other": 1876,
+      "Bayesian": 469
+    },
+    "sample_names": [
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_1)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_2)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_3)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_4)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_5)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_6)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_7)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_8)_(MultiDim_z_pT_Bin_Y_bin_phi_t)"
+    ],
+    "compared": 269,
+    "missing": [],
+    "identical": 269,
+    "content_diffs": 0,
+    "error_diffs": 0,
+    "axis_mismatch": 0,
+    "max_abs_content": 0.0,
+    "max_abs_error": 0.0,
+    "populated_mismatch": [],
+    "below_225": [],
+    "axes": {
+      "nbins": 24,
+      "xmin": 0.0,
+      "xmax": 360.0,
+      "width0": 15.0
+    }
+  },
+  "tight": {
+    "path": "/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs3/unfolded/Sys3D_dcfid_tight_el_inherited_RecS3.root",
+    "nkeys": 2583,
+    "families": {
+      "other": 238,
+      "smear_token": 1475,
+      "Bin_All": 187,
+      "unsmeared_token": 972,
+      "3D_other": 1876,
+      "Bayesian": 469
+    },
+    "sample_names": [
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_1)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_2)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_3)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_4)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_5)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_6)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_7)_(MultiDim_z_pT_Bin_Y_bin_phi_t)",
+      "(MultiDim_3D_Histo)_(rdf)_(SMEAR='')_(Q2_y_Bin_1)_(z_pT_Bin_8)_(MultiDim_z_pT_Bin_Y_bin_phi_t)"
+    ],
+    "compared": 269,
+    "missing": [],
+    "identical": 269,
+    "content_diffs": 0,
+    "error_diffs": 0,
+    "axis_mismatch": 0,
+    "max_abs_content": 0.0,
+    "max_abs_error": 0.0,
+    "populated_mismatch": [],
+    "below_225": [],
+    "axes": {
+      "nbins": 24,
+      "xmin": 0.0,
+      "xmax": 360.0,
+      "width0": 15.0
+    }
+  }
+}

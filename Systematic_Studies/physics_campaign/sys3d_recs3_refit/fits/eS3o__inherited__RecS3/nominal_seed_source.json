@@ -1,0 +1,12 @@
+{
+  "nominal_id": "nominal__inherited__RecS3",
+  "nominal_fit_json_sha256": "cfa123edb71ece56578b5a8dbe0377d401440feccaea2504d2c471ed34028ea0",
+  "nominal_fit_root_sha256": "076912d23a1d287fa180ee1dff6748d97f438d5b7e82d5bfb90349e703410b3e",
+  "nominal_input_sha256": "ab7f91b06a2494acce309dae2371920e57638b6234e125ea71bbd99cf96c7805",
+  "limits": [
+    -1.5,
+    1.5
+  ],
+  "free_normalization": true,
+  "fit_range": "fitter default, first occupied bin through last occupied bin"
+}

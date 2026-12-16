@@ -1,0 +1,322 @@
+Requested weight tag  effective weight tag Unweighted
+
+
+[1m[92m[43m
+
+    Will be Fitting Plots    
+[0m
+
+
+
+[1m[94mSmear option selected is: Smear[0m
+
+
+[91mRunning Bin 'All' for Q2-y Bins by default (will skip at end)[0m
+
+
+Running for Q2-xB/Q2-y Bins: '1', '2', '6', '9', '10', '13', '14', '0'
+
+[1m[94mReported-bin allow-list: 269 pairs. This attempt replaces the saved fit family.[0m
+
+[1m
+Starting RG-A SIDIS Analysis
+[0m
+
+Started running on [1m12-9-2026[0m at [1m07:10 p.m.[0m
+
+
+[91m[1mUsing Existing TTree [0m[1m(File is: [4m/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/fits/eS5o__inherited__RecS3/fit.root[0m[1m)[91m[1m instead of Creating New Unfolded Histograms[0m
+
+[1m[94mRecovered: [1m[92m3775[0m[1m[94m items[0m
+
+
+Current Time: [1m07:10 p.m.[0m
+Time Elapsed Up To Now:
+0 Day(s), 0 Hour(s), 0 Minute(s), and 0 Second(s).
+
+[94mNormal Unfolding Fits Already Included? -> [91m[1mFalse[0m
+[1mNot running RC... Did not check for RC fits.[0m
+[1mNot running BC... Did not check for BC fits.[0m
+
+[1m[94mMaking the fits...[0m
+
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_1)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2191)
+[92mLoaded special_fit_parameters_set from /Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/fits/eS5o__inherited__RecS3/refine_init.py[0m
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_2)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2192)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_3)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2193)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_4)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2194)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_5)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2195)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_8)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2196)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_9)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2197)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_10)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2198)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_11)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2199)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_12)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2200)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_13)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2201)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_14)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2202)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_15)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2203)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_16)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2204)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_17)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2205)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_18)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2206)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_19)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2207)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_20)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2208)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_22)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2209)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_23)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2210)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_24)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2211)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_25)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2212)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_26)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2213)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_29)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2214)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_30)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2215)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_31)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2216)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_1)_(z_pT_Bin_32)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2217)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_7)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2218)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_8)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2219)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_9)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2220)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_10)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2221)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_11)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2222)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_12)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2223)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_13)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2224)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_14)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2225)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_15)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2226)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_16)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2227)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_17)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2228)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_18)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2229)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_19)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2230)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_20)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2231)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_21)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2232)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_22)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2233)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_23)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2234)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_25)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2235)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_26)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2236)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_27)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2237)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_28)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2238)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_29)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2239)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_31)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2240)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_32)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2241)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_33)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2242)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_2)_(z_pT_Bin_34)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2243)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_7)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2298)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_8)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2299)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_9)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2300)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_10)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2301)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_11)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2302)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_13)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2303)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_14)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2304)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_15)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2305)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_16)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2306)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_17)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2307)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_19)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2308)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_20)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2309)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_21)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2310)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_22)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2311)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_23)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2312)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_25)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2313)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_26)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2314)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_27)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2315)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_6)_(z_pT_Bin_28)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2316)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_1)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2340)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_2)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2341)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_3)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2342)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_4)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2343)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_8)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2344)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_9)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2345)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_10)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2346)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_11)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2347)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_12)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2348)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_13)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2349)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_14)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2350)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_15)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2351)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_16)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2352)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_17)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2353)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_18)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2354)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_19)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2355)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_20)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2356)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_22)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2357)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_23)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2358)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_24)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2359)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_25)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2360)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_26)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2361)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_29)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2362)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_30)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2363)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_31)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2364)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_9)_(z_pT_Bin_32)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2365)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_7)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2366)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_8)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2367)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_9)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2368)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_10)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2369)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_11)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2370)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_13)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2371)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_14)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2372)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_15)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2373)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_16)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2374)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_17)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2375)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_19)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2376)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_20)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2377)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_21)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2378)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_22)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2379)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_23)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2380)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_25)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2381)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_26)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2382)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_27)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2383)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_28)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2384)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_29)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2385)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_31)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2386)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_32)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2387)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_33)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2388)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_10)_(z_pT_Bin_34)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2389)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_6)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2403)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_7)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2404)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_8)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2405)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_9)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2406)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_11)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2407)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_12)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2408)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_13)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2409)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_14)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2410)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_16)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2411)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_17)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2412)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_18)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2413)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_19)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2414)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_21)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2415)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_22)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2416)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_23)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2417)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_24)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2418)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_26)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2419)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_27)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2420)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_13)_(z_pT_Bin_28)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2421)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_7)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2422)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_8)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2423)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_9)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2424)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_13)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2425)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_14)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2426)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_15)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2427)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_16)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2428)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_19)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2429)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_20)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2430)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_21)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2431)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_22)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2432)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_25)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2433)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_26)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2434)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_27)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2435)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_28)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2436)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_31)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2437)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_32)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2438)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_33)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2439)
+Fitting for: [1m(MultiDim_3D_Histo)_(Bayesian)_(SMEAR=Smear)_(Q2_y_Bin_14)_(z_pT_Bin_34)_(MultiDim_z_pT_Bin_Y_bin_phi_t)[0m (Histo Num  2440)
+
+[1m[94mFit/Added [0m[1m160[1m[94m Histograms[0m[94m
+Adding to Main List...[0m
+
+[1m[92mLength of Main List of Histograms (After adding Fits): [0m[1m3775[0m
+
+
+Current Time: [1m07:10 p.m.[0m
+Time Elapsed Up To Now:
+0 Day(s), 0 Hour(s), 0 Minute(s), and 13 Second(s).
+
+
+
+Counting Total Number of/Saving collected histograms...
+[1m[94mSaving to: [1m[92m/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/fits/eS5o__inherited__RecS3/fit.root[0m
+[1m[94mWriting only this pass's fitted objects ([0m[1m960[1m[94m).[0m
+
+[1m[96mDone Saving![0m
+
+Final Count = 3775
+
+
+Current Time: [1m07:10 p.m.[0m
+Time Elapsed Up To Now:
+0 Day(s), 0 Hour(s), 0 Minute(s), and 14 Second(s).
+
+
+[1m[94mSaved Fit Parameters JSON as [1m[92m/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/fits/eS5o__inherited__RecS3/fit.json[1m[94m (total entries now = 2)[0m
+
+[1m[96mDone Saving JSON File.[0m
+Time Elapsed Up To Now: 0 Day(s), 0 Hour(s), 0 Minute(s), and 14 Second(s). 
+
+
+
+
+[1m[43mEMAIL MESSAGE TO SEND:[0m
+
+
+The 'Simple_RooUnfold_SelfContained.py' script has finished running.
+Started running on [1m12-9-2026[0m at [1m07:10 p.m.[0m
+
+Input File:
+	/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/fits/eS5o__inherited__RecS3/fit.root
+Output File:
+	/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/fits/eS5o__inherited__RecS3/fit.root
+
+
+[1m[96mDone Saving JSON File.[0m
+Time Elapsed Up To Now: 0 Day(s), 0 Hour(s), 0 Minute(s), and 14 Second(s). 
+
+Arguments:
+--unfolding_3D (3D Unfolding Only)                  --> True
+--unfolding_5D (Ran 5D Unfolding Fits)              --> False
+--run_sectors                                       --> False
+--sectors_to_unfold                                 --> None
+--allow_other_variables (for unfolding)             --> False
+--simulation (unfolding synthetic data)             --> False
+--modulation (data unfolded with modulated MC)      --> False
+--closure  (modulated MC unfolded with itself)      --> False
+--weighed_acceptance (use acceptance weights only)  --> False
+--test                                              --> False
+--verbose                                           --> False
+--weight_tag                                        --> ''
+--spline_amplitude_correction                       --> 'auto'
+--fit                                               --> True
+--remake_fit                                        --> True
+--CrossSection_Norm                                 --> False
+--tag_proton                                        --> False
+--cut_proton                                        --> False
+--Common_Int_Bins                                   --> False
+--bayes_iterations                                  --> None
+--Num_Toys                                          --> 500
+--error_mode                                        --> 'covariance'
+--old_binning                                       --> False
+--no_post_unfold_acc_cut                            --> False
+--bin_by_bin_only                                   --> False
+--Unfold_Methods                                    --> ['Bayesian']
+--title                                             --> None
+--EvGen                                             --> False
+--Min_Allowed_Acceptance_Cut                        --> 0.02
+--Use_TTree                                         --> True
+--Apply_RC                                          --> False
+--Apply_BC                                          --> False
+--Add_Uncertainties                                 --> False
+--fit_error_source                                  --> 'histogram'
+--fit_corrections                                   --> 'Bayesian'
+--save_json                                         --> True
+--json_name                                         --> '/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/fits/eS5o__inherited__RecS3/fit.json'
+--reported_bin_keys                                 --> '/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/refinement_20261203/reported_bin_keys.json'
+--old_json                                          --> False
+--background_source                                 --> 'rho0_new'
+--unfold_exclusive_rho0                             --> False
+--use_spline_init                                   --> False
+--fit_init_file                                     --> '/Users/richardcapobianco/Desktop/Work_Offline.nosync/SIDIS_Analysis_CLAS12_RichCap/Systematic_Studies/physics_campaign/sys3d_recs3_refit/fits/eS5o__inherited__RecS3/refine_init.py'
+--data_root                                         --> 'work'
+--divide_spline_by_unweighted                       --> False
+--pass_version                                      --> 'Pass 2'
+--smearing_options                                  --> 'smear'
+--Q2_y_Bin_List                                     --> ['1', '2', '6', '9', '10', '13', '14', '0']
+--reported_bin_key_set                              --> {'(Q2_y_Bin_7)-(z_pT_Bin_19)', '(Q2_y_Bin_2)-(z_pT_Bin_14)', '(Q2_y_Bin_7)-(z_pT_Bin_32)', '(Q2_y_Bin_10)-(z_pT_Bin_21)', '(Q2_y_Bin_11)-(z_pT_Bin_11)', '(Q2_y_Bin_5)-(z_pT_Bin_28)', '(Q2_y_Bin_1)-(z_pT_Bin_5)', '(Q2_y_Bin_3)-(z_pT_Bin_29)', '(Q2_y_Bin_7)-(z_pT_Bin_25)', '(Q2_y_Bin_9)-(z_pT_Bin_15)', '(Q2_y_Bin_10)-(z_pT_Bin_19)', '(Q2_y_Bin_16)-(z_pT_Bin_26)', '(Q2_y_Bin_6)-(z_pT_Bin_22)', '(Q2_y_Bin_9)-(z_pT_Bin_26)', '(Q2_y_Bin_5)-(z_pT_Bin_34)', '(Q2_y_Bin_2)-(z_pT_Bin_27)', '(Q2_y_Bin_3)-(z_pT_Bin_15)', '(Q2_y_Bin_11)-(z_pT_Bin_16)', '(Q2_y_Bin_16)-(z_pT_Bin_13)', '(Q2_y_Bin_5)-(z_pT_Bin_25)', '(Q2_y_Bin_3)-(z_pT_Bin_19)', '(Q2_y_Bin_5)-(z_pT_Bin_12)', '(Q2_y_Bin_6)-(z_pT_Bin_10)', '(Q2_y_Bin_13)-(z_pT_Bin_23)', '(Q2_y_Bin_6)-(z_pT_Bin_7)', '(Q2_y_Bin_10)-(z_pT_Bin_34)', '(Q2_y_Bin_7)-(z_pT_Bin_23)', '(Q2_y_Bin_6)-(z_pT_Bin_25)', '(Q2_y_Bin_7)-(z_pT_Bin_21)', '(Q2_y_Bin_13)-(z_pT_Bin_21)', '(Q2_y_Bin_9)-(z_pT_Bin_29)', '(Q2_y_Bin_3)-(z_pT_Bin_23)', '(Q2_y_Bin_14)-(z_pT_Bin_31)', '(Q2_y_Bin_7)-(z_pT_Bin_28)', '(Q2_y_Bin_14)-(z_pT_Bin_32)', '(Q2_y_Bin_4)-(z_pT_Bin_25)', '(Q2_y_Bin_2)-(z_pT_Bin_16)', '(Q2_y_Bin_2)-(z_pT_Bin_32)', '(Q2_y_Bin_1)-(z_pT_Bin_9)', '(Q2_y_Bin_1)-(z_pT_Bin_16)', '(Q2_y_Bin_14)-(z_pT_Bin_19)', '(Q2_y_Bin_1)-(z_pT_Bin_14)', '(Q2_y_Bin_1)-(z_pT_Bin_20)', '(Q2_y_Bin_5)-(z_pT_Bin_20)', '(Q2_y_Bin_9)-(z_pT_Bin_11)', '(Q2_y_Bin_13)-(z_pT_Bin_16)', '(Q2_y_Bin_3)-(z_pT_Bin_21)', '(Q2_y_Bin_2)-(z_pT_Bin_29)', '(Q2_y_Bin_3)-(z_pT_Bin_20)', '(Q2_y_Bin_5)-(z_pT_Bin_17)', '(Q2_y_Bin_7)-(z_pT_Bin_13)', '(Q2_y_Bin_3)-(z_pT_Bin_28)', '(Q2_y_Bin_10)-(z_pT_Bin_28)', '(Q2_y_Bin_10)-(z_pT_Bin_33)', '(Q2_y_Bin_13)-(z_pT_Bin_26)', '(Q2_y_Bin_5)-(z_pT_Bin_26)', '(Q2_y_Bin_5)-(z_pT_Bin_21)', '(Q2_y_Bin_9)-(z_pT_Bin_22)', '(Q2_y_Bin_11)-(z_pT_Bin_24)', '(Q2_y_Bin_1)-(z_pT_Bin_29)', '(Q2_y_Bin_2)-(z_pT_Bin_10)', '(Q2_y_Bin_7)-(z_pT_Bin_20)', '(Q2_y_Bin_7)-(z_pT_Bin_15)', '(Q2_y_Bin_7)-(z_pT_Bin_29)', '(Q2_y_Bin_2)-(z_pT_Bin_17)', '(Q2_y_Bin_5)-(z_pT_Bin_31)', '(Q2_y_Bin_14)-(z_pT_Bin_34)', '(Q2_y_Bin_1)-(z_pT_Bin_24)', '(Q2_y_Bin_2)-(z_pT_Bin_12)', '(Q2_y_Bin_1)-(z_pT_Bin_19)', '(Q2_y_Bin_6)-(z_pT_Bin_21)', '(Q2_y_Bin_9)-(z_pT_Bin_9)', '(Q2_y_Bin_11)-(z_pT_Bin_18)', '(Q2_y_Bin_1)-(z_pT_Bin_2)', '(Q2_y_Bin_10)-(z_pT_Bin_8)', '(Q2_y_Bin_14)-(z_pT_Bin_25)', '(Q2_y_Bin_5)-(z_pT_Bin_8)', '(Q2_y_Bin_2)-(z_pT_Bin_22)', '(Q2_y_Bin_8)-(z_pT_Bin_32)', '(Q2_y_Bin_9)-(z_pT_Bin_2)', '(Q2_y_Bin_7)-(z_pT_Bin_17)', '(Q2_y_Bin_13)-(z_pT_Bin_6)', '(Q2_y_Bin_13)-(z_pT_Bin_17)', '(Q2_y_Bin_5)-(z_pT_Bin_19)', '(Q2_y_Bin_10)-(z_pT_Bin_17)', '(Q2_y_Bin_5)-(z_pT_Bin_10)', '(Q2_y_Bin_13)-(z_pT_Bin_27)', '(Q2_y_Bin_7)-(z_pT_Bin_16)', '(Q2_y_Bin_11)-(z_pT_Bin_17)', '(Q2_y_Bin_11)-(z_pT_Bin_23)', '(Q2_y_Bin_1)-(z_pT_Bin_3)', '(Q2_y_Bin_6)-(z_pT_Bin_17)', '(Q2_y_Bin_14)-(z_pT_Bin_20)', '(Q2_y_Bin_3)-(z_pT_Bin_10)', '(Q2_y_Bin_14)-(z_pT_Bin_27)', '(Q2_y_Bin_1)-(z_pT_Bin_30)', '(Q2_y_Bin_2)-(z_pT_Bin_21)', '(Q2_y_Bin_4)-(z_pT_Bin_19)', '(Q2_y_Bin_7)-(z_pT_Bin_27)', '(Q2_y_Bin_9)-(z_pT_Bin_23)', '(Q2_y_Bin_4)-(z_pT_Bin_33)', '(Q2_y_Bin_9)-(z_pT_Bin_17)', '(Q2_y_Bin_10)-(z_pT_Bin_14)', '(Q2_y_Bin_1)-(z_pT_Bin_23)', '(Q2_y_Bin_7)-(z_pT_Bin_31)', '(Q2_y_Bin_13)-(z_pT_Bin_8)', '(Q2_y_Bin_9)-(z_pT_Bin_1)', '(Q2_y_Bin_10)-(z_pT_Bin_26)', '(Q2_y_Bin_2)-(z_pT_Bin_23)', '(Q2_y_Bin_9)-(z_pT_Bin_4)', '(Q2_y_Bin_7)-(z_pT_Bin_33)', '(Q2_y_Bin_16)-(z_pT_Bin_15)', '(Q2_y_Bin_10)-(z_pT_Bin_29)', '(Q2_y_Bin_2)-(z_pT_Bin_31)', '(Q2_y_Bin_10)-(z_pT_Bin_32)', '(Q2_y_Bin_5)-(z_pT_Bin_27)', '(Q2_y_Bin_2)-(z_pT_Bin_26)', '(Q2_y_Bin_10)-(z_pT_Bin_9)', '(Q2_y_Bin_11)-(z_pT_Bin_19)', '(Q2_y_Bin_6)-(z_pT_Bin_27)', '(Q2_y_Bin_10)-(z_pT_Bin_11)', '(Q2_y_Bin_1)-(z_pT_Bin_11)', '(Q2_y_Bin_2)-(z_pT_Bin_20)', '(Q2_y_Bin_2)-(z_pT_Bin_28)', '(Q2_y_Bin_5)-(z_pT_Bin_13)', '(Q2_y_Bin_4)-(z_pT_Bin_26)', '(Q2_y_Bin_1)-(z_pT_Bin_17)', '(Q2_y_Bin_5)-(z_pT_Bin_3)', '(Q2_y_Bin_10)-(z_pT_Bin_10)', '(Q2_y_Bin_5)-(z_pT_Bin_23)', '(Q2_y_Bin_3)-(z_pT_Bin_8)', '(Q2_y_Bin_10)-(z_pT_Bin_13)', '(Q2_y_Bin_3)-(z_pT_Bin_14)', '(Q2_y_Bin_14)-(z_pT_Bin_33)', '(Q2_y_Bin_10)-(z_pT_Bin_20)', '(Q2_y_Bin_2)-(z_pT_Bin_13)', '(Q2_y_Bin_2)-(z_pT_Bin_9)', '(Q2_y_Bin_3)-(z_pT_Bin_9)', '(Q2_y_Bin_14)-(z_pT_Bin_16)', '(Q2_y_Bin_5)-(z_pT_Bin_2)', '(Q2_y_Bin_5)-(z_pT_Bin_33)', '(Q2_y_Bin_9)-(z_pT_Bin_25)', '(Q2_y_Bin_16)-(z_pT_Bin_25)', '(Q2_y_Bin_13)-(z_pT_Bin_24)', '(Q2_y_Bin_1)-(z_pT_Bin_15)', '(Q2_y_Bin_5)-(z_pT_Bin_9)', '(Q2_y_Bin_2)-(z_pT_Bin_7)', '(Q2_y_Bin_7)-(z_pT_Bin_26)', '(Q2_y_Bin_10)-(z_pT_Bin_25)', '(Q2_y_Bin_10)-(z_pT_Bin_27)', '(Q2_y_Bin_13)-(z_pT_Bin_22)', '(Q2_y_Bin_2)-(z_pT_Bin_11)', '(Q2_y_Bin_2)-(z_pT_Bin_15)', '(Q2_y_Bin_2)-(z_pT_Bin_33)', '(Q2_y_Bin_9)-(z_pT_Bin_20)', '(Q2_y_Bin_8)-(z_pT_Bin_31)', '(Q2_y_Bin_2)-(z_pT_Bin_25)', '(Q2_y_Bin_9)-(z_pT_Bin_16)', '(Q2_y_Bin_1)-(z_pT_Bin_1)', '(Q2_y_Bin_4)-(z_pT_Bin_20)', '(Q2_y_Bin_1)-(z_pT_Bin_31)', '(Q2_y_Bin_4)-(z_pT_Bin_27)', '(Q2_y_Bin_5)-(z_pT_Bin_16)', '(Q2_y_Bin_2)-(z_pT_Bin_34)', '(Q2_y_Bin_13)-(z_pT_Bin_18)', '(Q2_y_Bin_3)-(z_pT_Bin_13)', '(Q2_y_Bin_9)-(z_pT_Bin_19)', '(Q2_y_Bin_9)-(z_pT_Bin_12)', '(Q2_y_Bin_13)-(z_pT_Bin_9)', '(Q2_y_Bin_1)-(z_pT_Bin_13)', '(Q2_y_Bin_11)-(z_pT_Bin_13)', '(Q2_y_Bin_9)-(z_pT_Bin_31)', '(Q2_y_Bin_14)-(z_pT_Bin_8)', '(Q2_y_Bin_14)-(z_pT_Bin_14)', '(Q2_y_Bin_5)-(z_pT_Bin_29)', '(Q2_y_Bin_5)-(z_pT_Bin_11)', '(Q2_y_Bin_3)-(z_pT_Bin_17)', '(Q2_y_Bin_7)-(z_pT_Bin_7)', '(Q2_y_Bin_3)-(z_pT_Bin_26)', '(Q2_y_Bin_3)-(z_pT_Bin_22)', '(Q2_y_Bin_5)-(z_pT_Bin_14)', '(Q2_y_Bin_6)-(z_pT_Bin_26)', '(Q2_y_Bin_6)-(z_pT_Bin_19)', '(Q2_y_Bin_9)-(z_pT_Bin_32)', '(Q2_y_Bin_11)-(z_pT_Bin_22)', '(Q2_y_Bin_11)-(z_pT_Bin_12)', '(Q2_y_Bin_13)-(z_pT_Bin_13)', '(Q2_y_Bin_5)-(z_pT_Bin_22)', '(Q2_y_Bin_16)-(z_pT_Bin_20)', '(Q2_y_Bin_16)-(z_pT_Bin_27)', '(Q2_y_Bin_14)-(z_pT_Bin_22)', '(Q2_y_Bin_6)-(z_pT_Bin_11)', '(Q2_y_Bin_1)-(z_pT_Bin_8)', '(Q2_y_Bin_5)-(z_pT_Bin_18)', '(Q2_y_Bin_1)-(z_pT_Bin_25)', '(Q2_y_Bin_6)-(z_pT_Bin_9)', '(Q2_y_Bin_2)-(z_pT_Bin_18)', '(Q2_y_Bin_3)-(z_pT_Bin_16)', '(Q2_y_Bin_9)-(z_pT_Bin_30)', '(Q2_y_Bin_2)-(z_pT_Bin_19)', '(Q2_y_Bin_10)-(z_pT_Bin_31)', '(Q2_y_Bin_5)-(z_pT_Bin_32)', '(Q2_y_Bin_13)-(z_pT_Bin_11)', '(Q2_y_Bin_13)-(z_pT_Bin_14)', '(Q2_y_Bin_11)-(z_pT_Bin_6)', '(Q2_y_Bin_10)-(z_pT_Bin_7)', '(Q2_y_Bin_9)-(z_pT_Bin_18)', '(Q2_y_Bin_3)-(z_pT_Bin_7)', '(Q2_y_Bin_2)-(z_pT_Bin_8)', '(Q2_y_Bin_14)-(z_pT_Bin_9)', '(Q2_y_Bin_10)-(z_pT_Bin_16)', '(Q2_y_Bin_5)-(z_pT_Bin_7)', '(Q2_y_Bin_14)-(z_pT_Bin_21)', '(Q2_y_Bin_16)-(z_pT_Bin_7)', '(Q2_y_Bin_16)-(z_pT_Bin_9)', '(Q2_y_Bin_16)-(z_pT_Bin_19)', '(Q2_y_Bin_11)-(z_pT_Bin_21)', '(Q2_y_Bin_7)-(z_pT_Bin_35)', '(Q2_y_Bin_4)-(z_pT_Bin_32)', '(Q2_y_Bin_1)-(z_pT_Bin_26)', '(Q2_y_Bin_3)-(z_pT_Bin_25)', '(Q2_y_Bin_3)-(z_pT_Bin_27)', '(Q2_y_Bin_13)-(z_pT_Bin_19)', '(Q2_y_Bin_8)-(z_pT_Bin_26)', '(Q2_y_Bin_7)-(z_pT_Bin_8)', '(Q2_y_Bin_10)-(z_pT_Bin_15)', '(Q2_y_Bin_5)-(z_pT_Bin_4)', '(Q2_y_Bin_9)-(z_pT_Bin_10)', '(Q2_y_Bin_14)-(z_pT_Bin_15)', '(Q2_y_Bin_1)-(z_pT_Bin_10)', '(Q2_y_Bin_13)-(z_pT_Bin_12)', '(Q2_y_Bin_1)-(z_pT_Bin_4)', '(Q2_y_Bin_14)-(z_pT_Bin_7)', '(Q2_y_Bin_16)-(z_pT_Bin_22)', '(Q2_y_Bin_1)-(z_pT_Bin_12)', '(Q2_y_Bin_6)-(z_pT_Bin_15)', '(Q2_y_Bin_9)-(z_pT_Bin_14)', '(Q2_y_Bin_6)-(z_pT_Bin_23)', '(Q2_y_Bin_7)-(z_pT_Bin_34)', '(Q2_y_Bin_6)-(z_pT_Bin_8)', '(Q2_y_Bin_14)-(z_pT_Bin_13)', '(Q2_y_Bin_16)-(z_pT_Bin_21)', '(Q2_y_Bin_5)-(z_pT_Bin_15)', '(Q2_y_Bin_7)-(z_pT_Bin_14)', '(Q2_y_Bin_6)-(z_pT_Bin_13)', '(Q2_y_Bin_6)-(z_pT_Bin_16)', '(Q2_y_Bin_16)-(z_pT_Bin_8)', '(Q2_y_Bin_14)-(z_pT_Bin_26)', '(Q2_y_Bin_9)-(z_pT_Bin_13)', '(Q2_y_Bin_7)-(z_pT_Bin_22)', '(Q2_y_Bin_10)-(z_pT_Bin_22)', '(Q2_y_Bin_4)-(z_pT_Bin_31)', '(Q2_y_Bin_5)-(z_pT_Bin_1)', '(Q2_y_Bin_1)-(z_pT_Bin_18)', '(Q2_y_Bin_6)-(z_pT_Bin_20)', '(Q2_y_Bin_9)-(z_pT_Bin_8)', '(Q2_y_Bin_11)-(z_pT_Bin_14)', '(Q2_y_Bin_13)-(z_pT_Bin_7)', '(Q2_y_Bin_16)-(z_pT_Bin_14)', '(Q2_y_Bin_10)-(z_pT_Bin_23)', '(Q2_y_Bin_14)-(z_pT_Bin_28)', '(Q2_y_Bin_9)-(z_pT_Bin_24)', '(Q2_y_Bin_13)-(z_pT_Bin_28)', '(Q2_y_Bin_9)-(z_pT_Bin_3)', '(Q2_y_Bin_1)-(z_pT_Bin_22)', '(Q2_y_Bin_6)-(z_pT_Bin_28)', '(Q2_y_Bin_16)-(z_pT_Bin_16)', '(Q2_y_Bin_6)-(z_pT_Bin_14)', '(Q2_y_Bin_1)-(z_pT_Bin_32)'}
+--fitted_this_attempt                               --> {'(Q2_y_Bin_13)-(z_pT_Bin_24)', '(Q2_y_Bin_2)-(z_pT_Bin_14)', '(Q2_y_Bin_10)-(z_pT_Bin_21)', '(Q2_y_Bin_9)-(z_pT_Bin_15)', '(Q2_y_Bin_1)-(z_pT_Bin_5)', '(Q2_y_Bin_10)-(z_pT_Bin_19)', '(Q2_y_Bin_6)-(z_pT_Bin_22)', '(Q2_y_Bin_9)-(z_pT_Bin_26)', '(Q2_y_Bin_2)-(z_pT_Bin_27)', '(Q2_y_Bin_6)-(z_pT_Bin_10)', '(Q2_y_Bin_13)-(z_pT_Bin_23)', '(Q2_y_Bin_6)-(z_pT_Bin_7)', '(Q2_y_Bin_10)-(z_pT_Bin_34)', '(Q2_y_Bin_6)-(z_pT_Bin_25)', '(Q2_y_Bin_13)-(z_pT_Bin_21)', '(Q2_y_Bin_9)-(z_pT_Bin_29)', '(Q2_y_Bin_14)-(z_pT_Bin_31)', '(Q2_y_Bin_14)-(z_pT_Bin_32)', '(Q2_y_Bin_2)-(z_pT_Bin_16)', '(Q2_y_Bin_2)-(z_pT_Bin_32)', '(Q2_y_Bin_1)-(z_pT_Bin_9)', '(Q2_y_Bin_1)-(z_pT_Bin_16)', '(Q2_y_Bin_1)-(z_pT_Bin_14)', '(Q2_y_Bin_1)-(z_pT_Bin_20)', '(Q2_y_Bin_9)-(z_pT_Bin_11)', '(Q2_y_Bin_13)-(z_pT_Bin_16)', '(Q2_y_Bin_13)-(z_pT_Bin_26)', '(Q2_y_Bin_14)-(z_pT_Bin_8)', '(Q2_y_Bin_2)-(z_pT_Bin_29)', '(Q2_y_Bin_10)-(z_pT_Bin_28)', '(Q2_y_Bin_10)-(z_pT_Bin_33)', '(Q2_y_Bin_14)-(z_pT_Bin_19)', '(Q2_y_Bin_9)-(z_pT_Bin_22)', '(Q2_y_Bin_1)-(z_pT_Bin_29)', '(Q2_y_Bin_2)-(z_pT_Bin_10)', '(Q2_y_Bin_2)-(z_pT_Bin_17)', '(Q2_y_Bin_14)-(z_pT_Bin_34)', '(Q2_y_Bin_1)-(z_pT_Bin_24)', '(Q2_y_Bin_6)-(z_pT_Bin_21)', '(Q2_y_Bin_2)-(z_pT_Bin_12)', '(Q2_y_Bin_1)-(z_pT_Bin_19)', '(Q2_y_Bin_9)-(z_pT_Bin_9)', '(Q2_y_Bin_1)-(z_pT_Bin_2)', '(Q2_y_Bin_10)-(z_pT_Bin_8)', '(Q2_y_Bin_14)-(z_pT_Bin_25)', '(Q2_y_Bin_2)-(z_pT_Bin_22)', '(Q2_y_Bin_9)-(z_pT_Bin_2)', '(Q2_y_Bin_13)-(z_pT_Bin_6)', '(Q2_y_Bin_13)-(z_pT_Bin_17)', '(Q2_y_Bin_10)-(z_pT_Bin_17)', '(Q2_y_Bin_13)-(z_pT_Bin_27)', '(Q2_y_Bin_1)-(z_pT_Bin_3)', '(Q2_y_Bin_6)-(z_pT_Bin_17)', '(Q2_y_Bin_14)-(z_pT_Bin_20)', '(Q2_y_Bin_14)-(z_pT_Bin_27)', '(Q2_y_Bin_1)-(z_pT_Bin_30)', '(Q2_y_Bin_2)-(z_pT_Bin_21)', '(Q2_y_Bin_10)-(z_pT_Bin_14)', '(Q2_y_Bin_9)-(z_pT_Bin_23)', '(Q2_y_Bin_9)-(z_pT_Bin_17)', '(Q2_y_Bin_1)-(z_pT_Bin_23)', '(Q2_y_Bin_13)-(z_pT_Bin_8)', '(Q2_y_Bin_9)-(z_pT_Bin_1)', '(Q2_y_Bin_10)-(z_pT_Bin_26)', '(Q2_y_Bin_2)-(z_pT_Bin_23)', '(Q2_y_Bin_9)-(z_pT_Bin_4)', '(Q2_y_Bin_10)-(z_pT_Bin_29)', '(Q2_y_Bin_2)-(z_pT_Bin_31)', '(Q2_y_Bin_10)-(z_pT_Bin_32)', '(Q2_y_Bin_2)-(z_pT_Bin_26)', '(Q2_y_Bin_10)-(z_pT_Bin_9)', '(Q2_y_Bin_6)-(z_pT_Bin_27)', '(Q2_y_Bin_10)-(z_pT_Bin_11)', '(Q2_y_Bin_1)-(z_pT_Bin_11)', '(Q2_y_Bin_2)-(z_pT_Bin_20)', '(Q2_y_Bin_2)-(z_pT_Bin_28)', '(Q2_y_Bin_1)-(z_pT_Bin_17)', '(Q2_y_Bin_10)-(z_pT_Bin_10)', '(Q2_y_Bin_10)-(z_pT_Bin_13)', '(Q2_y_Bin_14)-(z_pT_Bin_33)', '(Q2_y_Bin_10)-(z_pT_Bin_20)', '(Q2_y_Bin_2)-(z_pT_Bin_13)', '(Q2_y_Bin_2)-(z_pT_Bin_9)', '(Q2_y_Bin_14)-(z_pT_Bin_16)', '(Q2_y_Bin_9)-(z_pT_Bin_25)', '(Q2_y_Bin_1)-(z_pT_Bin_15)', '(Q2_y_Bin_2)-(z_pT_Bin_7)', '(Q2_y_Bin_10)-(z_pT_Bin_27)', '(Q2_y_Bin_10)-(z_pT_Bin_25)', '(Q2_y_Bin_13)-(z_pT_Bin_22)', '(Q2_y_Bin_2)-(z_pT_Bin_11)', '(Q2_y_Bin_2)-(z_pT_Bin_15)', '(Q2_y_Bin_2)-(z_pT_Bin_33)', '(Q2_y_Bin_9)-(z_pT_Bin_20)', '(Q2_y_Bin_2)-(z_pT_Bin_25)', '(Q2_y_Bin_9)-(z_pT_Bin_16)', '(Q2_y_Bin_1)-(z_pT_Bin_1)', '(Q2_y_Bin_1)-(z_pT_Bin_31)', '(Q2_y_Bin_2)-(z_pT_Bin_34)', '(Q2_y_Bin_13)-(z_pT_Bin_18)', '(Q2_y_Bin_9)-(z_pT_Bin_19)', '(Q2_y_Bin_9)-(z_pT_Bin_12)', '(Q2_y_Bin_13)-(z_pT_Bin_9)', '(Q2_y_Bin_1)-(z_pT_Bin_13)', '(Q2_y_Bin_9)-(z_pT_Bin_31)', '(Q2_y_Bin_14)-(z_pT_Bin_14)', '(Q2_y_Bin_6)-(z_pT_Bin_26)', '(Q2_y_Bin_6)-(z_pT_Bin_19)', '(Q2_y_Bin_9)-(z_pT_Bin_32)', '(Q2_y_Bin_13)-(z_pT_Bin_13)', '(Q2_y_Bin_14)-(z_pT_Bin_22)', '(Q2_y_Bin_6)-(z_pT_Bin_11)', '(Q2_y_Bin_1)-(z_pT_Bin_8)', '(Q2_y_Bin_1)-(z_pT_Bin_25)', '(Q2_y_Bin_6)-(z_pT_Bin_9)', '(Q2_y_Bin_2)-(z_pT_Bin_18)', '(Q2_y_Bin_10)-(z_pT_Bin_31)', '(Q2_y_Bin_9)-(z_pT_Bin_30)', '(Q2_y_Bin_2)-(z_pT_Bin_19)', '(Q2_y_Bin_13)-(z_pT_Bin_11)', '(Q2_y_Bin_13)-(z_pT_Bin_14)', '(Q2_y_Bin_10)-(z_pT_Bin_7)', '(Q2_y_Bin_9)-(z_pT_Bin_18)', '(Q2_y_Bin_14)-(z_pT_Bin_9)', '(Q2_y_Bin_2)-(z_pT_Bin_8)', '(Q2_y_Bin_14)-(z_pT_Bin_21)', '(Q2_y_Bin_10)-(z_pT_Bin_16)', '(Q2_y_Bin_1)-(z_pT_Bin_26)', '(Q2_y_Bin_13)-(z_pT_Bin_19)', '(Q2_y_Bin_10)-(z_pT_Bin_15)', '(Q2_y_Bin_14)-(z_pT_Bin_15)', '(Q2_y_Bin_9)-(z_pT_Bin_10)', '(Q2_y_Bin_1)-(z_pT_Bin_10)', '(Q2_y_Bin_13)-(z_pT_Bin_12)', '(Q2_y_Bin_1)-(z_pT_Bin_4)', '(Q2_y_Bin_14)-(z_pT_Bin_7)', '(Q2_y_Bin_1)-(z_pT_Bin_12)', '(Q2_y_Bin_6)-(z_pT_Bin_15)', '(Q2_y_Bin_9)-(z_pT_Bin_14)', '(Q2_y_Bin_6)-(z_pT_Bin_23)', '(Q2_y_Bin_14)-(z_pT_Bin_13)', '(Q2_y_Bin_6)-(z_pT_Bin_8)', '(Q2_y_Bin_6)-(z_pT_Bin_13)', '(Q2_y_Bin_6)-(z_pT_Bin_16)', '(Q2_y_Bin_14)-(z_pT_Bin_26)', '(Q2_y_Bin_9)-(z_pT_Bin_13)', '(Q2_y_Bin_10)-(z_pT_Bin_22)', '(Q2_y_Bin_6)-(z_pT_Bin_20)', '(Q2_y_Bin_1)-(z_pT_Bin_18)', '(Q2_y_Bin_9)-(z_pT_Bin_8)', '(Q2_y_Bin_13)-(z_pT_Bin_7)', '(Q2_y_Bin_10)-(z_pT_Bin_23)', '(Q2_y_Bin_14)-(z_pT_Bin_28)', '(Q2_y_Bin_9)-(z_pT_Bin_24)', '(Q2_y_Bin_13)-(z_pT_Bin_28)', '(Q2_y_Bin_9)-(z_pT_Bin_3)', '(Q2_y_Bin_1)-(z_pT_Bin_22)', '(Q2_y_Bin_6)-(z_pT_Bin_28)', '(Q2_y_Bin_6)-(z_pT_Bin_14)', '(Q2_y_Bin_1)-(z_pT_Bin_32)'}
+--Run_5D_Unfold                                     --> False
+--run_sec_unfold                                    --> False
+--_fit_corrections_seen                             --> True
+
+
+The time that this code finished is [1m07:10 p.m.[0m
+The total time the code took to run is:
+0 Day(s), 0 Hour(s), 0 Minute(s), and 14 Second(s).
+Saved 3775 Histograms...
+Rate = 269.64 Histograms/Seconds
+    
+
+[1m[92m[43m
+    	                                   	   
+    	This code has now finished running.	   
+    	                                   	   [0m
+    
+    

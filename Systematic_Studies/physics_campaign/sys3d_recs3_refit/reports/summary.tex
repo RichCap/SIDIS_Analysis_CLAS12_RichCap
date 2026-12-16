@@ -1,0 +1,182 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xurl}
+\urlstyle{same}
+
+\title{RecS3 refit systematic budget}
+\subtitle{269 reported bins, acceptance-stage shifts on the corrected nominal}
+\author{SIDIS \(\phi_h\) moments}
+\date{9 December 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Run timestamp and scope}
+  \small
+  Plan choice time: \texttt{2026-12-09T16:47:52.533Z}.
+  Viewer indexes: \texttt{2026-12-10T01:35:40Z} and \texttt{2026-12-10T01:35:43Z}.
+  \vspace{0.4em}
+  \begin{itemize}
+    \item The persisted plan is \texttt{sys3d\_recs3\_refit/work\_plan.json}. Reported keys: 269, SHA256 \texttt{f2b78c9e\ldots0a27b6}.
+    \item Groups \(Q^{2}\)--\(y\) 12, 15, and 17 stay outside the register. Fitted \(\phi_h\) axes are 24 bins of \(15^{\circ}\).
+    \item This summary reads the current-run dispositions, budget, calibration, viewer, and thesis read-back.
+    \item Downloaded originals, the December 3 run, and the published baseline were left in place. Nothing was unfolded, transferred, committed, or pushed.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Plan choices}
+  \scriptsize
+  Thirty persisted-plan entries are fit jobs. Fourteen sources are selected.
+  Phi12, NoRho0, and both PCAL-volume sides are skipped and omitted rather than entered as zero.
+  \vspace{0.25em}
+  \begin{tabular}{lll}
+    \toprule
+    Source & Equation & Variations \\
+    \midrule
+    Electron sector & corrected spread & eS1o--eS6o \\
+    Reconstruction iteration & single \(|\Delta|\) & RecS2 \\
+    Weight representation & single \(|\Delta|\) & RecW3 \\
+    Bayesian iterations & mean \(|\Delta|\) & \(k-1\), \(k+1\) \\
+    Acceptance threshold & mean \(|\Delta|\) & 1.5\%, 2.5\% \\
+    Electron DC edges & mean \(|\Delta|\) & \(\pm 1.5\) cm \\
+    Pion DC edges, extra polygons, refinement & mean \(|\Delta|\) & loose, tight \\
+    Momentum smearing & single \(|\Delta|\) & smearing off \\
+    Sampling fraction, PCAL \(E/p\), \(v_z\), \(|\Delta v_z|\) & mean \(|\Delta|\) & loose, tight \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Fit and overlay eligibility}
+  \small
+  Every disposition lists all 269 keys. Eligible parameters that were kept are finite.
+  \begin{itemize}
+    \item 17 jobs at 269/269, including the acceptance nominal, RecW3, both Bayes shifts, Acc015, both electron DC edges, and noSmear.
+    \item Five jobs at 268/269: RecS2, tight pion DC edges, tight electron DC refinement, tight electron \(v_z\), and tight \(|\Delta v_z|\).
+    \item Acc025 is 267/269. \texttt{pip\_testdc\_tight} is 249/269.
+    \item Electron sectors are 155, 166, 179, 175, 167, and 166 out of 269.
+  \end{itemize}
+  \vspace{0.3em}
+  The budget records 633 ineligible variation-bin rows, 606 of them sector rows. Pairwise panels are \(7801-633=7168\). A one-sided pair keeps the absolute shift of the side that remains. RecS2 has no partner, so its one coverage failure drops that bin (\(n=268\)).
+\end{frame}
+
+\begin{frame}{Corrected nominal}
+  \small
+  Validated acceptance nominal, then the event-ratio radiative-correction file and the 26 October event bin-centering JSON. Each stage wrote 452 histograms and recorded no factor problems. All 269 \texttt{RC\_Bayesian} and \texttt{BC\_RC\_Bayesian} fits are finite.
+  \vspace{0.4em}
+  Histogram errors and the private guides are the ones stored with the fits. Boundary and scatter omissions stay in the notes: RC keeps \((2,14)\) on the manual \(B\) edge and \((1,1)\) on the manual \(C\) edge; BC keeps \((2,25)\) and \((5,9)\) on pass 1, four collapsed errors closed, and \((1,30)\) as scatter at reduced \(\chi^{2}=4.947\).
+  \vspace{0.4em}
+  \(A_0\) and \(\delta A_0\) are scaled once by \(A_{\mathrm{norm}}/A_{\mathrm{raw}}\) from the fresh BC fit. \(B\), \(C\), and their errors are unchanged. Twelve SHA256 provenance hashes are stored in \texttt{calibration.json}. The stored maximum relative difference from the published normalization is \(2.22\times 10^{-16}\).
+\end{frame}
+
+\begin{frame}{Per-source equations}
+  \small
+  \(s_b>0\) is the once-only amplitude scale. Acceptance-stage shifts after that transfer:
+  \[
+    \Delta A_i = s_b(A_i-A_{\mathrm{nom}}),\quad
+    \Delta B_i = B_i-B_{\mathrm{nom}},\quad
+    \Delta C_i = C_i-C_{\mathrm{nom}}.
+  \]
+  Mean absolute shift, and the single-alternative shift:
+  \[
+    \delta_X=\frac{1}{n_b}\sum_i|\Delta X_i|,
+    \qquad
+    \delta_X=|\Delta X|.
+  \]
+  Sector spread for \(n\ge 2\), with sample variance and mean squared statistical error:
+  \[
+    u_{\mathrm{sec}}=\sqrt{\max\big(0,\;s^{2}_{\mathrm{obs}}-\langle\sigma^{2}\rangle\big)}.
+  \]
+  The signed variance piece is \((x_i-\bar x)^{2}/(n-1)-\sigma_i^{2}/n\). The per-bin total is the quadrature of the sources present in that bin.
+\end{frame}
+
+\begin{frame}{Budget status}
+  \small
+  \texttt{budget.json} is \texttt{final} for all 269 reported bins. No carried archive source. Central values are the normalized RC/BC nominal. Fit-error RMS is 0.002860, 0.017121, and 0.010943. Sector and RecW3 exceed it on all three observables.
+  \vspace{0.25em}
+  \scriptsize
+  \begin{tabular}{lrrrr}
+    \toprule
+    Source & \(n\) & \(A_0\) & \(\cos\phi_h\) & \(\cos 2\phi_h\) \\
+    \midrule
+    Sector & 177 & 0.009020 & 0.03031 & 0.02508 \\
+    Weight form (RecW3) & 269 & 0.007347 & 0.02249 & 0.01412 \\
+    Additional pion DC & 269 & 0.003968 & 0.01602 & 0.01097 \\
+    RecS2 & 268 & 0.001327 & 0.008373 & 0.005290 \\
+    Electron \(v_z\) & 269 & 0.002304 & 0.002883 & 0.001991 \\
+    Pion DC edges & 269 & \(6.64\times 10^{-4}\) & 0.004804 & 0.003079 \\
+    Acceptance threshold & 269 & \(5.09\times 10^{-4}\) & 0.004403 & 0.0027 \\
+    Electron DC edges & 269 & 0 & 0 & 0 \\
+    Combined quadrature & 269 & 0.011644 & 0.038788 & 0.028198 \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Electron DC edges are a measured null}
+  \small
+  Nominal edges are 5, 5, and 10 cm. The loose variation is 3.5, 3.5, and 8.5 cm. The tight variation is 6.5, 6.5, and 11.5 cm. That is the cited \(\pm 1.5\) cm step in each region.
+  \vspace{0.4em}
+  The loose refinement note records that both unfolded files match the nominal spectra and statistical errors in all 269 reported bins. The maximum absolute difference in bin content and in bin error is 0. The loose fit was recomputed with the nominal settings and returns the same \(A\), \(B\), and \(C\). The budget contribution is 0 in every reported bin, which is the measured null, and the source remains in the quadrature.
+\end{frame}
+
+\begin{frame}{Dominant sectors}
+  \scriptsize
+  Eligible fits: eS1o 155/269, eS2o 166/269, eS3o 179/269, eS4o 175/269, eS5o 167/269, eS6o 166/269 (1008). Spread in 177 bins; the floor zeroes 17, 43, and 21. \texttt{wins\_tied\_bins}\( = 0\).
+  \vspace{0.2em}
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Observable & Lead & \(|\Delta|\) wins & Coverage & Mean \(|\Delta|\) & Spread wins & Mean piece \\
+    \midrule
+    \(A_0\) & eS1o & 95/184 & 155/269 & 0.01165 & 101/160 & \(4.53\times 10^{-5}\) \\
+    \(\cos\phi_h\) & eS3o & 66/184 & 179/269 & 0.04049 & 47/134 & \(3.09\times 10^{-4}\) \\
+    \(\cos 2\phi_h\) & eS2o & 36/184 & 166/269 & 0.02529 & 35/156 & \(1.29\times 10^{-4}\) \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.35em}
+  The \(|\Delta|\) pool is the 184 bins with at least one eligible sector. Spread wins use bins above the statistical floor. On \(\cos 2\phi_h\), eS1o has 35 absolute-shift wins: a one-bin lead, and not a tie.
+\end{frame}
+
+\begin{frame}{Viewer, per-bin table, and figures}
+  \scriptsize
+  \begin{itemize}
+    \item Viewer: \url{file:///Users/richardcapobianco/Desktop/Work_Offline.nosync/Image_Viewer_Pages/viewer.html}
+    \item Pairwise collection \texttt{sys3d\_recs3\_fit\_comparisons}: 7574 PNGs (7168 panels, 406 mosaics).\\
+      \url{file:///Users/richardcapobianco/Desktop/Work_Offline.nosync/Image_Viewer_Pages/collections/sys3d_recs3_fit_comparisons.js}
+    \item Overlay collection \texttt{sys3d\_recs3\_source\_overlays}: 3766 PNGs, 0 PDFs.\\
+      \url{file:///Users/richardcapobianco/Desktop/Work_Offline.nosync/Image_Viewer_Pages/collections/sys3d_recs3_source_overlays.js}
+    \item Both IDs are in \texttt{js/registry.js}. The default remains \texttt{systematic\_rms\_mosaics\_20261106}.
+    \item Per-bin table: \texttt{Appendix\_Sections/Bin\_Borders\_Q2\_y\_z\_pT\_Bins.tex}. Shares: \texttt{per\_bin\_source\_shares.json}. Read-back: 2421 values in \texttt{thesis\_display\_readback.json}.
+    \item On-disk comparison figures: 11340 nonempty PNGs under \texttt{viewer/}. The thesis has 196 active \texttt{includegraphics} lines, and each target file exists.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Thesis update}
+  \small
+  Tectonic wrote \texttt{main.xdv} at 273 pages. \texttt{main.log} has no undefined-reference line.
+  \vspace{0.3em}
+  \begin{itemize}
+    \item All 269 bins and all 2421 printed central, statistical, and systematic values match the final observable-unit budget to half a unit in the last displayed place.
+    \item The systematic table matches the RMS values on the budget slide, including the electron-DC zeros.
+    \item The width prose still gives \(0.166\,\mathrm{GeV}^{2}\) and \(0.343\pm 0.180\,\mathrm{GeV}^{2}\) with the dagger on the upper endpoint.
+    \item Sector coverage and the eS1o, eS3o, and eS2o leads match \texttt{sector\_attribution.json}.
+    \item \texttt{paired\_normalized\_bc.json} agrees with \texttt{corrected\_nominal\_with\_final\_systematics} to \(2.22\times 10^{-16}\) and was not normalized again.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Limits and outstanding decisions}
+  \small
+  \begin{itemize}
+    \item Phi binning, exclusive \(\rho^{0}\), and both PCAL-volume sides were not fit. They are absent from the budget and the viewer. They are not entered as zero.
+    \item Commented historical rows for the acceptance method, pion \(\chi^{2}_{\mathrm{PID}}\), the radiative-correction model, bin-centering kinematics, spline bin centering, physics injection, and acceptance reweighting were not rerun here. They are not RecS3 results.
+    \item \(Q^{2}\)--\(y\) groups 12, 15, and 17 have no reported fit in this register.
+    \item Harrison and Osipenko prose medians stay at 0.016 and 0.039 (3 points, 2 bins) and 0.107 and 0.024 (9 points, 6 bins). No in-repo calculation regenerates them from these moments, so they were left unchanged.
+    \item The paired JSON still labels its systematics as the acceptance-level budget, with factor uncertainties unassigned. That label matches the sources this plan left out. The budget file itself is final for the fourteen selected sources.
+  \end{itemize}
+\end{frame}
+
+\end{document}
