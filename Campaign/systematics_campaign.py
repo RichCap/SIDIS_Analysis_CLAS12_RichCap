@@ -32,6 +32,7 @@ USED_CAMPAIGN_IDS = [
 Q2Y_BINS = list(range(1, 18))
 WEIGHT_SUFFIXES = ["_(RecS2Spline)", "_(RecW2Spline)", "_(RecS3)", "_(RecW3)", "_(RecS2)", "_(RecW2)", "_(RecSSpline)", "_(RecWSpline)", "_(RecS)", "_(RecW)", "_(AccSpline)", "_(AccJSON)", "_(Spline)", "_(JSON)", "_(Acc)"]
 FRESH_STREAMS = ["baseline", "rec2", "rec3"]
+CAMPAIGN_STREAMS = FRESH_STREAMS + ["rec1"]
 FRESH_SECOND_CHOICES = ["RecW3", "RecS2Spline"]
 EMAIL_TO = "richard.capobianco@uconn.edu"
 SLURM_MEM = "15000"
@@ -405,7 +406,7 @@ def assign_fresh_retry(manifest, log_dir=None):
     camp = campaign_directory(manifest["data_root"], manifest["campaign"])
     chosen_rows = []
     for row in manifest["phase1"]:
-        if(row.get("stream") not in FRESH_STREAMS):
+        if(row.get("stream") not in CAMPAIGN_STREAMS):
             continue
         if(not fresh_stream_required(row)):
             continue
@@ -464,7 +465,7 @@ def phase1_stream_command(python, submit_script, data_root, campaign, cap, confi
         "-n", stream_name,
         "-sa",
         "-j", "1",
-        "-j3D", str(cap if run_mode == "parallel" else 1),
+        "-j3D", str(cap if((run_mode == "parallel") or (stream == "rec1")) else 1),
         "-j2D", "0",
         "-j5D", "0",
         "-jBin", "0",
@@ -485,6 +486,8 @@ def phase1_stream_command(python, submit_script, data_root, campaign, cap, confi
         cmd.append("-y")
     if(config["unsmeared"]):
         cmd.append("-us")
+    if(stream == "rec1"):
+        cmd.extend(["-rwgt", "recs", "-ci", "1"])
     if(stream == "rec2"):
         cmd.extend(["-rwgt", "recs", "-brw", "-ci", "2"])
     elif(stream == "rec3"):
@@ -510,7 +513,7 @@ def fresh_cut_requires_rec2(nominal, include_non_nominal_rec2):
 
 def fresh_stream_required(row):
     # A row without this field keeps the historical requirement, except a non-nominal Rec2.
-    if(row.get("stream") not in FRESH_STREAMS):
+    if(row.get("stream") not in CAMPAIGN_STREAMS):
         return True
     if("required" in row):
         return bool(row.get("required"))
@@ -523,7 +526,7 @@ def restore_optional_rec2_dependencies(phase1, phase2):
     # A required stream blocked only by an optional Rec2 can merge. Recorded Rec2 status stays put.
     grouped = {}
     for row in phase1:
-        if(row.get("stream") not in FRESH_STREAMS):
+        if(row.get("stream") not in CAMPAIGN_STREAMS):
             continue
         grouped.setdefault(row.get("config_id"), []).append(row)
     for config_id, rows in grouped.items():
@@ -921,7 +924,7 @@ def branch_settings(branch, q2y, weight_tag):
         settings["background"] = "None"
     elif(branch == "BinByBin"):
         settings["method"] = "Bin"
-    elif(branch not in ["inherited", "RecS2", "RecW3", "RecS2Spline"]):
+    elif(branch not in ["inherited", "RecS1", "RecS2", "RecW3", "RecS2Spline"]):
         raise ValueError("unknown Phase 2 branch %s" % branch)
     return settings
 
@@ -991,6 +994,8 @@ def job_key(job):
 
 
 def job_stem(job):
+    if((job["branch"] == "RecS1") and (job["weight_tag"] == "RecS")):
+        return "Sys3D_%s_RecS1_RecS1" % job["config_id"]
     return "Sys3D_%s_%s_%s" % (job["config_id"], job["branch"], weight_label(job["weight_tag"]))
 
 
@@ -1224,7 +1229,7 @@ def final_is_ready(path, response, unsmeared=False, weight_tag="", correction="o
     return True
 
 
-def sbatch_script(job_name, log_dir, python, script, data_root, response, parts_dir, stem, branch, weight_tag, unsmeared=False, array_spec="1-17", correction="off"):
+def sbatch_script(job_name, log_dir, python, script, data_root, response, parts_dir, stem, branch, weight_tag, unsmeared=False, array_spec="1-17", correction="off", slurm_time=None):
     settings = branch_settings(branch, 1, weight_tag)
     settings["iterations"] = None
     settings["unsmeared"] = bool(unsmeared)
@@ -1264,7 +1269,7 @@ def sbatch_script(job_name, log_dir, python, script, data_root, response, parts_
         "#SBATCH --partition=production",
         "#SBATCH --account=clas12",
         "#SBATCH --mem-per-cpu=%s" % SLURM_MEM,
-        "#SBATCH --time=%s" % SLURM_TIME,
+        "#SBATCH --time=%s" % (slurm_time or SLURM_TIME),
         "#SBATCH --array=%s" % array_spec,
         "set -euo pipefail",
         'BIN="${SLURM_ARRAY_TASK_ID}"',
@@ -1784,13 +1789,13 @@ def append_phase2_row(phase2, job, response, parts, unfold, old_phase2, spline_a
     phase2.append(prow)
 
 
-def build_fresh_phase_rows(data_root, campaign, cap, configs, assigned, parts, unfold, old_phase1, old_phase2, physics_spline_weights, second_comparison, spline_file, physics_iteration, spline_amplitude_correction, include_non_nominal_rec2=False):
+def build_fresh_phase_rows(data_root, campaign, cap, configs, assigned, parts, unfold, old_phase1, old_phase2, physics_spline_weights, second_comparison, spline_file, physics_iteration, spline_amplitude_correction, include_non_nominal_rec2=False, campaign_stream=None):
     phase1 = []
     phase2 = []
     for config in configs:
         paths = assigned[config["id"]]
         response = response_path(data_root, "%s_%s" % (campaign, config["id"]), config["cut"])
-        for stream in FRESH_STREAMS:
+        for stream in ([campaign_stream] if(campaign_stream) else FRESH_STREAMS):
             required = (stream != "rec2") or fresh_cut_requires_rec2(config.get("nominal"), include_non_nominal_rec2)
             stream_id = "%s__%s" % (config["id"], stream)
             old = old_phase1.get(stream_id)
@@ -1852,13 +1857,18 @@ def build_fresh_phase_rows(data_root, campaign, cap, configs, assigned, parts, u
                 row["command"] = []
             phase1.append(row)
         merged_response = phase1[-1]["response"]
-        for job in fresh_phase2_jobs(config, second_comparison):
+        if(campaign_stream == "rec1"):
+            # The first saved factor uses _(RecS) in the ROOT file and -wt RecS in the unfolder.
+            jobs = [{"config_id": config["id"], "branch": "RecS1", "weight_tag": "RecS", "lineage": "nominal__RecS1__RecS", "unsmeared": False, "local_order": 0}]
+        else:
+            jobs = fresh_phase2_jobs(config, second_comparison)
+        for job in jobs:
             append_phase2_row(phase2, job, merged_response, parts, unfold, old_phase2, spline_amplitude_correction, False)
     restore_optional_rec2_dependencies(phase1, phase2)
     return phase1, phase2
 
 
-def build_manifest(data_root, campaign, weight_mode, cap, tag, regenerate, stamp, previous=None, recovery=None, include_nominal=False, shared_unfold=False, nominal_only=False, only_5d=False, pips6o_batch111=False, phase1_local_jobs=None, spline_amplitude_correction="auto", physics_spline_weights=False, second_comparison="RecW3", physics_iteration="iter1", include_non_nominal_rec2=False):
+def build_manifest(data_root, campaign, weight_mode, cap, tag, regenerate, stamp, previous=None, recovery=None, include_nominal=False, shared_unfold=False, nominal_only=False, only_5d=False, pips6o_batch111=False, phase1_local_jobs=None, spline_amplitude_correction="auto", physics_spline_weights=False, second_comparison="RecW3", physics_iteration="iter1", include_non_nominal_rec2=False, campaign_stream=None):
     batch_by_id = None
     job_by_id = None
     defer_by_id = None
@@ -1884,7 +1894,13 @@ def build_manifest(data_root, campaign, weight_mode, cap, tag, regenerate, stamp
         if(include_nominal):
             raise ValueError("this campaign does not use include_nominal")
         regenerate = False
-    if(nominal_only):
+    if(campaign_stream):
+        if((campaign_stream != "rec1") or (not nominal_only) or (not isinstance(shared_unfold, str)) or (not shared_unfold) or (shared_unfold == campaign)):
+            raise ValueError("rec1 needs --nominal_only and --shared_unfold_output with a separate source campaign")
+        if((os.path.basename(shared_unfold) != shared_unfold) or (shared_unfold in [".", ".."]) or physics_spline_weights or include_non_nominal_rec2):
+            raise ValueError("Expected one source campaign name and plain nominal RecS weights")
+        configs = [phase1_row("nominal", "")]
+    elif(nominal_only):
         config = phase1_row(NOMINAL_ONLY_ID, "")
         config["nominal"] = True
         config["nominal_complete"] = True
@@ -1937,7 +1953,7 @@ def build_manifest(data_root, campaign, weight_mode, cap, tag, regenerate, stamp
             external_by_id[nominal["id"]] = False
             auto_by_id[nominal["id"]] = False
     assigned = assign_hpp(configs, data_root, tag, campaign, stamp, regenerate)
-    if(nominal_only):
+    if(nominal_only and (not campaign_stream)):
         assigned[NOMINAL_ONLY_ID]["hpp_spline"] = nominal_sysregen_hpp(data_root)
     if(previous is not None):
         old_phase1 = {}
@@ -1945,7 +1961,10 @@ def build_manifest(data_root, campaign, weight_mode, cap, tag, regenerate, stamp
             old_phase1[row["id"]] = row
         assigned = keep_recorded_hpp(old_phase1, assigned)
     camp = campaign_directory(data_root, campaign)
-    if(shared_unfold):
+    if(campaign_stream):
+        parts  = os.path.join(camp, "unfold_parts")
+        unfold = os.path.join(campaign_directory(data_root, shared_unfold), "unfolded")
+    elif(shared_unfold):
         shared = campaign_directory(data_root, SHARED_RESULT_CAMPAIGN)
         parts = os.path.join(shared, "unfold_parts")
         unfold = os.path.join(shared, "unfolded")
@@ -1961,7 +1980,7 @@ def build_manifest(data_root, campaign, weight_mode, cap, tag, regenerate, stamp
             old_phase1[row["id"]] = row
         for row in previous.get("phase2", []):
             old_phase2[row["key"]] = row
-    use_fresh = fresh_schedule(previous, recovery, nominal_only, only_5d, pips6o_batch111)
+    use_fresh = bool(campaign_stream) or fresh_schedule(previous, recovery, nominal_only, only_5d, pips6o_batch111)
     fresh_spline = False
     fresh_second = "RecW3"
     fresh_iteration = "iter1" if(physics_iteration in [None, ""]) else str(physics_iteration)
@@ -1987,7 +2006,7 @@ def build_manifest(data_root, campaign, weight_mode, cap, tag, regenerate, stamp
         if(not fresh_spline):
             fresh_spline_file = ""
             fresh_iteration = ""
-        phase1, phase2 = build_fresh_phase_rows(data_root, campaign, cap, configs, assigned, parts, unfold, old_phase1, old_phase2, fresh_spline, fresh_second, fresh_spline_file, fresh_iteration, spline_amplitude_correction, include_rec2)
+        phase1, phase2 = build_fresh_phase_rows(data_root, campaign, cap, configs, assigned, parts, unfold, old_phase1, old_phase2, fresh_spline, fresh_second, fresh_spline_file, fresh_iteration, spline_amplitude_correction, include_rec2, campaign_stream)
         configs = []
     for config in configs:
         paths = assigned[config["id"]]
@@ -2190,9 +2209,15 @@ def build_manifest(data_root, campaign, weight_mode, cap, tag, regenerate, stamp
         payload["slurm_time"] = recovery.get("slurm_time") or "24:00:00"
         payload["only3d_slurm_mem"] = recovery.get("only3d_slurm_mem") or "4500M"
         payload["recovery_task_count"] = task_count
-    if(nominal_only or only_5d):
+    if(campaign_stream):
+        payload["baseline_response"] = response_path(data_root, "%s_nominal_baseline" % shared_unfold, DEFAULT_CUT)
+        payload["campaign_stream"] = campaign_stream
+        payload["shared_campaign"] = shared_unfold
+        payload["phase1_local_jobs"] = local_jobs
+        payload["phase2"][0]["local_limit"] = cap
+    elif(nominal_only or only_5d):
         payload["hybrid_date"] = "10_30_2026"
-    if(nominal_only):
+    if(nominal_only and (not campaign_stream)):
         payload["nominal_only"] = True
         payload["phase1_local_jobs"] = local_jobs
     if(only_5d):
@@ -2436,10 +2461,11 @@ def fresh_rho_ready(names, cut, bin_token):
     return False
 
 
-def fresh_response_names_ready(names, cut, physics_spline_weights, require_rec2=True):
+def fresh_response_names_ready(names, cut, physics_spline_weights, require_rec2=True, tags=None):
     if(not isinstance(names, (list, tuple))):
         return False
-    tags = fresh_weight_tags(bool(physics_spline_weights), require_rec2)
+    if(tags is None):
+        tags = fresh_weight_tags(bool(physics_spline_weights), require_rec2)
     for q2y in Q2Y_BINS:
         bin_token = "Q2-y-Bin=%d," % int(q2y)
         if(not fresh_shared_ready(names, cut, bin_token, bool(physics_spline_weights))):
@@ -2452,7 +2478,7 @@ def fresh_response_names_ready(names, cut, physics_spline_weights, require_rec2=
     return True
 
 
-def fresh_response_matrix_ready(path, cut, physics_spline_weights, require_rec2=True):
+def fresh_response_matrix_ready(path, cut, physics_spline_weights, require_rec2=True, tags=None):
     if(not file_nonempty(path)):
         return False
     try:
@@ -2461,7 +2487,7 @@ def fresh_response_matrix_ready(path, cut, physics_spline_weights, require_rec2=
         return False
     if(names is None):
         return False
-    return fresh_response_names_ready(names, cut, physics_spline_weights, require_rec2)
+    return fresh_response_names_ready(names, cut, physics_spline_weights, require_rec2, tags)
 
 
 def phase1_rows_for_cut(phase1, config_id):
@@ -2785,7 +2811,7 @@ def phase2_history_record(manifest, row, array_id):
         "slurm_id": str(array_id),
         "index_spec": "1-17",
         "memory": SLURM_MEM,
-        "wall": SLURM_TIME,
+        "wall": manifest.get("phase2_slurm_time") or SLURM_TIME,
         "cpus": "1",
     }
 

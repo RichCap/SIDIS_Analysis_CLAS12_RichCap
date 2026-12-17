@@ -13,7 +13,7 @@ if(_BOOT not in sys.path):
     sys.path.insert(0, _BOOT)
 
 from Campaign.systematics_campaign import (
-    COMPLETE_LINEAGE_COUNT, DEFAULT_CUT, EMAIL_TO, FRESH_LINEAGE_COUNT, FRESH_STREAMS, LOCAL_DELAY_S, NOMINAL_ONLY_ID, Q2Y_BINS, USED_CAMPAIGN_IDS, append_log, append_submission_history,
+    COMPLETE_LINEAGE_COUNT, DEFAULT_CUT, EMAIL_TO, FRESH_LINEAGE_COUNT, CAMPAIGN_STREAMS, LOCAL_DELAY_S, NOMINAL_ONLY_ID, Q2Y_BINS, USED_CAMPAIGN_IDS, append_log, append_submission_history,
     assign_fresh_retry, bin_root, branch_settings, build_manifest, campaign_directory, command_text, compact_batch_spec, completed_retry_ids, cut_phase1_status, file_nonempty, fresh_merge_only_command, fresh_response_matrix_ready, fresh_response_requires_rec2, fresh_schedule, fresh_stream_required, fresh_worker_batch_path, job_stem, load_recovery_batches, retry_config_key, summarize_fresh_retry,
     classify_saved_batches, dedicated_5d_command, manifest_path, nominal_batch_file_valid,
     nominal_complete_command, nominal_only_command, nominal_resume_command, only_5d_spline_command,
@@ -109,7 +109,7 @@ def fill_commands(manifest, python):
                     row["hpp_nospline"], row["hpp_spline"], row["batch_ids"], manifest["hybrid_date"],
                     manifest["slurm_time"], manifest["only3d_slurm_mem"], row.get("defer_merge", False),
                 )
-        elif(row.get("stream") in FRESH_STREAMS):
+        elif(row.get("stream") in CAMPAIGN_STREAMS):
             if(not fresh_stream_required(row)):
                 row["command"] = []
             elif(row.get("merge_only")):
@@ -123,7 +123,7 @@ def fill_commands(manifest, python):
                 if(execute_ids in [None, ""]):
                     execute_ids = row.get("batch_ids") or ""
                 row["command"] = phase1_stream_command(
-                    python, SUBMIT_SCRIPT, manifest["data_root"], manifest["campaign"], manifest["max_local_workers"],
+                    python, SUBMIT_SCRIPT, manifest["data_root"], manifest["campaign"], manifest["phase1_local_jobs"] if(manifest.get("campaign_stream")) else manifest["max_local_workers"],
                     {"id": row["config_id"], "cut": row["cut"], "unsmeared": row["unsmeared"]},
                     row["stream"], bool(manifest.get("physics_spline_weights")),
                     manifest.get("physics_spline_file") or "", manifest.get("physics_iteration") or "iter1",
@@ -153,7 +153,7 @@ def print_fresh_retry(rows, slurm_time):
 
 
 def print_plan(manifest, regen_cmd):
-    single = manifest.get("recovery") or manifest.get("nominal_only") or manifest.get("only_5d") or manifest.get("pips6o_batch111")
+    single = manifest.get("campaign_stream") or manifest.get("recovery") or manifest.get("nominal_only") or manifest.get("only_5d") or manifest.get("pips6o_batch111")
     if(single):
         arrays = len(manifest["phase2"])
         tasks = 0
@@ -167,7 +167,8 @@ def print_plan(manifest, regen_cmd):
         tasks = arrays * len(Q2Y_BINS)
         files = arrays
     print("dry-run only: no sbatch, no histogram process, no unfold process")
-    print("campaign %s  weight_mode %s  local_workers %s" % (manifest["campaign"], manifest["weight_mode"], manifest["max_local_workers"]))
+    weight_mode = "RecS1" if(manifest.get("campaign_stream") == "rec1") else manifest["weight_mode"]
+    print("campaign %s  weight_mode %s  local_workers %s" % (manifest["campaign"], weight_mode, manifest["max_local_workers"]))
     if(manifest.get("fresh_streams")):
         seen_configs = []
         for row in manifest["phase1"]:
@@ -176,7 +177,10 @@ def print_plan(manifest, regen_cmd):
                 seen_configs.append(config_id)
         print("phase1 configurations %s" % len(seen_configs))
         print("phase1 arrays %s" % len(manifest["phase1"]))
-        print("physics_spline_weights %s  second_comparison %s" % (manifest.get("physics_spline_weights"), manifest.get("second_comparison")))
+        if(manifest.get("campaign_stream")):
+            print("Reuse baseline %s" % manifest["baseline_response"])
+        else:
+            print("physics_spline_weights %s  second_comparison %s" % (manifest.get("physics_spline_weights"), manifest.get("second_comparison")))
         print("include_non_nominal_rec2 %s" % bool(manifest.get("include_non_nominal_rec2")))
     else:
         print("phase1 configurations %s" % len(manifest["phase1"]))
@@ -240,7 +244,7 @@ def print_plan(manifest, regen_cmd):
             if(manifest.get("execution") == "local"):
                 print("  execution local")
             else:
-                script = sbatch_script(job_stem(row), logs, sys.executable, manifest.get("unfolder_launcher") or unfold_program(row["branch"]), manifest["data_root"], row["response"], os.path.dirname(row["bins"]["1"]["root"]), job_stem(row), row["branch"], row["weight_tag"], row.get("unsmeared"), correction=row.get("spline_amplitude_correction", "off"))
+                script = sbatch_script(job_stem(row), logs, sys.executable, manifest.get("unfolder_launcher") or unfold_program(row["branch"]), manifest["data_root"], row["response"], os.path.dirname(row["bins"]["1"]["root"]), job_stem(row), row["branch"], row["weight_tag"], row.get("unsmeared"), correction=row.get("spline_amplitude_correction", "off"), slurm_time=manifest.get("phase2_slurm_time"))
                 print("  sbatch %s" % script.splitlines()[3])
                 print("  array %s" % [line for line in script.splitlines() if(line.startswith("#SBATCH --array="))][0])
             continue
@@ -261,7 +265,7 @@ def print_plan(manifest, regen_cmd):
         print("PHASE2 %s lineage %s" % (row["key"], row["lineage"]))
         print("  final %s" % row["final"])
         print("  bin1 %s" % command_text(sample))
-        script = sbatch_script(job_stem(row), logs, sys.executable, unfold_program(row["branch"]), manifest["data_root"], row["response"], os.path.dirname(row["bins"]["1"]["root"]), job_stem(row), row["branch"], row["weight_tag"], row.get("unsmeared"), correction=row.get("spline_amplitude_correction", "off"))
+        script = sbatch_script(job_stem(row), logs, sys.executable, unfold_program(row["branch"]), manifest["data_root"], row["response"], os.path.dirname(row["bins"]["1"]["root"]), job_stem(row), row["branch"], row["weight_tag"], row.get("unsmeared"), correction=row.get("spline_amplitude_correction", "off"), slurm_time=manifest.get("phase2_slurm_time"))
         print("  sbatch %s" % script.splitlines()[3])
     print("manifest %s" % manifest_path(camp))
     sys.stdout.flush()
@@ -328,7 +332,7 @@ def phase1_needs_start(row):
     if(not fresh_stream_required(row)):
         return False
     # A recorded fresh failure stays stopped until --retry-missing-batches selects it.
-    if((row.get("stream") in FRESH_STREAMS) and (row.get("status") == "failed")):
+    if((row.get("stream") in CAMPAIGN_STREAMS) and (row.get("status") == "failed")):
         return False
     if(row["status"] in ["success", "waiting_merge", "waiting_batches", "merging", "deferred", "stream_ready", "blocked"]):
         return False
@@ -423,7 +427,7 @@ def write_sbatch(camp, manifest, row, array_spec="1-17"):
     text = sbatch_script(
         job_stem(row), logs, sys.executable, program, manifest["data_root"],
         row["response"], parts, job_stem(row), row["branch"], row["weight_tag"], row.get("unsmeared"), array_spec,
-        correction=row.get("spline_amplitude_correction", "off"),
+        correction=row.get("spline_amplitude_correction", "off"), slurm_time=manifest.get("phase2_slurm_time"),
     )
     handle = open(path, "w")
     handle.write(text)
@@ -440,7 +444,7 @@ def lineage_busy(running, lineage):
     return lineage in running
 
 
-def first_pending_bin(row, query_state, now):
+def first_pending_bin(row, query_state, now, running=None):
     if(row.get("array_id") in [None, ""]):
         return None
     if(row.get("submit_time") in [None, ""]):
@@ -449,7 +453,7 @@ def first_pending_bin(row, query_state, now):
         return None
     for q2y in Q2Y_BINS:
         slot = row["bins"][str(q2y)]
-        if(not bin_needs_work(slot)):
+        if((running and ((row["lineage"], q2y) in running)) or (not bin_needs_work(slot))):
             continue
         ready, written = bin_output_ready(row, q2y)
         if(ready):
@@ -475,7 +479,7 @@ def choose_local(rows, running, query_state, now):
             continue
         by_lineage.setdefault(row["lineage"], []).append(row)
     for lineage, group in by_lineage.items():
-        if(lineage_busy(running, lineage)):
+        if(lineage_busy(running, lineage) or (len(running) >= group[0].get("local_limit", len(running) + 1))):
             continue
         ordered = sorted(group, key=lambda item: item.get("local_order", 0))
         for row in ordered:
@@ -483,7 +487,7 @@ def choose_local(rows, running, query_state, now):
                 break
             if((now - float(row["submit_time"])) < LOCAL_DELAY_S):
                 break
-            q2y = first_pending_bin(row, query_state, now)
+            q2y = first_pending_bin(row, query_state, now, running)
             if(q2y is not None):
                 return row, q2y
     return None, None
@@ -623,7 +627,7 @@ def run_live(args, manifest):
     camp = campaign_directory(args.data_root, args.campaign)
     os.makedirs(os.path.join(camp, "unfolded"), exist_ok=True)
     os.makedirs(os.path.join(camp, "final"), exist_ok=True)
-    manifest["email"] = bool(args.email)
+    manifest["email"] = bool(args.email or (manifest.get("campaign_stream") and manifest.get("email")))
     reconcile_existing(manifest)
     if(manifest.get("archived_phase2")):
         for row in manifest["phase1"]:
@@ -691,12 +695,12 @@ def run_live(args, manifest):
                 row["status"] = "deferred"
                 row["reason"] = "histogram array submitted; merge deferred"
                 append_log(camp, "phase1", row["id"], "", "", "", "slurm", "", "deferred", row["reason"], row["response"])
-            elif((rc == 0) and (row.get("stream") in FRESH_STREAMS) and fresh_stream_files_ready(row, camp)):
+            elif((rc == 0) and (row.get("stream") in CAMPAIGN_STREAMS) and fresh_stream_files_ready(row, camp)):
                 row["status"] = "stream_ready"
                 row["reason"] = "waiting for the other streams"
                 note_stream_array_id(row)
                 append_log(camp, "phase1", row["id"], "", "", "", "local", row.get("array_id") or "", "stream_ready", "", row["response_part"])
-            elif((rc == 0) and (row.get("stream") not in FRESH_STREAMS) and response_matrix_ready(row["response"], row["cut"])):
+            elif((rc == 0) and (row.get("stream") not in CAMPAIGN_STREAMS) and response_matrix_ready(row["response"], row["cut"])):
                 row["status"] = "success"
                 row["reason"] = ""
                 append_log(camp, "phase1", row["id"], "", "", "", "local", "", "success", "", row["response"])
@@ -871,7 +875,8 @@ def run_live(args, manifest):
                         log_handle = open(os.path.join(camp, "slurm_logs", "%s_q2y%02d.local.log" % (job_stem(row), q2y)), "w")
                         proc = subprocess.Popen(cmd, stdout=log_handle, stderr=subprocess.STDOUT)
                         bind_worker(manifest["data_root"], manifest["campaign"], token, proc.pid)
-                        running_local[row["lineage"]] = {"proc": proc, "token": token, "row": row, "q2y": q2y}
+                        worker_key = (row["lineage"], q2y) if(row.get("local_limit")) else row["lineage"]
+                        running_local[worker_key] = {"proc": proc, "token": token, "row": row, "q2y": q2y}
                         append_log(camp, "phase2", row["config_id"], row["branch"], row["weight_label"], q2y, "local", row["array_id"], "started", "", row["bins"][str(q2y)]["root"])
         for row in manifest["phase2"]:
             if(row["status"] in ["success", "failed", "waiting_phase1", "deferred"]):
@@ -883,6 +888,9 @@ def run_live(args, manifest):
             failed_bin = False
             for q2y in Q2Y_BINS:
                 slot = row["bins"][str(q2y)]
+                if((row["lineage"], q2y) in running_local):
+                    pending = True
+                    continue
                 if(slot["status"] == "failed"):
                     failed_bin = True
                     continue
@@ -966,12 +974,12 @@ def run_live(args, manifest):
         if((not phase1_open) and (not still) and (len(running_local) == 0)):
             break
         time.sleep(2)
-    collect_finals(camp, manifest)
+    final_dir = collect_finals(camp, manifest)
     write_manifest(camp, manifest)
     failed_cuts = failed_phase1_ids(manifest)
     failed_groups = [row["key"] for row in manifest["phase2"] if(row.get("status") == "failed")]
     print("campaign log %s" % os.path.join(camp, "campaign.log"))
-    print("final directory %s" % os.path.join(camp, "final"))
+    print("final directory %s" % final_dir)
     if((len(failed_cuts) > 0) or (len(failed_groups) > 0)):
         print("campaign finished with failures")
         for name in failed_cuts:
@@ -1015,7 +1023,7 @@ def phase1_parent_success(manifest, row):
 
 
 def note_stream_array_id(row):
-    if(row.get("stream") not in FRESH_STREAMS):
+    if(row.get("stream") not in CAMPAIGN_STREAMS):
         return
     if(row.get("array_id") not in [None, ""]):
         return
@@ -1054,14 +1062,14 @@ def merge_fresh_parts(dest, parts):
 def reconcile_fresh_streams(manifest):
     cuts = {}
     for row in manifest["phase1"]:
-        if(row.get("stream") not in FRESH_STREAMS):
+        if(row.get("stream") not in CAMPAIGN_STREAMS):
             continue
         cuts.setdefault(row["config_id"], []).append(row)
     for config_id, rows in cuts.items():
         required = [row for row in rows if(fresh_stream_required(row))]
         if(len(required) == 0):
             continue
-        ready = fresh_response_matrix_ready(required[0]["response"], required[0]["cut"], manifest.get("physics_spline_weights"), fresh_response_requires_rec2(rows))
+        ready = fresh_response_matrix_ready(required[0]["response"], required[0]["cut"], manifest.get("physics_spline_weights"), fresh_response_requires_rec2(rows), tags=["", "RecS"] if(manifest.get("campaign_stream")) else None)
         if(ready and all(row.get("status") == "success" for row in required)):
             continue
         if(all(row.get("status") == "success" for row in required)):
@@ -1114,7 +1122,7 @@ def block_failed_fresh_cuts(manifest):
         return
     grouped = {}
     for row in manifest["phase1"]:
-        if(row.get("stream") not in FRESH_STREAMS):
+        if(row.get("stream") not in CAMPAIGN_STREAMS):
             continue
         grouped.setdefault(row["config_id"], []).append(row)
     for config_id, rows in grouped.items():
@@ -1134,7 +1142,7 @@ def block_failed_fresh_cuts(manifest):
 def live_stream_watch(manifest):
     watched = {}
     for row in manifest["phase1"]:
-        if(row.get("stream") not in FRESH_STREAMS):
+        if(row.get("stream") not in CAMPAIGN_STREAMS):
             continue
         if((row.get("status") == "running") and pid_alive(row.get("pid"))):
             watched[row["id"]] = row
@@ -1158,7 +1166,7 @@ def consider_fresh_merges(manifest, camp, enabled_mail):
         return
     cuts = {}
     for row in manifest["phase1"]:
-        if(row.get("stream") not in FRESH_STREAMS):
+        if(row.get("stream") not in CAMPAIGN_STREAMS):
             continue
         cuts.setdefault(row["config_id"], []).append(row)
     for config_id, rows in cuts.items():
@@ -1171,7 +1179,7 @@ def consider_fresh_merges(manifest, camp, enabled_mail):
             continue
         response = required[0]["response"]
         require_rec2 = fresh_response_requires_rec2(rows)
-        if(fresh_response_matrix_ready(response, required[0]["cut"], manifest.get("physics_spline_weights"), require_rec2)):
+        if(fresh_response_matrix_ready(response, required[0]["cut"], manifest.get("physics_spline_weights"), require_rec2, tags=["", "RecS"] if(manifest.get("campaign_stream")) else None)):
             for row in required:
                 row["status"] = "success"
                 row["reason"] = ""
@@ -1181,8 +1189,10 @@ def consider_fresh_merges(manifest, camp, enabled_mail):
         for row in required:
             row["status"] = "merging"
         parts = [row["response_part"] for row in required]
+        if(manifest.get("baseline_response")):
+            parts.insert(0, manifest["baseline_response"])
         ok = merge_fresh_parts(response, parts)
-        ready = ok and fresh_response_matrix_ready(response, required[0]["cut"], manifest.get("physics_spline_weights"), require_rec2)
+        ready = ok and fresh_response_matrix_ready(response, required[0]["cut"], manifest.get("physics_spline_weights"), require_rec2, tags=["", "RecS"] if(manifest.get("campaign_stream")) else None)
         if(ready):
             for row in required:
                 row["status"] = "success"
@@ -1255,7 +1265,9 @@ def start_archived_local(manifest, camp, running_local, cap):
 
 
 def collect_finals(camp, manifest):
-    final_dir = os.path.join(camp, "final")
+    # Keep the supplement logs and worker state in its own campaign.
+    destination = campaign_directory(manifest["data_root"], manifest["shared_campaign"]) if(manifest.get("campaign_stream")) else camp
+    final_dir   = os.path.join(destination, "final")
     os.makedirs(final_dir, exist_ok=True)
     for row in manifest["phase2"]:
         if(row["status"] != "success"):
@@ -1285,6 +1297,7 @@ def collect_finals(camp, manifest):
                     import shutil
                     shutil.copy2(alias, alias_dest)
         append_log(camp, "final", row["config_id"], row["branch"], row["weight_label"], "", "local", row.get("array_id"), "collected", "", dest)
+    return final_dir
 
 
 def parse_args(argv):
@@ -1306,7 +1319,9 @@ def parse_args(argv):
     parser.add_argument("-rmb", "--retry-missing-batches", "--retry_missing_batches", dest="retry_missing_batches", action="store_true")
     parser.add_argument("-p1t", "--phase1-time", "--phase1_time", dest="phase1_time", default=None)
     parser.add_argument("-incn", "--include_nominal", action="store_true")
-    parser.add_argument("-suo", "--shared_unfold_output", action="store_true")
+    parser.add_argument("-suo", "--shared_unfold_output", nargs="?", const=True, default=False, help="With a selected stream, specify the source campaign for baseline inputs and final ROOT files.")
+    parser.add_argument("-cs", "--campaign_stream", choices=["rec1"], help="Supplement the nominal cut with one reconstruction stream and its inherited unfold.")
+    parser.add_argument("-p2t", "--phase2_time", help="Slurm wall time for the Phase 2 unfolding array.")
     parser.add_argument("-nmo", "--nominal_only", action="store_true")
     parser.add_argument("-plc", "--phase1_local_concurrency", type=int, default=None)
     parser.add_argument("-5ds", "--only_5d_spline", action="store_true")
@@ -1962,6 +1977,21 @@ def main(argv=None):
         print("no manifest to resume at %s" % manifest_path(camp), file=sys.stderr)
         return 1
     resume_previous = previous if(args.resume) else None
+    if(previous and (previous.get("campaign_stream") or args.campaign_stream)):
+        if((not args.resume) or (not previous.get("campaign_stream"))):
+            print("Use a new campaign name or resume the matching supplementary campaign.", file=sys.stderr)
+            return 1
+        if(args.shared_unfold_output and (args.shared_unfold_output != previous["shared_campaign"])):
+            print("Cannot change the shared campaign on resume", file=sys.stderr)
+            return 1
+        args.nominal_only = True
+        args.campaign_stream = previous["campaign_stream"]
+        args.shared_unfold_output = previous["shared_campaign"]
+        args.phase1_local_concurrency = args.phase1_local_concurrency or previous["phase1_local_jobs"]
+        args.max_local_workers = args.max_local_workers or previous["max_local_workers"]
+    if(isinstance(args.shared_unfold_output, str) and (not args.campaign_stream)):
+        print("A named shared destination requires --campaign_stream", file=sys.stderr)
+        return 1
     use_fresh = fresh_schedule(resume_previous, recovery, args.nominal_only, args.only_5d_spline, args.pips6o_batch111)
     if(use_fresh and args.regenerate_nominal_spline_hpp):
         print("the fresh campaign does not regenerate acceptance HPP files", file=sys.stderr)
@@ -1989,7 +2019,7 @@ def main(argv=None):
             physics_spline_weights=args.physics_spline_weights,
             second_comparison=args.second_comparison,
             physics_iteration=args.physics_iteration,
-            include_non_nominal_rec2=args.include_non_nominal_rec2,
+            include_non_nominal_rec2=args.include_non_nominal_rec2, campaign_stream=args.campaign_stream,
         )
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
@@ -2000,6 +2030,15 @@ def main(argv=None):
     elif args.execution is not None and not (manifest.get("recovery") and args.execution == "slurm"):
         print("This Phase 1 campaign type does not support the requested execution override", file=sys.stderr)
         return 1
+    if(args.phase2_time or (resume_previous or {}).get("phase2_slurm_time")):
+        manifest["phase2_slurm_time"] = args.phase2_time or resume_previous["phase2_slurm_time"]
+    if(args.campaign_stream):
+        manifest["phase1_slurm_time"] = args.phase1_time or manifest.get("phase1_slurm_time") or "24:00:00"
+        if(args.resume and (manifest["phase2"][0]["status"] == "failed")):
+            group = manifest["phase2"][0]
+            group.update(status="waiting_phase1", reason="", array_id="", submit_time=None)
+            for slot in group["bins"].values():
+                slot.update(status="pending", where="", missing_polls=0)
     retry_rows = None
     if(args.retry_missing_batches):
         if(not manifest.get("fresh_streams")):
@@ -2018,10 +2057,67 @@ def main(argv=None):
             print_fresh_retry(retry_rows, manifest.get("phase1_slurm_time"))
         print_plan(manifest, regen_cmd)
         return 0
-    write_manifest(camp, manifest)
     if(args.email_message not in [None, ""]):
         print(args.email_message)
-    return run_live(args, manifest)
+    if(not args.campaign_stream):
+        write_manifest(camp, manifest)
+        return run_live(args, manifest)
+
+    # Use the histogram runner's report format for the entire supplement.
+    from contextlib import suppress
+    from Histo_Files_ROOT.DataFrames.Submit_Full_Histogram_Creation_Pipeline import Construct_Email, Crash_Report, RuntimeTimer, Update_Email
+    report              = argparse.Namespace(**vars(args))
+    report.email        = "runner" if(args.email) else "none"
+    report.email_script = os.path.basename(__file__)
+    report.verbose      = False
+    report.timer        = RuntimeTimer()
+    report.timer.start()
+    log_file = os.path.join(DATAFRAMES_DIR, "%s_full_pipeline.log" % manifest["phase1"][0]["stream_name"])
+    Update_Email(report, update_message=f"Campaign: {args.campaign}")
+    Update_Email(report, update_message=f"Baseline: {manifest['baseline_response']}")
+    Update_Email(report, update_message=f"Final: {manifest['phase2'][0]['final']}")
+    Update_Email(report, update_message=f"Phase 1 log: {log_file}")
+    Update_Email(report, update_message=f"Campaign log: {os.path.join(camp, 'campaign.log')}")
+    if(args.email):
+        Construct_Email(report, Started=True)
+    try:
+        if(not fresh_response_matrix_ready(manifest["baseline_response"], DEFAULT_CUT, False, tags=[""])):
+            raise RuntimeError("Missing or incomplete nominal baseline: %s" % manifest["baseline_response"])
+        manifest["email"] = bool(args.email)
+        write_manifest(camp, manifest)
+        # The pipeline log is append-only. A Phase 2 resume must not repeat old warnings.
+        log_offset = os.path.getsize(log_file) if(os.path.isfile(log_file)) else 0
+        run_args       = argparse.Namespace(**vars(args))
+        run_args.email = False
+        status = run_live(run_args, manifest)
+    except (Exception, SystemExit, KeyboardInterrupt) as exc:
+        # Crash_Report exits with 1. Preserve the campaign's own exception or exit status.
+        with suppress(SystemExit):
+            Crash_Report(report, crash_message=f"{type(exc).__name__}: {exc}")
+        raise
+    warnings = {}
+    if(os.path.isfile(log_file)):
+        try:
+            with open(log_file, errors="replace") as output:
+                output.seek(log_offset)
+                for line in output:
+                    if("WARNING" in line.upper()):
+                        warnings[line.strip()] = None
+        except OSError as err:
+            warnings[f"Could not read {log_file}: {err}"] = None
+    if(warnings):
+        Update_Email(report, update_message="\n".join(list(warnings)[-25:]))
+        if(args.email and (not status)):
+            Construct_Email(report, Warning=True)
+    for phase in ["phase1", "phase2"]:
+        for row in manifest[phase]:
+            Update_Email(report, update_message=f"{phase} {row.get('key') or row['id']}: {row['status']} {row.get('reason') or ''}")
+    if(status):
+        with suppress(SystemExit):
+            Crash_Report(report, crash_message=f"Campaign {args.campaign} exited with status {status}")
+    elif(args.email):
+        Construct_Email(report, final_count=len(manifest["phase2"]), Count_Type="unfolded files")
+    return status
 
 
 if(__name__ == "__main__"):
