@@ -180,10 +180,11 @@ def parse_args():
     parser.add_argument('-brw', '--book_recw',
                         action='store_true',
                         help='Also fill the RecW lookup histograms in a pass that defaults to RecS.\n')
+    parser.add_argument('-prod', '--product', choices=['Generated_MM_Diagnostics'], help="Only book standard and generated missing-mass diagnostics.")
     parser.add_argument('-cs', '--campaign_stream',
                         default=None,
-                        choices=['baseline', 'rec2', 'rec3'],
-                        help='Fresh Sys3D stream. baseline writes shared histograms. rec2 and rec3 write that reconstruction iteration.\n')
+                        choices=['baseline', 'rec1', 'rec2', 'rec3'],
+                        help='Fresh Sys3D stream. baseline writes shared histograms. rec1, rec2 and rec3 write that reconstruction iteration.\n')
     parser.add_argument('-wh', '--weight_half',
                         choices=['A', 'B'],
                         default=None,
@@ -899,7 +900,10 @@ def run_delta_phi_diagnostic(args, all_root_files):
 
 if(__name__ == "__main__"):
     args = parse_args()
-    if(getattr(args, "campaign_stream", None) == "rec3"):
+    if(args.product == "Generated_MM_Diagnostics"):
+        args.make_2D_only = True
+        args.unfold_5D_only = False
+    if(getattr(args, "campaign_stream", None) in ["rec1", "rec3"]):
         args.spline_weights = False
         args.use_hpp = False
     apply_input_if_default(args, "json_file", ["-jsf", "--json_file"], args.data_root)
@@ -922,7 +926,7 @@ if(__name__ == "__main__"):
         args.unfold_5D_only = True
     args.unfold_5D    = (args.unfold_5D     or      args.unfold_5D_only) and (not args.make_2D_only)
     args.make_2D      = (args.make_2D       or      args.make_2D_only)   and (not args.unfold_5D_only)
-    if(args.binning_presentation_only):
+    if(args.binning_presentation_only or (args.product == "Generated_MM_Diagnostics")):
         args.make_2D = False
         args.make_2D_only = True
         args.unfold_5D = False
@@ -1634,6 +1638,10 @@ if(__name__ == "__main__"):
         if(getattr(args, "weight_comparison", False)):
             Histograms_All = book_weight_comparison(Histograms_All, rdf, mdf_clasdis, gdf_clasdis, args, mdf_smear_type, rho_custom_tag(lundrho_MC, lundvpk_MC, rho0_new_MC))
             Update_Email(args, update_name="'book_weight_comparison'", verbose_override=True)
+        if(args.product == "Generated_MM_Diagnostics"):
+            sample = rho_custom_tag(lundrho_MC, lundvpk_MC, rho0_new_MC)
+            Update_Email(args, update_message=f"Generated MM comparison for {sample or 'clasdis'} at {Default_MM_Cut} GeV", verbose_override=True)
+            Histograms_All = book_generated_mm_histograms(args, rdf, mdf_clasdis, gdf_clasdis, sample)
         if(args.make_2D):
             print(f"\n{color.BGREEN}Making the 2D Kinematic Plots...{color.END}")
             args.timer.time_elapsed()

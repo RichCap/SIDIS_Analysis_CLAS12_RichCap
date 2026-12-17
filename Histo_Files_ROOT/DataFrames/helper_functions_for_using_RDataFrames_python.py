@@ -618,7 +618,7 @@ def campaign_iteration_tag(base, iteration):
 def campaign_stream_booking(args, exclude_reconstruction):
     # None means this is not a fresh campaign stream. Rec3 stays plain. Shared keys stay on baseline.
     stream = getattr(args, "campaign_stream", None)
-    if(stream not in ["baseline", "rec2", "rec3"]):
+    if(stream not in ["baseline", "rec1", "rec2", "rec3"]):
         return None
     spline = bool(getattr(args, "spline_weights", False)) and (stream == "baseline" or stream == "rec2")
     iteration = int(getattr(args, "cumulative_iteration", 1))
@@ -636,7 +636,7 @@ def campaign_stream_booking(args, exclude_reconstruction):
         spline = False
     if(exclude_reconstruction):
         return [], [], [], []
-    weights = ["RecS", "RecW"]
+    weights = ["RecS"] if(stream == "rec1") else ["RecS", "RecW"]
     if(spline and (stream == "rec2")):
         weights.extend(["RecSSpline", "RecWSpline"])
     columns = {"RecS": "Event_Weight_RecS", "RecW": "Event_Weight_RecW", "RecSSpline": "Event_Weight_RecSSpline", "RecWSpline": "Event_Weight_RecWSpline"}
@@ -2027,6 +2027,34 @@ return z_pT_Bin_event_val;
     return z_pT_Bin_Standard_Def
 
 
+def book_generated_mm_histograms(args, rdf, mdf, gdf, sample):
+    from ExtraAnalysisCodeValues import Default_MM_Cut
+    histograms = {}
+    rec_tag    = campaign_iteration_tag("RecS", args.cumulative_iteration)
+    # Only the additional filter uses truth for reconstructed events. Keep the nominal axes.
+    for data, frame, cut, mass in [("rdf", rdf, args.cut_name_rdf, None), ("mdf", mdf, args.cut_name_mdf, "MM_gen"), ("gdf", gdf, args.cut_name_gdf, "MM")]:
+        smear   = "smear" if((data == "mdf") and (not args.unsmeared)) else ""
+        tag     = sample if(mass) else None
+        weights = [("", None)]
+        cases   = [(frame, cut, None)]
+        if(mass):
+            if((not frame.HasColumn(mass)) or (not frame.HasColumn("Event_Weight_RecS"))):
+                raise RuntimeError(f"Missing {mass} or Event_Weight_RecS for {data} {sample or 'clasdis'}")
+            weights.append((rec_tag, "Event_Weight_RecS"))
+            cases.append((frame.Filter(f"{mass} > {Default_MM_Cut}"), f"{cut}_Extra", f"Generated MM > {Default_MM_Cut} GeV"))
+        for selected, cut_name, title in cases:
+            pairs = [
+                (["Q2", 0, 12, 140], ["y", 0.05, 1.05, 100]),
+                (["z", 0, 1.0, 100], ["pT", 0, 1.05, 105]),
+                (["phi_t", 0, 360, 24], ["Q2_y_z_pT_4D_Bins", -0.5, 515.5, 516]),
+            ]
+            for axes in pairs:
+                make_TH2D_histos(selected, data, cut_name, smear, "Y_bin", axes, False, Histograms_All=histograms, custom_title=title, custom_tag=tag, args_in=args, weight_specs=weights)
+    if(len(histograms) != 27):
+        raise RuntimeError(f"Expected 27 generated MM histograms in this batch, booked {len(histograms)}")
+    return histograms
+
+
 def make_TH2D_histos(sdf, Histo_Data, Histo_Cut, Histo_Smear, Binning, Vars_Input, Use_Weight, Histograms_All={}, Histo_Group="Normal_2D", custom_title=None, custom_tag=None, args_in=None, axis_Z="4D_Bin", weight_specs=None, q2y_bin_num=None):
     if(not _guard_datatype_and_smear(Histo_Data, Histo_Smear)):
         return Histograms_All
@@ -2095,6 +2123,13 @@ def make_TH2D_histos(sdf, Histo_Data, Histo_Cut, Histo_Smear, Binning, Vars_Inpu
             continue
         tag_suffix = f"_({weight_tag})" if(weight_tag not in ["", None]) else ""
         name_w     = f"{TH2D_Name}{tag_suffix}"
+        if((getattr(args_in, "product", None) == "Generated_MM_Diagnostics") and (Var_Y[0] == Res_Binning_4D[0])):
+            # The 4D index already occupies the second axis for phi_h.
+            model  = (name_w, Full_Title.rsplit(";", 1)[0], Var_X[3], Var_X[1], Var_X[2], Var_Y[3], Var_Y[1], Var_Y[2])
+            weight = weight_col or ("exclusive_rho_weight" if(sdf.HasColumn("exclusive_rho_weight")) else None)
+            histograms_args = [Var_X[0], Var_Y[0]] + ([weight] if(weight) else [])
+            Histograms_All[name_w] = sdf.Histo2D(model, *histograms_args)
+            continue
         if(weight_col is not None):
             Histograms_All[name_w] = sdf.Histo3D((name_w, f"{Full_Title}; Weighted ({weight_tag})", Var_X[3], Var_X[1], Var_X[2], Var_Y[3], Var_Y[1], Var_Y[2], Res_Binning_4D[3], Res_Binning_4D[1], Res_Binning_4D[2]), str(Var_X[0]), str(Var_Y[0]), str(Res_Binning_4D[0]), str(weight_col))
         elif(sdf.HasColumn("exclusive_rho_weight")):

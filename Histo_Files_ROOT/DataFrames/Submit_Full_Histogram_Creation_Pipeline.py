@@ -158,6 +158,10 @@ RHO0_PRODUCT = {
 class RawDefaultsHelpFormatter(argparse.ArgumentDefaultsHelpFormatter, argparse.RawTextHelpFormatter):
     pass
 
+# Explicit selection only. Preserve the default product schedule.
+MM_PRODUCT = {"key": "Generated_MM_Diagnostics", "label": "Generated MM diagnostics", "name_fmt": "Generated_MM_Diagnostics_{shared}", "jobs_attr": "jobs", "pipeline_flags": ["--no_make_2D_rho", "--no_make_2D", "--no_unfold_5D"], "extra": ["--product", "Generated_MM_Diagnostics", "--run_rho_weight"]}
+
+
 def parse_args():
     p = argparse.ArgumentParser(description="Submit full histogram-creation pipeline: optional dual HPP generation, then parallel response-matrix products.", formatter_class=RawDefaultsHelpFormatter)
     p.add_argument("-e", "--email",
@@ -327,6 +331,8 @@ def parse_args():
                    type=int,
                    default=None,
                    help="Concurrent batch jobs for the Only_5D product only. Unset → use --jobs; 0 → skip this product.\n")
+    p.add_argument("-prod", "--product", choices=[item["key"] for item in PRODUCTS + [MM_PRODUCT]], help="Select one product with the --jobs worker count.")
+    p.add_argument("-rt", "--recw_task", dest="selected_recw_task", choices=RECW_STREAMS + ("hist_recs_plain3", "matrix_recs_plain3"), help="Run one Rec weight task.")
     p.add_argument("--recs3_only", action="store_true", help="Only the five plain RecS3 diagnostics and 5D response matrix.")
     p.add_argument("-jrcw", "--jobs_recw",
                    type=int,
@@ -375,7 +381,7 @@ def parse_args():
                    help="Forward --old_3D_unfold to the pipeline (legacy sparse 3D MultiDim / fixed 915-bin axes).\n")
     p.add_argument("-cs", "--campaign_stream",
                    default=None,
-                   choices=["baseline", "rec2", "rec3"],
+                   choices=["baseline", "rec1", "rec2", "rec3"],
                    help="Fresh Sys3D histogram stream. Skips legacy acceptance and books only that stream's weights.\n")
     p.add_argument("-csw", "--campaign_spline_weights",
                    action="store_true",
@@ -406,6 +412,24 @@ def parse_args():
     p.add_argument("--recw_retry", action="append", nargs=2, metavar=("STREAM", "BATCH_IDS"),
                    help="Recover specific Rec Weight Creation batches in local parallel mode. Repeat for each stream.")
     args = p.parse_args()
+    if(args.selected_recw_task or args.product):
+        if((args.selected_recw_task and args.product) or args.rho0_mode or args.systematic_runs or args.run_all_cuts or args.campaign_stream or args.physics_spline_only or args.recw_retry):
+            p.error("Choose one standalone product or one Rec weight task.")
+        if(args.recs3_only and (args.selected_recw_task not in ["hist_recs_plain3", "matrix_recs_plain3"])):
+            p.error("--recs3_only requires a plain RecS3 task")
+        if(args.selected_recw_task):
+            task      = args.selected_recw_task
+            iteration = int(task[-1]) if(task[-1].isdigit()) else 1
+            choice    = "recs" if("_recs_" in task) else "none"
+            if((args.reconstruction_weight not in [None, choice]) or (flag_was_passed(["-ci", "--cumulative_iteration"]) and (args.cumulative_iteration != iteration))):
+                p.error("The reconstruction weight and iteration must match --recw_task")
+            args.cumulative_iteration  = iteration
+            args.reconstruction_weight = choice
+            args.skip_acceptance       = True
+        if(args.product == MM_PRODUCT["key"]):
+            args.skip_acceptance = True
+            if((args.reconstruction_weight != "recs") or args.book_recw or args.legacy_acceptance):
+                p.error("Generated MM diagnostics require --reconstruction_weight recs without other weight families")
     if(args.recs3_only):
         args.skip_acceptance = True
         args.cumulative_iteration = 3
@@ -454,21 +478,29 @@ def Update_Email(args, update_message="", verbose_override=False, no_time=True):
         if((args.verbose or verbose_override) and (verbose_override is not None)):
             print(update_email)
 
-def Construct_Email(args, Crashed=False, Warning=False, final_count=None, Count_Type="Tasks"):
+def Construct_Email(args, Crashed=False, Warning=False, final_count=None, Count_Type="Tasks", Started=False):
+    script_name     = getattr(args, "email_script", Script_Name)
+    run_name        = getattr(args, "campaign", None) or getattr(args, "name", script_name)
+    report_warnings = getattr(args, "selected_recw_task", None) or getattr(args, "product", None) or getattr(args, "email_script", None)
     start_time = args.timer.start_find(return_Q=True)
     start_time = start_time.replace("Ran", "Started running")
-    if(final_count is None):
+    if(Started or (Warning and report_warnings)):
+        end_time, total_time = args.timer.time_elapsed(return_Q=True)
+        rate_line = ""
+    elif(final_count is None):
         end_time, total_time, rate_line = args.timer.stop(return_Q=True)
     else:
         end_time, total_time, rate_line = args.timer.stop(count_label=Count_Type, count_value=final_count, return_Q=True)
     args_list = ""
     for name, value in vars(args).items():
-        if(str(name) in ["email", "email_message", "timer", "user_email_message", "master_log_path", "time_log_path", "master_log_fh", "time_log_fh"]):
+        if(str(name) in ["email", "email_message", "email_script", "timer", "user_email_message", "master_log_path", "time_log_path", "master_log_fh", "time_log_fh"]):
+            continue
+        if((name == "verbose") and getattr(args, "email_script", None)):
             continue
         args_list = f"""{args_list}
 --{name:<50s}--> {f"'{value}'" if(type(value) is str) else value}"""
     email_body = f"""
-The '{Script_Name}' script has {'finished running.' if(not (Crashed or Warning)) else f'{color.ERROR}CRASHED!{color.END}' if(not Warning) else f'{color.BYELLOW}GIVEN A WARNING MESSAGE{color.END}'}
+The '{script_name}' script has {'started running.' if(Started) else 'finished running.' if(not (Crashed or Warning)) else f'{color.ERROR}CRASHED!{color.END}' if(not Warning) else f'{color.BYELLOW}GIVEN A WARNING MESSAGE{color.END}'}
 {start_time}
 
 {args.email_message}
@@ -480,10 +512,19 @@ Arguments:
 {total_time}
 {rate_line}
     """
-    if(args.email in ["runner", "all"]):
-        if(Crashed or (not Warning)):
-            send_email(subject=f"Finished Running the '{Script_Name}' Code" if(not Crashed) else f"CRASH REPORT: '{Script_Name}' Code Failed", body=email_body, recipient="richard.capobianco@uconn.edu")
+    if((args.email in ["runner", "all"]) and (not getattr(args, "print_commands", False))):
+        try:
+            if(Started):
+                send_email(subject=f"Started Running the '{script_name}' Code - {run_name}", body=email_body, recipient="richard.capobianco@uconn.edu")
+            elif(Warning and report_warnings):
+                send_email(subject=f"Warning: {run_name}", body=email_body, recipient="richard.capobianco@uconn.edu")
+            elif(Crashed or (not Warning)):
+                send_email(subject=f"Finished Running the '{script_name}' Code" if(not Crashed) else f"CRASH REPORT: '{script_name}' Code Failed", body=email_body, recipient="richard.capobianco@uconn.edu")
+        except OSError as err:
+            print(f"WARNING: Could not send email: {err}", file=sys.stderr)
     print(f"\n\n\n\n{color.BOLD}{color_bg.YELLOW}EMAIL MESSAGE TO SEND:{color.END}\n\n{email_body}\n")
+    if(Started):
+        return
     if(Warning):
         print(f"\n\n{color.BOLD}CONTINUE RUNNING...{color.END}\n\n")
     elif(not Crashed):
@@ -737,8 +778,8 @@ def recw_stream_extra(args, task):
         extra.append("--spline_weights")
     if(task in ["hist_recs_plain1", "hist_recs_spline1", "matrix_recs_spline1"]):
         extra.extend(["--reconstruction_weight", "recs", "--cumulative_iteration", "1"])
-    elif(task in ["hist_recs_plain2", "matrix_recs_plain2"]):
-        extra.extend(["--reconstruction_weight", "recs", "--cumulative_iteration", "2"])
+    elif(task in ["hist_recs_plain2", "matrix_recs_plain2", "hist_recs_plain3", "matrix_recs_plain3"]):
+        extra.extend(["--reconstruction_weight", "recs", "--cumulative_iteration", task[-1]])
     else:
         extra.extend(["--reconstruction_weight", "none"])
     return extra
@@ -817,6 +858,11 @@ def product_job_count(args, product):
     return int(override)
 
 def requested_products(args):
+    task = getattr(args, "selected_recw_task", None)
+    if(task):
+        return [{"key": task, "label": task, "name_fmt": "{shared}_" + task, "jobs_attr": "jobs", "pipeline_flags": ["--no_make_2D", "--no_make_2D_rho"], "extra": recw_stream_extra(args, task)}]
+    if(getattr(args, "product", None)):
+        return [dict(item, jobs_attr="jobs") for item in PRODUCTS + [MM_PRODUCT] if(item["key"] == args.product)]
     if(not getattr(args, "recs3_only", False)):
         return PRODUCTS
     return [{"key": task, "label": task, "name_fmt": "{shared}_" + task, "jobs_attr": "jobs", "pipeline_flags": ["--no_make_2D", "--no_make_2D_rho"], "extra": ["--unfold_5D_only", "--recw_creation", "--recw_task", task, "--reconstruction_weight", "recs", "--cumulative_iteration", "3"]} for task in ("hist_recs_plain3", "matrix_recs_plain3") ]
@@ -924,6 +970,8 @@ def build_pipeline_cmd(args, cut_name, product, pure_hpp, comb_hpp, mode=None, s
     # This comparison loads the physics Spline and does not load legacy Acc.
     if(product.get("key") in ["Iter1_AllWeights", "RecW_Creation"]):
         use_hpp = False
+    if(getattr(args, "selected_recw_task", None) or (product["key"] == MM_PRODUCT["key"])):
+        use_hpp = False
     if(getattr(args, "recs3_only", False) or bool(getattr(args, "physics_spline_only", False))):
         use_hpp = False
     cmd.extend(["--data_root", str(args.data_root)])
@@ -937,13 +985,15 @@ def build_pipeline_cmd(args, cut_name, product, pure_hpp, comb_hpp, mode=None, s
     if((product.get("key") == "RecW_Creation") and (getattr(args, "recw_task", None) in RECW_SPLINE_STREAMS)):
         attach_physics_spline = True
     campaign_stream = getattr(args, "campaign_stream", None)
-    if(campaign_stream in ["baseline", "rec2", "rec3"]):
+    if(campaign_stream in ["baseline", "rec1", "rec2", "rec3"]):
         use_hpp = False
         attach_physics_spline = False
         if((campaign_stream in ["baseline", "rec2"]) and bool(getattr(args, "campaign_spline_weights", False))):
             attach_physics_spline = True
     if(use_hpp):
         cmd.append("--use_hpp")
+    if(getattr(args, "selected_recw_task", None) in RECW_SPLINE_STREAMS):
+        attach_physics_spline = True
     if(attach_physics_spline):
         cmd.append("--spline_weights")
         cmd.extend(["--spline_weight_file", args.spline_file])
@@ -977,7 +1027,7 @@ def build_pipeline_cmd(args, cut_name, product, pure_hpp, comb_hpp, mode=None, s
         cmd.extend(["--jobs", str(job_n)])
     local_allweights = args.mode == "parallel" and product.get("key") == "Iter1_AllWeights" and getattr(args, "weight_half", None) in ("A", "B")
     recovery_ids = getattr(args, "recw_retry", {}).get(getattr(args, "recw_task", None))
-    if((local_allweights or recovery_ids or (getattr(args, "recs3_only", False) and run_mode == "slurm")) and batch_output_dir is None):
+    if((local_allweights or recovery_ids or getattr(args, "selected_recw_task", None) or (product["key"] == MM_PRODUCT["key"]) or (getattr(args, "recs3_only", False) and run_mode == "slurm")) and batch_output_dir is None):
         batch_output_dir, run_subdir_name = hybrid_batch_paths(args, cut_name, product)
     batch_output_dir = getattr(args, "batch_output_dir", None) or batch_output_dir
     run_subdir_name = getattr(args, "run_subdir_name", None) or run_subdir_name
@@ -1001,12 +1051,18 @@ def build_pipeline_cmd(args, cut_name, product, pure_hpp, comb_hpp, mode=None, s
         # Standalone local A/B runs use their requested worker pool. Campaigns retain their shared limits.
         if(not local_allweights or args.systematic_runs or args.histogram_local_cap is not None or args.campaign_worker_name):
             cmd.extend(["-crm", mode_name])
-    elif(getattr(args, "recs3_only", False)):
+    elif(getattr(args, "recs3_only", False) or getattr(args, "selected_recw_task", None)):
         cmd.extend(["--slurm_mem", recw_stream_memory(product["key"]), "--slurm_cpus", "1"])
     elif((product.get("key") == "RecW_Creation") and (getattr(args, "recw_task", None) in RECW_STREAMS)):
         cmd.extend(["--slurm_mem", recw_stream_memory(args.recw_task), "--slurm_cpus", "1"])
     elif(getattr(args, "slurm_mem", None) not in [None, ""]):
         cmd.extend(["--slurm_mem", str(args.slurm_mem)])
+    elif(product["key"] == MM_PRODUCT["key"]):
+        cmd.extend(["--slurm_mem", "8GB", "--slurm_cpus", "1"])
+    if(getattr(args, "selected_recw_task", None) or (product["key"] == MM_PRODUCT["key"])):
+        cmd.extend(["--product", product["key"]])
+    if((args.email in ["runner", "none"]) and (getattr(args, "selected_recw_task", None) or (product["key"] == MM_PRODUCT["key"]) or (campaign_stream == "rec1"))):
+        cmd.append("--coordinator_mail")
     if(getattr(args, "histogram_local_cap", None) not in [None, ""]):
         cmd.extend(["--histogram_local_cap", str(args.histogram_local_cap)])
     if(getattr(args, "campaign_worker_cap", None) not in [None, ""]):
@@ -1075,7 +1131,7 @@ def build_pipeline_cmd(args, cut_name, product, pure_hpp, comb_hpp, mode=None, s
         if(source in [None, ""]):
             source = "rho0_new"
         extra.extend(["--rho0_source", str(source)])
-    if(campaign_stream in ["baseline", "rec2", "rec3"] and ("--campaign_stream" not in extra)):
+    if(campaign_stream in ["baseline", "rec1", "rec2", "rec3"] and ("--campaign_stream" not in extra)):
         extra.extend(["--campaign_stream", str(campaign_stream)])
     if(extra):
         cmd.append("--extra")
@@ -1182,6 +1238,8 @@ def print_hybrid_commands(args, cut_name, pure_hpp, comb_hpp):
             print(" ".join(str(item) for item in producer_cmd))
     finally:
         apply_launch_token(args, base_name, None)
+    if((args.selected_recw_task or args.product or args.campaign_stream == "rec1") and (len(selected) == 1)):
+        only_5d = selected[0][0]
     if(only_5d is None):
         only_5d = [item for item in PRODUCTS if(item["key"] == "Only_5D")][0]
     identity = write_reconstruction_identity(args, cut_name, only_5d)
@@ -1229,13 +1287,15 @@ def write_time_entry(args, task_label, cut_name, mode, rc, wall_s, extra=""):
 CHILD_TAIL_MAX_LINES = 80
 CHILD_ERROR_HINTS = ("traceback", "valueerror", "runtimeerror", "error message", "crash warning", "crashed", "exception", "file not found", "syntaxerror")
 
-def stream_child_output(proc, task_label, master_log_fh, tee_terminal, line_buffer=None):
+def stream_child_output(proc, task_label, master_log_fh, tee_terminal, line_buffer=None, warnings=None):
     prefix = f"[{task_label}] "
     try:
         for line in iter(proc.stdout.readline, ""):
             if(line == ""):
                 break
             text = f"{prefix}{line}"
+            if((warnings is not None) and (("WARNING" in line.upper()) or ("Retry " in line))):
+                warnings[ansi_to_plain(text).strip()] = None
             if(line_buffer is not None):
                 try:
                     line_buffer.append(text.rstrip("\n"))
@@ -1291,10 +1351,11 @@ def launch_cmd(args, cmd, task_label, tee_terminal=False):
     log_print(args, f"{color.BBLUE}CMD [{task_label}]:{color.END} {cmd_str}")
     start = time.time()
     line_buffer = deque(maxlen=CHILD_TAIL_MAX_LINES)
+    warnings = {} if(getattr(args, "selected_recw_task", None) or getattr(args, "product", None) or (getattr(args, "campaign_stream", None) == "rec1")) else None
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=DATAFRAMES_DIR, text=True, bufsize=1)
-    reader = threading.Thread(target=stream_child_output, args=(proc, task_label, args.master_log_fh, tee_terminal, line_buffer), daemon=True)
+    reader = threading.Thread(target=stream_child_output, args=(proc, task_label, args.master_log_fh, tee_terminal, line_buffer, warnings), daemon=True)
     reader.start()
-    return {"proc": proc, "reader": reader, "task_label": task_label, "start": start, "cmd": cmd, "line_buffer": line_buffer}
+    return {"proc": proc, "reader": reader, "task_label": task_label, "start": start, "cmd": cmd, "line_buffer": line_buffer, "warnings": warnings}
 
 def wait_launched(args, job, cut_name, mode):
     rc = job["proc"].wait()
@@ -1312,6 +1373,11 @@ def wait_launched(args, job, cut_name, mode):
 {color.BYELLOW}--- child output snippet ({job['task_label']}) ---{color.END}
 {snippet}
 {color.BYELLOW}--- end child output snippet ---{color.END}"""
+    warnings = list(job.get("warnings") or [])
+    if(warnings):
+        Update_Email(args, update_message="\n".join(warnings[-25:]))
+        if((rc == 0) and (args.email in ["runner", "all"])):
+            Construct_Email(args, Warning=True)
     log_print(args, msg, no_time=False)
     return rc
 
@@ -1336,10 +1402,17 @@ def submit_slurm_capture_array_id(args, cmd, task_label, cut_name):
         print(out)
     write_time_entry(args, f"{task_label}-slurm-submit", cut_name, "slurm", proc.returncode, wall)
     if(proc.returncode != 0):
-        raise RuntimeError(f"SLURM submission failed for {task_label} (rc={proc.returncode})")
+        detail = ansi_to_plain(out).strip()[-1600:]
+        raise RuntimeError(f"SLURM submission failed for {task_label} (rc={proc.returncode})\n{detail}")
     # match = re.search(r"Submitted SLURM array job\s+(\S+)", out)
     # (\S+) swallowed the trailing {color.END} on "Submitted SLURM array job {id}{color.END}" and passed "11172113\\x1b[0m" as --slurm_array_jobid.
     out_plain = ansi_to_plain(out)
+    if(getattr(args, "selected_recw_task", None) or getattr(args, "product", None)):
+        warnings = list(dict.fromkeys(line.strip() for line in out_plain.splitlines() if("WARNING" in line.upper())))
+        if(warnings):
+            Update_Email(args, update_message="\n".join(warnings[-25:]))
+            if(args.email in ["runner", "all"]):
+                Construct_Email(args, Warning=True)
     match = re.search(r"Submitted SLURM array job\s+(\d+)", out_plain)
     if(match is None):
         # Fallback: last parsable job-id-like token from sbatch
@@ -1349,7 +1422,7 @@ def submit_slurm_capture_array_id(args, cmd, task_label, cut_name):
         raise RuntimeError(f"Could not parse SLURM array job id from pipeline output for {task_label}")
     array_id = match.group(1).split(";")[0]
     log_print(args, f"{color.BGREEN}Captured SLURM array job id {array_id} for {task_label}{color.END}")
-    if(getattr(args, "campaign_stream", None) in ["baseline", "rec2", "rec3"]):
+    if(getattr(args, "campaign_stream", None) in ["baseline", "rec1", "rec2", "rec3"] or getattr(args, "selected_recw_task", None) or getattr(args, "product", None)):
         safe_name = re.sub(r"[^\w.\-]+", "_", str(args.name))
         side_path = os.path.join(DATAFRAMES_DIR, "%s_slurm_array_id.txt" % safe_name)
         side = open(side_path, "w")
@@ -1479,6 +1552,9 @@ def run_products_for_cut(args, cut_name, pure_hpp, comb_hpp):
                     else:
                         batch_dir, run_subdir = hybrid_batch_paths(args, cut_name, product)
                     hybrid_dirs[task] = (batch_dir, run_subdir)
+                    if(args.selected_recw_task or args.product):
+                        log_print(args, f"{task}: batches={args.batch_ids or 'all'} directory={batch_dir} run_subdir={run_subdir}")
+                        log_print(args, f"Merged output: {merged_response_path(args, cut_name, product)}")
                     slurm_cmd = build_pipeline_cmd(args, cut_name, product, pure_hpp, comb_hpp, mode="slurm", auto_yes=True, jobs=jobs, batch_output_dir=batch_dir, run_subdir_name=run_subdir, skip_slurm_hadd=True)
                     array_ids[task] = submit_slurm_capture_array_id(args, slurm_cmd, f"{task}-slurm", cut_name)
                 wait_after_slurm_submit(args)
@@ -1563,8 +1639,20 @@ def run_rho0_stage(args):
     return wait_launched(args, job, cut_name, "parallel")
 
 def main():
-    global HPP_OUT_DIR
     args = parse_args()
+    if(args.product or args.selected_recw_task):
+        if(args.merge_only and (args.mode == "hybrid")):
+            raise SystemExit("Use parallel mode for a merge-only run")
+    if(args.print_commands or not (args.selected_recw_task or args.product)):
+        return run_pipeline(args)
+    try:
+        return run_pipeline(args)
+    except (Exception, KeyboardInterrupt) as err:
+        Crash_Report(args, crash_message=f"{type(err).__name__}: {err}")
+
+
+def run_pipeline(args):
+    global HPP_OUT_DIR
     args.timer = RuntimeTimer()
     args.timer.start()
     if(bool(getattr(args, "physics_spline_only", False))):
@@ -1582,14 +1670,17 @@ def main():
     # Preserve the user-provided email body separately from the runner log.
     args.user_email_message = args.email_message if(args.email_message not in [None]) else ""
     args.email_message = args.user_email_message
-    if(getattr(args, "campaign_stream", None) in ["baseline", "rec2", "rec3"]):
+    if((args.selected_recw_task or args.product) and (not args.print_commands) and (args.email in ["runner", "all"])):
+        Update_Email(args, update_message=f"Starting {args.name} ({args.selected_recw_task or args.product}) in {args.mode} mode.", verbose_override=None)
+        Construct_Email(args, Started=True)
+    if(getattr(args, "campaign_stream", None) in ["baseline", "rec1", "rec2", "rec3"]):
         args.skip_acceptance = True
         if((args.campaign_stream == "rec3") or (not bool(getattr(args, "campaign_spline_weights", False)))):
             args.campaign_spline_weights = False
             args.physics_iteration_resolved = ""
         else:
             resolve_physics_header(args)
-    elif(args.recs3_only):
+    elif(args.recs3_only or (args.selected_recw_task and (args.selected_recw_task not in RECW_SPLINE_STREAMS)) or (args.product == MM_PRODUCT["key"])):
         args.physics_iteration_resolved = ""
     else:
         resolve_physics_header(args)

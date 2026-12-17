@@ -173,6 +173,8 @@ def parse_args():
                         help="Continue on batch failure (sequential/parallel).\n")
 
     # SLURM controls + coordination
+    parser.add_argument('-cmail', '--coordinator_mail', action='store_true', help="Leave notifications to the parent coordinator.")
+    parser.add_argument('-prod', '--product', help="Validate the requested diagnostic before accepting batches and the final merge.")
     parser.add_argument('-st', '--slurm_time',
                         default="12:00:00",
                         help="SLURM time limit per array task.\n")
@@ -316,7 +318,7 @@ def Construct_Email(args, Crashed=False, Warning=False, final_count=None, Count_
         end_time, total_time, rate_line = args.timer.stop(count_label=Count_Type, count_value=final_count, return_Q=True)
     args_list = ""
     for name, value in vars(args).items():
-        if(str(name) in ["email", "email_message", "timer", "root", "email_message_job"]):
+        if(str(name) in ["email", "email_message", "timer", "root", "email_message_job", "_reported_warnings"]):
             continue
         if(any(((surpress == str(name)) and (not getattr(args, surpress, False))) for surpress in ["no_make_root", "no_make_2D", "no_make_2D_rho", "no_unfold_5D", "no_fast", "dry_run"])):
             continue
@@ -928,7 +930,7 @@ def should_skip_batch_due_to_slurm(args, batch_index, output_dir):
             return True
         return False
     if(os.path.isfile(batch_path) and (os.path.getsize(batch_path) > 0)):
-        if(getattr(args, "batch_ids", None) not in [None, ""]):
+        if((getattr(args, "batch_ids", None) not in [None, ""]) or getattr(args, "product", None)):
             piece = required_batch_piece(args)
             if(batch_root_is_valid(batch_path, piece)):
                 print(f"{color.BBLUE}[INFO]{color.END} Batch {batch_index} output is already present - skipping local start")
@@ -1023,6 +1025,8 @@ def launch_reserved_batch(args, batch_index, batch_output_dir, log_dir, token):
 
 
 def record_batch_done(args, batch_index):
+    if(getattr(args, "product", None)):
+        print(f"Product {args.product} local batch {batch_index} completed", flush=True)
     if(not getattr(args, "replace_timeout_batches", False)):
         return
     done = getattr(args, "_replaced_batches", None)
@@ -1150,7 +1154,7 @@ def start_job(args, batch_index, batch_output_dir, log_dir, block_for_slot=False
     if(timeout_retry_pending(args, batch_index) and os.path.isfile(existing)):
         os.remove(existing)
     elif(os.path.isfile(existing)):
-        if(getattr(args, "batch_ids", None) in [None, ""]):
+        if((getattr(args, "batch_ids", None) in [None, ""]) and (not getattr(args, "product", None))):
             print(f"{color.BBLUE}[INFO]{color.END} Batch {batch_index} output appeared before local start - skipping")
             return None
         piece = required_batch_piece(args)
@@ -1206,6 +1210,22 @@ def finish_job(job_item, results, args):
     except Exception:
         pass
     release_local_slot(args, job_item.get("slot_token"))
+    if(getattr(args, "coordinator_mail", False)):
+        # Surface each distinct local warning once in the runner log and summary.
+        for handle in [job_item["log_handle"], job_item["err_handle"]]:
+            try:
+                with open(handle.name, errors="replace") as output:
+                    for line in output:
+                        if("WARNING" in line.upper()):
+                            warning = ansi_to_plain(line).strip()
+                            seen = vars(args).setdefault("_reported_warnings", set())
+                            if(warning not in seen):
+                                seen.add(warning)
+                                Update_Email(args, update_message=f"WARNING in batch {job_item['batch_index']}: {warning}", verbose_override=True)
+            except OSError as err:
+                Update_Email(args, update_message=f"WARNING reading {handle.name}: {err}", verbose_override=True)
+    if(getattr(args, "product", None) and (ret != 0)):
+        Update_Email(args, update_message=f"WARNING: {args.product} batch {job_item['batch_index']} exited {ret}. See {job_item['log_handle'].name} and {job_item['err_handle'].name}", verbose_override=True)
     if(ret == 0):
         record_batch_done(args, job_item["batch_index"])
         Update_Email(args, update_message=f"{color.BGREEN}DONE {color.END}: Batch {job_item['batch_index']:>3} of {args.num_batches}", verbose_override=True, no_time=False)
@@ -1303,6 +1323,8 @@ def slurm_array_script_text(args, batch_output_dir, num_batches, selected):
         'BATCH_PAD=$(printf "%03d" "${BATCH_ID}")',
         "cd %s" % batch_output_dir,
     ]
+    if(getattr(args, "coordinator_mail", False)):
+        lines = [line for line in lines if(not line.startswith("#SBATCH --mail-"))]
     if(getattr(args, "replace_listed_batches", False)):
         lines.append(listed_batch_remove_line(args, batch_output_dir))
     sample = expected_batch_root_path(args, batch_output_dir, 1)
@@ -1319,6 +1341,16 @@ def slurm_array_script_text(args, batch_output_dir, num_batches, selected):
         lines.append('  [ "$status" -eq 3 ] || exit "$status"')
         lines.append("fi")
         lines.append('rm -f "$BATCH_ROOT"')
+    elif(getattr(args, "product", None) in ["matrix_recs_plain3", "Generated_MM_Diagnostics"]):
+        # Retries share the original directory. Avoid updating a partial ROOT file in place.
+        checker_dir = os.path.dirname(os.path.abspath(__file__))
+        lines.append('if [ -f "$BATCH_ROOT" ]; then')
+        lines.append('  "%s" -c \'import sys; sys.path.insert(0, "%s"); import run_sidis_DataFrame_pipeline as pipe; raise SystemExit(0 if pipe.batch_root_is_valid(sys.argv[1], "%s") else 3)\' "$BATCH_ROOT"' % (sys.executable, checker_dir, args.product))
+        lines.append('  status=$?')
+        lines.append('  [ "$status" -ne 0 ] || exit 0')
+        lines.append('  [ "$status" -eq 3 ] || exit "$status"')
+        lines.append('  mv "$BATCH_ROOT" "$BATCH_ROOT.invalid.$SLURM_JOB_ID" || exit 1')
+        lines.append('fi')
     elif(getattr(args, "listed_batches_complete", False)):
         checker_dir = os.path.dirname(os.path.abspath(__file__))
         lines.append('if "%s" -c \'import sys; sys.path.insert(0, "%s"); import run_sidis_DataFrame_pipeline as pipe; raise SystemExit(0 if pipe.batch_root_is_valid(sys.argv[1], "MultiDim") else 1)\' "$BATCH_ROOT"; then' % (sys.executable, checker_dir))
@@ -1383,6 +1415,8 @@ def run_hadd_richcap(output, inputs):
 
 
 def merge_validates_batch_content(args):
+    if(getattr(args, "product", None)):
+        return True
     # A shortened retry list still validates every file in the original merge range.
     if(getattr(args, "batch_ids", None) not in [None, ""]):
         return True
@@ -1424,6 +1458,10 @@ def hadd_response_batches(args, batch_output_dir, num_batches):
         print("hadd was not run. The merge still requires all %d batch files. Missing or invalid:" % len(batch_files))
         for path in missing_files:
             print(path)
+        if(getattr(args, "product", None)):
+            missing = set(missing_files)
+            retry   = ",".join(str(index) for index, path in zip(batch_indexes, batch_files) if(path in missing))
+            Update_Email(args, update_message=f"Retry {args.product} with --batch_ids {retry} --batch_output_dir {batch_output_dir} --run_subdir_name {args.run_subdir_name}", verbose_override=True)
         record_missing_batch_files(args, missing_files)
         Crash_Report(args, crash_message=f"{color.Error}Cannot hadd: missing {len(missing_files)} expected batch ROOT files. First missing: {missing_files[0]}{color.END}", continue_run=False)
     Update_Email(args, update_message=f"{color.BBLUE}Running hadd on {len(batch_files)} batch files...{color.END}", verbose_override=True, no_time=False)
@@ -1431,6 +1469,8 @@ def hadd_response_batches(args, batch_output_dir, num_batches):
         run_hadd_richcap(merged_file, batch_files)
     else:
         subprocess.run(["hadd", "-f", merged_file] + batch_files, check=True)
+    if((piece in ["Generated_MM_Diagnostics", "matrix_recs_plain3"]) and (not batch_root_is_valid(merged_file, piece, merged=True))):
+        Crash_Report(args, crash_message=f"Missing or invalid {piece} sample keys in {merged_file}", continue_run=False)
     Update_Email(args, update_message=f"{color.BGREEN}Merged file created: {merged_file}{color.END}", verbose_override=True, no_time=False)
     extra = list(getattr(args, "extra", None) or [])
     if(("--weight_comparison" in extra) and ("--weight_half" not in extra)):
@@ -1450,6 +1490,8 @@ def required_batch_piece(args):
     #     return "MultiDim"
     # Only_5D forwards --unfold_5D_only after --extra, so the pipeline flag stays false.
     extra = list(getattr(args, "extra", None) or [])
+    if(getattr(args, "product", None) in ["matrix_recs_plain3", "Generated_MM_Diagnostics"]):
+        return args.product
     if(getattr(args, "unfold_5D_only", False) or ("--unfold_5D_only" in extra)):
         return "MultiDim"
     if(getattr(args, "no_make_2D", False) and getattr(args, "no_unfold_5D", False)):
@@ -1459,7 +1501,55 @@ def required_batch_piece(args):
     return None
 
 
-def batch_root_is_valid(path, piece):
+def diagnostic_keys_valid(keys, product, merged=False):
+    # A complete sample contains either every 5D slice and its two projections, or both MM selections.
+    entries = {str(key.GetName()): str(key.GetClassName()) for key in keys}
+    if(len(entries) != len(keys)):
+        return False
+    samples = ["lundvpk", "lundrho", "rho0_new"]
+    groups  = {}
+    for name, kind in entries.items():
+        if("(rdf)" in name):
+            continue
+        sample = next((tag for tag in samples if(f"_({tag})" in name)), "clasdis")
+        groups.setdefault(sample, {})[name] = kind
+    if(merged and (set(groups) != set(samples + ["clasdis"]))):
+        return False
+    if((not merged) and (len(groups) != 1)):
+        return False
+    if(product == "Generated_MM_Diagnostics"):
+        if(len(entries) != 3 + 24 * len(groups)):
+            return False
+        if(sum("(rdf)" in name for name in entries) != 3):
+            return False
+        for group in list(groups.values()) + [{name: kind for name, kind in entries.items() if("(rdf)" in name)}]:
+            for data in (["rdf"] if(len(group) == 3) else ["mdf", "gdf"]):
+                for extra in ([False] if(data == "rdf") else [False, True]):
+                    for weighted in ([False] if(data == "rdf") else [False, True]):
+                        subset = [kind for name, kind in group.items() if((f"({data})" in name) and (("_Extra)" in name) == extra) and (("_(RecS" in name) == weighted))]
+                        if(sorted(subset) != ["TH2D", "TH3D", "TH3D"]):
+                            return False
+        return True
+    for group in groups.values():
+        slices = set()
+        projections = set()
+        for name in group:
+            if((not name.endswith("_(RecS3)")) or ("MultiDim_Q2_y_z_pT_phi_h" not in name)):
+                return False
+            match = re.search(r"NumBins=(\d+).*_Slice_(\d+)_\(Increment='(\d+)'\)", name)
+            if(match):
+                bins, index, step = map(int, match.groups())
+                if((step <= 0) or (bins % step != 0)):
+                    return False
+                slices.add(index)
+            elif("Response_Matrix_Normal_1D" in name):
+                projections.add("gdf" if("Data-Type='gdf'" in name) else "mdf")
+        if((projections != {"mdf", "gdf"}) or (not slices) or (slices != set(range(1, bins // step + 1))) or (len(group) != len(slices) + 2)):
+            return False
+    return bool(groups)
+
+
+def batch_root_is_valid(path, piece, merged=False):
     if((not os.path.isfile(path)) or (os.path.getsize(path) <= 0)):
         return False
     try:
@@ -1473,6 +1563,10 @@ def batch_root_is_valid(path, piece):
             return False
         if(piece in [None, ""]):
             return True
+        if(piece in ["matrix_recs_plain3", "Generated_MM_Diagnostics"]):
+            if(root_file.TestBit(ROOT.TFile.kRecovered)):
+                return False
+            return diagnostic_keys_valid(root_file.GetListOfKeys(), piece, merged)
         for key in root_file.GetListOfKeys():
             if(piece in str(key.GetName())):
                 return True
@@ -1694,6 +1788,8 @@ def run_slurm_mode(args):
     if(replace_listed and (getattr(args, "batch_ids", None) in [None, ""])):
         Crash_Report(args, crash_message="--replace_listed_batches requires --batch_ids", continue_run=False)
     selected = stop_if_outside_batches_missing(args, batch_output_dir, num_batches)
+    if(getattr(args, "product", None)):
+        Update_Email(args, update_message=f"Submitting {args.product} array {slurm_array_spec(selected, num_batches)} in {batch_output_dir}", verbose_override=True)
 
     name_base = args.run_subdir_name
     script_stem = sbatch_script_stem(name_base)
@@ -1778,11 +1874,12 @@ def run_slurm_mode(args):
 
     proc = subprocess.run(["sbatch", "--parsable", array_script], capture_output=True, text=True)
     array_id = proc.stdout.strip()
-    if(merge_after_array and (proc.returncode != 0)):
+    check_submission = merge_after_array or getattr(args, "coordinator_mail", False) or getattr(args, "product", None)
+    if(check_submission and (proc.returncode != 0)):
         message = (proc.stderr or proc.stdout or "sbatch failed").strip()
-        Crash_Report(args, crash_message="sbatch failed for the listed-batch array: %s" % message, continue_run=False)
-    if(merge_after_array and (array_id.split(";")[0].strip() == "")):
-        Crash_Report(args, crash_message="sbatch did not return an array id for the listed-batch array", continue_run=False)
+        Crash_Report(args, crash_message="sbatch failed for the array: %s" % message, continue_run=False)
+    if(check_submission and (not array_id.split(";")[0].strip().isdigit())):
+        Crash_Report(args, crash_message="sbatch did not return a numeric array id", continue_run=False)
     Update_Email(args, update_message=f"{color.BGREEN}Submitted SLURM array job {array_id}{color.END}", verbose_override=True, no_time=True)
     if(array_id.split(";")[0].strip() not in [""]):
         record_histogram_submission(args, array_id)
@@ -1819,6 +1916,8 @@ def apply_pipeline_data_root_defaults(args):
 
 def main():
     args = parse_args()
+    if(args.coordinator_mail):
+        args.email = False
     apply_pipeline_data_root_defaults(args)
     args.timer = RuntimeTimer()
     args.timer.start()
@@ -1834,6 +1933,8 @@ def main():
         args.email_message     = args.email_message_job
 
     if(getattr(args, "merge_only", False)):
+        if(getattr(args, "product", None)):
+            args.num_batches = len(load_file_batches(args.data_root, execution_root=EXEC_ROOT)[0])
         hadd_response_batches(args, resolved_batch_output_dir(args, slurm=False), args.num_batches)
         return
     if(args.mode == "make_batches"):
