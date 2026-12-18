@@ -8,3 +8,9 @@ peak_memory: 603.22 MB
 wall_time: 2.69 s
 peak_memory: 603.22 MB
 
+
+===== Submit_Full_Histogram_Creation_Pipeline.py start 2026-12-17T12:47:14 name=RecS3_plain mode=hybrid email=runner =====
+=== TASK: matrix_recs_plain3-slurm-slurm-submit | cut=cut_Complete_SIDIS | mode=slurm | rc=0 ===
+wall_time: 0.92 s
+peak_memory: 613.62 MB
+
