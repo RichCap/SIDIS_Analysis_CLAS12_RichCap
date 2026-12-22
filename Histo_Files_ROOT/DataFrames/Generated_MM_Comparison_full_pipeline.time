@@ -4,3 +4,7 @@
 wall_time: 1.05 s
 peak_memory: 619.58 MB
 
+=== TASK: Generated_MM_Diagnostics-parallel | cut=cut_Complete_SIDIS | mode=hybrid-parallel | rc=0 ===
+wall_time: 363296.57 s
+peak_memory: 2.64 GB
+

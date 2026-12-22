@@ -81,9 +81,9 @@
         "-st",
         "24:00:00"
       ],
-      "status": "running",
+      "status": "failed",
       "pid": 3177146,
-      "reason": "",
+      "reason": "histogram pipeline exited 1",
       "array_id": "17034360",
       "external_merge": false,
       "auto_merge": false,
@@ -104,7 +104,7 @@
       "spline_amplitude_correction": "off",
       "array_id": "",
       "submit_time": null,
-      "status": "waiting_phase1",
+      "status": "failed",
       "bins": {
         "1": {
           "status": "pending",
@@ -209,7 +209,7 @@
           "where": ""
         }
       },
-      "reason": "",
+      "reason": "phase1 failed",
       "unsmeared": false,
       "local_limit": 4
     }

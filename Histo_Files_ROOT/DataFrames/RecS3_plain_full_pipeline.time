@@ -14,3 +14,7 @@ peak_memory: 603.22 MB
 wall_time: 0.92 s
 peak_memory: 613.62 MB
 
+=== TASK: matrix_recs_plain3-parallel | cut=cut_Complete_SIDIS | mode=hybrid-parallel | rc=1 ===
+wall_time: 380089.49 s
+peak_memory: 2.75 GB
+
