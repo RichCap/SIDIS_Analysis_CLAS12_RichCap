@@ -10,3 +10,7 @@ peak_memory: 1.02 GB
 
 
 ===== Submit_Full_Histogram_Creation_Pipeline.py start 2026-12-22T13:16:18 name=Sys3D_sys3d_recs1_nominal_rec1 mode=parallel email=none =====
+=== TASK: Only_3D | cut=cut_Complete_SIDIS | mode=parallel | rc=0 ===
+wall_time: 63970.23 s
+peak_memory: 1.00 GB
+

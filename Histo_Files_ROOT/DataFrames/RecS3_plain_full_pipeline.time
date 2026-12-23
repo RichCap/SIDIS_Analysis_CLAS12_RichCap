@@ -20,3 +20,7 @@ peak_memory: 2.75 GB
 
 
 ===== Submit_Full_Histogram_Creation_Pipeline.py start 2026-12-22T13:16:59 name=RecS3_plain mode=parallel email=runner =====
+=== TASK: matrix_recs_plain3 | cut=cut_Complete_SIDIS | mode=parallel | rc=0 ===
+wall_time: 69592.36 s
+peak_memory: 2.66 GB
+

@@ -84,7 +84,7 @@
         "1-168",
         "-rtb"
       ],
-      "status": "running",
+      "status": "success",
       "pid": 1336006,
       "reason": "",
       "array_id": "17034360",
@@ -109,133 +109,151 @@
       "response": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/Histo_Files_ROOT/DataFrames/hadd_ROOT_files_From_using_RDataFrames/SIDIS_epip_Response_Matrices_from_RDataFrames_Only_3D_Sys3D_sys3d_recs1_nominal_Bank_Response_Matrices_Final_Thesis_Files_All.root",
       "final": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs3/unfolded/Sys3D_nominal_RecS1_RecS1.root",
       "spline_amplitude_correction": "off",
-      "array_id": "",
-      "submit_time": null,
-      "status": "waiting_phase1",
+      "array_id": "17418193",
+      "submit_time": 1798027362.7107372,
+      "status": "success",
       "bins": {
         "1": {
-          "status": "pending",
+          "status": "success",
           "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y01.root",
-          "slurm_state": "",
-          "where": "",
-          "missing_polls": 0
+          "slurm_state": "PD",
+          "where": "local",
+          "missing_polls": 0,
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y01_WRecS.root"
         },
         "2": {
-          "status": "pending",
+          "status": "success",
           "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y02.root",
-          "slurm_state": "",
-          "where": "",
-          "missing_polls": 0
+          "slurm_state": "PD",
+          "where": "local",
+          "missing_polls": 0,
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y02_WRecS.root"
         },
         "3": {
-          "status": "pending",
+          "status": "success",
           "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y03.root",
-          "slurm_state": "",
-          "where": "",
-          "missing_polls": 0
+          "slurm_state": "PD",
+          "where": "local",
+          "missing_polls": 0,
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y03_WRecS.root"
         },
         "4": {
-          "status": "pending",
+          "status": "success",
           "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y04.root",
-          "slurm_state": "",
-          "where": "",
-          "missing_polls": 0
+          "slurm_state": "PD",
+          "where": "local",
+          "missing_polls": 0,
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y04_WRecS.root"
         },
         "5": {
-          "status": "pending",
+          "status": "success",
           "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y05.root",
-          "slurm_state": "",
-          "where": "",
-          "missing_polls": 0
+          "slurm_state": "PD",
+          "where": "local",
+          "missing_polls": 0,
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y05_WRecS.root"
         },
         "6": {
-          "status": "pending",
+          "status": "success",
           "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y06.root",
-          "slurm_state": "",
-          "where": "",
-          "missing_polls": 0
+          "slurm_state": "PD",
+          "where": "local",
+          "missing_polls": 0,
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y06_WRecS.root"
         },
         "7": {
-          "status": "pending",
+          "status": "success",
           "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y07.root",
-          "slurm_state": "",
-          "where": "",
-          "missing_polls": 0
+          "slurm_state": "PD",
+          "where": "local",
+          "missing_polls": 0,
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y07_WRecS.root"
         },
         "8": {
-          "status": "pending",
+          "status": "success",
           "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y08.root",
-          "slurm_state": "",
-          "where": "",
-          "missing_polls": 0
+          "slurm_state": "PD",
+          "where": "local",
+          "missing_polls": 0,
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y08_WRecS.root"
         },
         "9": {
-          "status": "pending",
+          "status": "success",
           "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y09.root",
-          "slurm_state": "",
-          "where": "",
-          "missing_polls": 0
+          "slurm_state": "PD",
+          "where": "local",
+          "missing_polls": 0,
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y09_WRecS.root"
         },
         "10": {
-          "status": "pending",
+          "status": "success",
           "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y10.root",
-          "slurm_state": "",
-          "where": "",
-          "missing_polls": 0
+          "slurm_state": "PD",
+          "where": "local",
+          "missing_polls": 0,
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y10_WRecS.root"
         },
         "11": {
-          "status": "pending",
+          "status": "success",
           "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y11.root",
-          "slurm_state": "",
-          "where": "",
-          "missing_polls": 0
+          "slurm_state": "PD",
+          "where": "local",
+          "missing_polls": 0,
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y11_WRecS.root"
         },
         "12": {
-          "status": "pending",
+          "status": "success",
           "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y12.root",
-          "slurm_state": "",
-          "where": "",
-          "missing_polls": 0
+          "slurm_state": "PD",
+          "where": "local",
+          "missing_polls": 0,
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y12_WRecS.root"
         },
         "13": {
-          "status": "pending",
+          "status": "success",
           "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y13.root",
-          "slurm_state": "",
-          "where": "",
-          "missing_polls": 0
+          "slurm_state": "PD",
+          "where": "local",
+          "missing_polls": 0,
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y13_WRecS.root"
         },
         "14": {
-          "status": "pending",
+          "status": "success",
           "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y14.root",
-          "slurm_state": "",
-          "where": "",
-          "missing_polls": 0
+          "slurm_state": "PD",
+          "where": "local",
+          "missing_polls": 0,
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y14_WRecS.root"
         },
         "15": {
-          "status": "pending",
+          "status": "success",
           "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y15.root",
-          "slurm_state": "",
-          "where": "",
-          "missing_polls": 0
+          "slurm_state": "PD",
+          "where": "local",
+          "missing_polls": 0,
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y15_WRecS.root"
         },
         "16": {
-          "status": "pending",
+          "status": "success",
           "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y16.root",
-          "slurm_state": "",
-          "where": "",
-          "missing_polls": 0
+          "slurm_state": "PD",
+          "where": "local",
+          "missing_polls": 0,
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y16_WRecS.root"
         },
         "17": {
-          "status": "pending",
+          "status": "success",
           "root": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y17.root",
-          "slurm_state": "",
-          "where": "",
-          "missing_polls": 0
+          "slurm_state": "PD",
+          "where": "local",
+          "missing_polls": 0,
+          "written": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs1/unfold_parts/Sys3D_nominal_RecS1_RecS1_q2y17_WRecS.root"
         }
       },
       "reason": "",
       "unsmeared": false,
-      "local_limit": 4
+      "local_limit": 4,
+      "collected": "/w/ceph24/hallb/clas12/users/richcap/SIDIS_Analysis_CLAS12_RichCap/SIDIS_Campaign/systematics/sys3d_recs3/final/Sys3D_nominal_RecS1_RecS1.root"
     }
   ],
   "fresh_streams": true,
